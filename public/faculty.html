@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Dashboard - Attendance Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="navbar-brand">Faculty Portal</div>
+            <div class="navbar-actions">
+                <span id="welcomeName" class="welcome-text hidden sm:block"></span>
+                <button onclick="logout()" class="btn btn-nav btn-sm">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-container">
+        
+        <!-- Tab Navigation -->
+        <div class="tabs-container">
+            <button id="tabMarkAttendance" class="tab-btn active">
+                Mark Daily Attendance
+            </button>
+            <button id="tabRegisterView" class="tab-btn">
+                Subject Register View
+            </button>
+        </div>
+
+        <!-- Section 1: Mark Daily Attendance -->
+        <div id="markAttendanceSection" class="grid gap-6">
+            <!-- Controls Card -->
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="text-base font-semibold text-black mb-4">Select Subject & Date</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="form-label">Subject / Class</label>
+                            <select id="classSelect" class="form-control">
+                                <option value="">-- Select Subject --</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label">Attendance Date</label>
+                            <input type="date" id="attendanceDate" class="form-control">
+                        </div>
+                    </div>
+                    <button id="loadStudentsBtn" class="btn btn-primary w-full">
+                        Load Students & Register
+                    </button>
+                </div>
+            </div>
+
+            <!-- Attendance Register Marking Table -->
+            <div id="attendanceArea" class="hidden card">
+                <div class="card-header flex-wrap gap-4">
+                    <div>
+                        <h3 class="card-header-title">Attendance Register</h3>
+                        <p class="card-header-subtitle" id="selectedInfo"></p>
+                    </div>
+                    <div class="flex items-center gap-2 bg-white border rounded p-2" style="border-color: var(--color-gray-300);">
+                        <span class="text-xs font-medium text-gray-700">Mark All Present</span>
+                        <input type="checkbox" id="markAll" class="w-4 h-4 text-black border-gray-300 rounded cursor-pointer">
+                    </div>
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Roll Number</th>
+                                <th>Student Name</th>
+                                <th>Class</th>
+                                <th class="text-right">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentsList">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card-body" style="background-color: var(--color-gray-50); border-top: 1px solid var(--color-gray-200);">
+                    <button id="submitAttendanceBtn" class="btn btn-primary btn-lg font-bold">
+                        Save / Update Attendance
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 2: Subject Attendance Register View -->
+        <div id="registerViewSection" class="hidden grid gap-6">
+            <!-- Subject Selector Card -->
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="text-base font-semibold text-black mb-4">Subject Attendance Register</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+                        <div class="lg:col-span-2 sm:col-span-2">
+                            <label class="form-label">Select Subject</label>
+                            <select id="regClassSelect" class="form-control">
+                                <option value="">-- Select Subject --</option>
+                            </select>
+                        </div>
+                        <div>
+                            <button id="loadRegisterBtn" class="btn btn-primary w-full">
+                                View Register
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Register Table Card -->
+            <div id="registerArea" class="hidden card">
+                <!-- Summary Header Bar -->
+                <div class="card-header flex-wrap gap-4">
+                    <div>
+                        <h3 id="regSubjectTitle" class="card-header-title">Subject Register</h3>
+                        <p id="regFacultySubtitle" class="card-header-subtitle"></p>
+                    </div>
+                    <div class="flex items-center gap-4 text-xs">
+                        <div class="bg-white p-2 rounded border text-center" style="border-color: var(--color-gray-200);">
+                            <span class="text-gray-500 block text-xs uppercase font-semibold">Total Students</span>
+                            <span id="regTotalStudents" class="font-bold text-gray-900 text-sm mt-1 block">0</span>
+                        </div>
+                        <div class="bg-white p-2 rounded border text-center" style="border-color: var(--color-gray-200);">
+                            <span class="text-gray-500 block text-xs uppercase font-semibold">Classes Conducted</span>
+                            <span id="regTotalClasses" class="font-bold text-gray-900 text-sm mt-1 block">0</span>
+                        </div>
+                        <div class="bg-white p-2 rounded border text-center" style="border-color: var(--color-gray-200);">
+                            <span class="text-gray-500 block text-xs uppercase font-semibold">Class Avg Attendance</span>
+                            <span id="regOverallAvg" class="font-bold text-black text-sm mt-1 block">0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Matrix Table -->
+                <div class="table-wrapper">
+                    <table class="table table-mono">
+                        <thead id="regTableHeader">
+                            <!-- Populated dynamically by JS -->
+                        </thead>
+                        <tbody id="regTableBody">
+                            <!-- Populated dynamically by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script src="/js/utils.js"></script>
+    <script src="/js/faculty.js"></script>
+</body>
+</html>

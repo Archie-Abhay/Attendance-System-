@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HOD Analytics & Management Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="navbar-brand">HOD Dashboard</div>
+            <div class="navbar-actions">
+                <span id="welcomeName" class="welcome-text hidden sm:block"></span>
+                <button onclick="logout()" class="btn btn-nav btn-sm">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-container max-w-7xl">
+
+        <!-- Navigation Tabs -->
+        <div class="tabs-simple">
+            <button id="tabAnalyticsBtn" class="tab-simple-btn active">
+                Department Analytics
+            </button>
+            <button id="tabReportsBtn" class="tab-simple-btn">
+                Attendance Reports & Filters
+            </button>
+        </div>
+
+        <!-- TAB 1: ANALYTICS -->
+        <div id="analyticsTab" class="grid gap-6">
+            <!-- Metrics Row -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="card card-body">
+                    <p class="form-label">Overall Dept Attendance</p>
+                    <div class="flex items-baseline justify-between mt-2">
+                        <h3 id="overallDeptPercentage" class="text-3xl font-bold text-black">0%</h3>
+                        <span id="overallDeptRatio" class="text-xs text-gray-500">0 / 0</span>
+                    </div>
+                </div>
+                <div class="card card-body">
+                    <p class="form-label">Total Enrolled Students</p>
+                    <h3 id="totalStudentsCount" class="text-3xl font-bold text-gray-900 mt-2">0</h3>
+                </div>
+                <div class="card card-body">
+                    <p class="form-label">Department Faculty</p>
+                    <h3 id="totalFacultyCount" class="text-3xl font-bold text-gray-900 mt-2">0</h3>
+                </div>
+                <div class="card card-body">
+                    <p class="form-label">Active Subjects</p>
+                    <h3 id="totalSubjectsCount" class="text-3xl font-bold text-gray-900 mt-2">0</h3>
+                </div>
+            </div>
+
+            <!-- Defaulters Table (<75%) -->
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h3 class="card-header-title">Low-Attendance Defaulters (< 75%)</h3>
+                                <p class="card-header-subtitle">Students falling below 75% attendance threshold</p>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Roll Number</th>
+                                <th>Student Name</th>
+                                <th>Subject</th>
+                                <th>Attended / Total</th>
+                                <th class="text-right">Percentage</th>
+                            </tr>
+                        </thead>
+                        <tbody id="defaultersTable">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Faculty Summary Table -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-header-title">Faculty Activity Summary</h3>
+                </div>
+                <div class="table-wrapper">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Faculty Name</th>
+                                <th>Subject</th>
+                                <th>Classes Conducted</th>
+                                <th class="text-right">Total Entries Marked</th>
+                            </tr>
+                        </thead>
+                        <tbody id="facultyStatsTable">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: REPORTS & EDIT MODE -->
+        <div id="reportsTab" class="hidden grid gap-6">
+            <!-- Filter Box -->
+            <div class="card card-body">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-base font-semibold text-black">Filter Attendance Reports</h3>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="form-label">Student (Roll Number)</label>
+                        <input type="text" id="filterStudent" placeholder="Search by Roll Number..."
+                            class="form-control">
+                    </div>
+                    <div>
+                        <label class="form-label">Subject</label>
+                        <select id="filterSubject" class="form-control">
+                            <option value="">Select a Subject...</option>
+                            <!-- Populated by JS -->
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 mt-4">
+                    <button id="resetFiltersBtn" class="btn btn-secondary">Reset</button>
+                    <button id="applyFiltersBtn" class="btn btn-primary">Generate Report</button>
+                </div>
+            </div>
+
+            <!-- Report Results Table -->
+            <div class="card">
+                <div class="card-header flex justify-between items-center">
+                    <h3 class="card-header-title">Attendance Logs (<span id="reportCount">0</span> entries)</h3>
+                    <span class="text-xs text-gray-500 font-medium" id="readOnlyNotice">Mode: Read-Only</span>
+                </div>
+                <div class="table-wrapper" style="max-height: 60vh;">
+                    <table class="table table-mono">
+                        <thead id="reportsTableHeader">
+                            <!-- Populated by JS dynamically based on dates -->
+                        </thead>
+                        <tbody id="reportsTable">
+                            <!-- Populated by JS dynamically based on students -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script src="/js/utils.js"></script>
+    <script src="/js/hod.js"></script>
+</body>
+
+</html>

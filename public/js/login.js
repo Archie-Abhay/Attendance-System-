@@ -1,0 +1,38 @@
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value.trim();
+    const role = document.getElementById('role').value;
+    const errorMsg = document.getElementById('errorMsg');
+
+    errorMsg.classList.add('hidden');
+
+    try {
+        const response = await fetch('/api/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password, role })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            localStorage.setItem('token', data.token);
+            localStorage.setItem('userName', data.name);
+            localStorage.setItem('userRole', data.role);
+            if (data.roll_number) localStorage.setItem('userRoll', data.roll_number);
+            if (data.department) localStorage.setItem('userDept', data.department);
+            if (data.class) localStorage.setItem('userClass', data.class);
+            
+            if (data.role === 'student') window.location.href = '/student';
+            else if (data.role === 'faculty') window.location.href = '/faculty';
+            else if (data.role === 'hod') window.location.href = '/hod';
+        } else {
+            errorMsg.textContent = data.message || 'Login failed. Please verify credentials.';
+            errorMsg.classList.remove('hidden');
+        }
+    } catch (err) {
+        errorMsg.textContent = 'Server connection error. Please try again.';
+        errorMsg.classList.remove('hidden');
+    }
+});

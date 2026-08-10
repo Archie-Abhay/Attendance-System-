@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - Attendance Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css?v=2">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="navbar-brand">Student Dashboard</div>
+            <div class="navbar-actions">
+                <span id="welcomeName" class="welcome-text hidden sm:block"></span>
+                <button onclick="logout()" class="btn btn-nav btn-sm">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-container">
+        
+        <!-- Tab Navigation -->
+        <div class="tabs-container">
+            <button id="tabDashboard" class="tab-btn active">
+                Dashboard Overview
+            </button>
+            <button id="tabStudentRegister" class="tab-btn">
+                Date-wise Register Table
+            </button>
+        </div>
+
+        <!-- Section 1: Dashboard Overview -->
+        <div id="dashboardSection" class="grid gap-6">
+            <!-- Student Info Header Card -->
+            <div class="card">
+                <div class="card-body flex flex-wrap justify-between items-center gap-4">
+                    <div>
+                        <h2 id="studentName" class="text-2xl font-bold text-black">Student Name</h2>
+                        <div class="flex flex-wrap items-center gap-3 mt-2">
+                            <span id="studentRoll" class="badge">Roll: --</span>
+                            <span id="studentDept" class="badge">Dept: IT</span>
+                            <span id="studentClass" class="badge">Class: --</span>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="form-label">Overall Attendance</p>
+                        <div class="flex items-center justify-end gap-2 mt-1">
+                            <span id="overallPercentage" class="text-4xl font-bold text-black">0%</span>
+                            <span id="overallFraction" class="text-xs text-gray-500">(0/0 classes)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Attendance Progress Bar -->
+            <div class="card">
+                <div class="card-body">
+                    <div class="flex justify-between text-xs text-gray-600 font-semibold mb-2">
+                        <span>Minimum Requirement: 75%</span>
+                        <span id="attendanceStatusText" class="text-gray-900">Checking status...</span>
+                    </div>
+                    <div class="progress-bar-container" style="position: relative; overflow: visible;">
+                        <div id="overallBar" class="progress-bar-fill" style="width: 0%"></div>
+                        <!-- Required 75% indicator -->
+                        <div style="position: absolute; left: 75%; top: -2px; bottom: -2px; width: 3px; background-color: #374151; z-index: 10; border-radius: 2px;"></div>
+                        <span style="position: absolute; left: 75%; top: 12px; transform: translateX(-50%); font-size: 0.75rem; font-weight: bold; color: #374151;">Req: 75%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid Layout: Subject Breakdown -->
+            <div class="grid gap-6">
+                <!-- Subject Breakdown -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-header-title">Subject-wise Attendance</h3>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Subject</th>
+                                    <th>Faculty</th>
+                                    <th>Attended / Total</th>
+                                    <th class="text-right">Percentage</th>
+                                </tr>
+                            </thead>
+                            <tbody id="subjectsTable">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 2: Date-wise Register Table -->
+        <div id="studentRegisterSection" class="hidden grid gap-6">
+            <!-- Register Controls & Header Card -->
+            <div class="card">
+                <div class="card-body flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-black">Personal Attendance Register</h2>
+                        <p class="text-xs text-gray-500 mt-1">Physical Register Grid showing attendance across subjects for all months</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Full Register Matrix Table Card -->
+            <div class="card">
+                <div class="card-header flex justify-between items-center">
+                    <h3 id="regViewModeTitle" class="card-header-title">Subject x Date Physical Register</h3>
+                    <div class="flex items-center gap-3 text-xs">
+                        <span class="inline-flex items-center gap-2"><span class="status-dot present"></span><span class="text-gray-600">Present (P)</span></span>
+                        <span class="inline-flex items-center gap-2"><span class="status-dot absent"></span><span class="text-gray-600">Absent (A)</span></span>
+                    </div>
+                </div>
+
+                <div class="table-wrapper" style="max-height: 70vh;">
+                    <table class="table table-mono">
+                        <thead id="studentRegTableHeader">
+                            <!-- Populated by JS -->
+                        </thead>
+                        <tbody id="studentRegTableBody">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+
+    <script src="/js/utils.js?v=2"></script>
+    <script src="/js/student.js?v=2"></script>
+</body>
+</html>

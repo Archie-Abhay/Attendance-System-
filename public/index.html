@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Portal - Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+    <div class="login-container">
+        <div class="login-card">
+            <div class="text-center mb-4">
+                <h1 class="text-2xl font-bold text-black tracking-wider mb-1">Attendance Portal</h1>
+                <p class="text-xs text-gray-500">Sign in to your account</p>
+            </div>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">Select Role</label>
+                    <select id="role" class="form-control">
+                        <option value="student">Student</option>
+                        <option value="faculty">Faculty</option>
+                        <option value="hod">HOD (Head of Department)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" id="email" required placeholder="e.g. 2407350130001@college.edu" class="form-control">
+                </div>
+                
+                <div class="form-group mb-4">
+                    <label class="form-label">Password</label>
+                    <input type="password" id="password" required placeholder="••••••••" class="form-control">
+                </div>
+
+                <button type="submit" class="btn btn-primary w-full mt-2">
+                    Sign In
+                </button>
+                <div class="mt-4">
+                    <p id="errorMsg" class="alert alert-error hidden"></p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/js/login.js"></script>
+</body>
+</html>
