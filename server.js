@@ -42,6 +42,7 @@ app.get('/api/hod/reports', verifyToken, isHOD, hodController.getReports);
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 app.get('/student', (req, res) => res.sendFile(path.join(__dirname, 'public', 'student.html')));
 app.get('/faculty', (req, res) => res.sendFile(path.join(__dirname, 'public', 'faculty.html')));
+app.get('/hod', (req, res) => res.sendFile(path.join(__dirname, 'public', 'hod.html')));
 
 
 app.listen(port, () => {
