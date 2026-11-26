@@ -1,0 +1,2929 @@
+{
+  "users": [
+    {
+      "user_id": 2,
+      "name": "Charlie Faculty",
+      "email": "charlie@college.edu",
+      "password_hash": "$2b$10$7TMWUZ1Ji8hhJ7j3UzCRpOVfW2HQqBHZOuDGr2qpONdNur4Ar/uSW",
+      "role": "faculty",
+      "roll_number": null,
+      "department": null,
+      "class": null,
+      "semester": null
+    },
+    {
+      "user_id": 3,
+      "name": "Dave HOD",
+      "email": "dave@college.edu",
+      "password_hash": "$2b$10$m.XPBgJiuNJ/TtGx1lFHU.AXcoTXsvJQtzD8vn5vpUY1cvTlSksNS",
+      "role": "hod",
+      "roll_number": null,
+      "department": null,
+      "class": null,
+      "semester": null
+    },
+    {
+      "user_id": 4,
+      "name": "Ishan Bhardwaj (Faculty)",
+      "email": "ishan.faculty@college.edu",
+      "password_hash": "$2b$10$7TMWUZ1Ji8hhJ7j3UzCRpOVfW2HQqBHZOuDGr2qpONdNur4Ar/uSW",
+      "role": "faculty",
+      "roll_number": null,
+      "department": null,
+      "class": null,
+      "semester": null
+    },
+    {
+      "user_id": 5,
+      "name": "Ishan Bhardwaj (HOD)",
+      "email": "ishan.bhardwaj@college.edu",
+      "password_hash": "$2b$10$ggAnSqoHliMTVrCX8gAhl.vEmWo.z60Y9IT3TqCRx3YN1Vt41eEKe",
+      "role": "hod",
+      "roll_number": null,
+      "department": null,
+      "class": null,
+      "semester": null
+    },
+    {
+      "user_id": 6,
+      "name": "Vivek Jaiswal",
+      "email": "vivek.jaiswal@college.edu",
+      "password_hash": "$2b$10$VVoAfqe24GGAOldR1KiKHu9K99kXczheWP8UJbNq4T4CKQMaWuIjq",
+      "role": "faculty",
+      "roll_number": null,
+      "department": null,
+      "class": null,
+      "semester": null
+    },
+    {
+      "user_id": 7,
+      "name": "Nakul Chahal",
+      "email": "nakul.chahal@college.edu",
+      "password_hash": "$2b$10$VVoAfqe24GGAOldR1KiKHu9K99kXczheWP8UJbNq4T4CKQMaWuIjq",
+      "role": "faculty",
+      "roll_number": null,
+      "department": null,
+      "class": null,
+      "semester": null
+    },
+    {
+      "user_id": 8,
+      "name": "Pushp Maheshwari",
+      "email": "pushp.maheshwari@college.edu",
+      "password_hash": "$2b$10$VVoAfqe24GGAOldR1KiKHu9K99kXczheWP8UJbNq4T4CKQMaWuIjq",
+      "role": "faculty",
+      "roll_number": null,
+      "department": null,
+      "class": null,
+      "semester": null
+    },
+    {
+      "user_id": 9,
+      "name": "S. Sahzad",
+      "email": "s.sahzad@college.edu",
+      "password_hash": "$2b$10$VVoAfqe24GGAOldR1KiKHu9K99kXczheWP8UJbNq4T4CKQMaWuIjq",
+      "role": "faculty",
+      "roll_number": null,
+      "department": null,
+      "class": null,
+      "semester": null
+    },
+    {
+      "user_id": 10,
+      "name": "ABHAY KUMAR RATNAKAR",
+      "email": "2407350130001@college.edu",
+      "password_hash": "$2b$10$IVd7FTRbPOzlBifs3qpTQOYTs1xte7hx6lzki5hMq1yGT2081fkOS",
+      "role": "student",
+      "roll_number": "2407350130001",
+      "department": "IT",
+      "class": "IT-3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 11,
+      "name": "ABHAY SHUKLA",
+      "email": "2407350130002@college.edu",
+      "password_hash": "$2b$10$uWNeotBJyIl7P89.XqTEYeccgPFDFK3ryn9c0sg5sZRN5fwhSlgqm",
+      "role": "student",
+      "roll_number": "2407350130002",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 12,
+      "name": "ABHISHEK CHAURASIA",
+      "email": "2407350130003@college.edu",
+      "password_hash": "$2b$10$IVd7FTRbPOzlBifs3qpTQOYTs1xte7hx6lzki5hMq1yGT2081fkOS",
+      "role": "student",
+      "roll_number": "2407350130003",
+      "department": "IT",
+      "class": "IT",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 13,
+      "name": "ABHISHEK KUMAR",
+      "email": "2407350130004@college.edu",
+      "password_hash": "$2b$10$IVd7FTRbPOzlBifs3qpTQOYTs1xte7hx6lzki5hMq1yGT2081fkOS",
+      "role": "student",
+      "roll_number": "2407350130004",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 14,
+      "name": "ABHISHEK KUMAR",
+      "email": "2407350130005@college.edu",
+      "password_hash": "$2b$10$IVd7FTRbPOzlBifs3qpTQOYTs1xte7hx6lzki5hMq1yGT2081fkOS",
+      "role": "student",
+      "roll_number": "2407350130005",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 15,
+      "name": "ABHISHEK SAGAR",
+      "email": "2407350130006@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130006",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 16,
+      "name": "ADARSH KUMAR",
+      "email": "2407350130007@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130007",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 17,
+      "name": "ADARSH MISHRA",
+      "email": "2407350130008@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130008",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 18,
+      "name": "ADARSH SINGH",
+      "email": "2407350130009@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130009",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 19,
+      "name": "ADITYA",
+      "email": "2407350130010@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130010",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 20,
+      "name": "ADITYA PANDEY",
+      "email": "2407350130011@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130011",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 21,
+      "name": "AKARSH AGNIHOTRI",
+      "email": "2407350130012@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130012",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 22,
+      "name": "AKASH PANKAJ",
+      "email": "2407350130013@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130013",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 23,
+      "name": "AKHILENDRA TRIPATHI",
+      "email": "2407350130014@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130014",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 24,
+      "name": "AMARTYA SEN",
+      "email": "2407350130015@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130015",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 25,
+      "name": "ANKIT KUMAR",
+      "email": "2407350130016@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130016",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 26,
+      "name": "ANMOL BHARTI",
+      "email": "2407350130017@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130017",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 27,
+      "name": "ANSHIKA SINGH",
+      "email": "2407350130018@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130018",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 28,
+      "name": "ANSHUL KUMAR",
+      "email": "2407350130019@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130019",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 29,
+      "name": "ANUJ KUMAR SINGH",
+      "email": "2407350130020@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130020",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 30,
+      "name": "ARNAV SINHA",
+      "email": "2407350130021@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130021",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 31,
+      "name": "ARUN KUMAR SINGH",
+      "email": "2407350130022@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130022",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 32,
+      "name": "ARVIND KUMAR",
+      "email": "2407350130023@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130023",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 33,
+      "name": "AVIN UMAR",
+      "email": "2407350130024@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130024",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 34,
+      "name": "AYUSH KUMAR PATEL",
+      "email": "2407350130025@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130025",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 35,
+      "name": "AYUSH SINGH",
+      "email": "2407350130026@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130026",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 36,
+      "name": "AYUSHI",
+      "email": "2407350130027@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130027",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 37,
+      "name": "BHUVESH",
+      "email": "2407350130028@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130028",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 38,
+      "name": "DEEPAK KUMAR",
+      "email": "2407350130029@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130029",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 39,
+      "name": "DHANANJAY VERMA",
+      "email": "2407350130030@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130030",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 40,
+      "name": "GOVIND KUMAR",
+      "email": "2407350130032@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130032",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 41,
+      "name": "GYANMANI",
+      "email": "2407350130033@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130033",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 42,
+      "name": "HARIVANSH",
+      "email": "2407350130034@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130034",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 43,
+      "name": "HARSH GAUTAM",
+      "email": "2407350130035@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130035",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 44,
+      "name": "HIMANSHU",
+      "email": "2407350130036@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130036",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 45,
+      "name": "HIMANSHU KUMAR",
+      "email": "2407350130037@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130037",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 46,
+      "name": "HIMANSHU SINGH",
+      "email": "2407350130038@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130038",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 47,
+      "name": "KAPIL RAJPOOT",
+      "email": "2407350130039@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130039",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 48,
+      "name": "KHUSHI SINGH",
+      "email": "2407350130040@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130040",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 49,
+      "name": "KRISHAN SINGH (J&K)",
+      "email": "2407350130041@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130041",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 50,
+      "name": "MAYANK KUMAR",
+      "email": "2407350130042@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130042",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 51,
+      "name": "NIKHIL",
+      "email": "2407350130043@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130043",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 52,
+      "name": "NIRBHAY PRATAP",
+      "email": "2407350130044@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130044",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 53,
+      "name": "NITESH YADAV",
+      "email": "2407350130045@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130045",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 54,
+      "name": "NITIN PUNDIR",
+      "email": "2407350130046@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130046",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 55,
+      "name": "NIVEDITA YADAV",
+      "email": "2407350130047@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130047",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 56,
+      "name": "NUTAN SINGH",
+      "email": "2407350130048@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130048",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 57,
+      "name": "OM RAJ KUMAR PASWAN",
+      "email": "2407350130049@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130049",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 58,
+      "name": "PRACHI SINGH",
+      "email": "2407350130050@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130050",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 59,
+      "name": "PRAGYA ARYA",
+      "email": "2407350130051@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130051",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 60,
+      "name": "PRINCE KUMAR DUBEY",
+      "email": "2407350130052@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130052",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 61,
+      "name": "RACHIT KUMAR",
+      "email": "2407350130053@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130053",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 62,
+      "name": "RAHUL SINGH",
+      "email": "2407350130054@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130054",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 63,
+      "name": "RAJAN BABU",
+      "email": "2407350130055@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130055",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 64,
+      "name": "SANJANA RAJPUT",
+      "email": "2407350130057@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130057",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 65,
+      "name": "SATYAM MISHRA",
+      "email": "2407350130058@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130058",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 66,
+      "name": "SHIVAM",
+      "email": "2407350130059@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130059",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 67,
+      "name": "SIMRAN SHARMA",
+      "email": "2407350130061@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130061",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 68,
+      "name": "SONU PAL",
+      "email": "2407350130062@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130062",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 69,
+      "name": "SUJAN GHORUI",
+      "email": "2407350130063@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130063",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 70,
+      "name": "SUPRIYA MAURYA",
+      "email": "2407350130064@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130064",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 71,
+      "name": "SURYANSH YADAV",
+      "email": "2407350130065@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130065",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 72,
+      "name": "TEEKAM SINGH",
+      "email": "2407350130066@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130066",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 73,
+      "name": "VARNIKA CHAUDHARY",
+      "email": "2407350130067@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130067",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 74,
+      "name": "VIBHAV SIDDHANT",
+      "email": "2407350130068@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130068",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 75,
+      "name": "VILAKSHAN",
+      "email": "2407350130069@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130069",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    },
+    {
+      "user_id": 76,
+      "name": "VIPIN KATARIYA",
+      "email": "2407350130070@college.edu",
+      "password_hash": "$2b$10$bGwSax/7m21VaOrUpHk2VejRY3HG.DwPXXY.2TUkn/COcNa9xuDQi",
+      "role": "student",
+      "roll_number": "2407350130070",
+      "department": "IT",
+      "class": "IT -3",
+      "semester": "5th Sem"
+    }
+  ],
+  "subjects": [
+    {
+      "subject_id": 1,
+      "course_code": "BCS501",
+      "subject_name": "Database Management System",
+      "faculty_id": 6,
+      "max_ct1": "30.00",
+      "max_ct2": "30.00",
+      "max_ta": "10.00"
+    },
+    {
+      "subject_id": 2,
+      "course_code": "BCS056",
+      "subject_name": "Application of Soft Computing",
+      "faculty_id": 4,
+      "max_ct1": "30.00",
+      "max_ct2": "30.00",
+      "max_ta": "10.00"
+    },
+    {
+      "subject_id": 3,
+      "course_code": "BCS502",
+      "subject_name": "Web Technology",
+      "faculty_id": 7,
+      "max_ct1": "30.00",
+      "max_ct2": "30.00",
+      "max_ta": "10.00"
+    },
+    {
+      "subject_id": 4,
+      "course_code": "BCS503",
+      "subject_name": "Design and Analysis of Algorithm",
+      "faculty_id": 8,
+      "max_ct1": "30.00",
+      "max_ct2": "30.00",
+      "max_ta": "10.00"
+    },
+    {
+      "subject_id": 5,
+      "course_code": "BIT052",
+      "subject_name": "Compiler Design",
+      "faculty_id": 6,
+      "max_ct1": "30.00",
+      "max_ct2": "30.00",
+      "max_ta": "10.00"
+    },
+    {
+      "subject_id": 6,
+      "course_code": "BNC501",
+      "subject_name": "Constitution of India",
+      "faculty_id": 9,
+      "max_ct1": "30.00",
+      "max_ct2": "30.00",
+      "max_ta": "10.00"
+    }
+  ],
+  "faculty_subjects": [
+    {
+      "id": 2,
+      "faculty_id": 4,
+      "subject_id": 2
+    },
+    {
+      "id": 3,
+      "faculty_id": 6,
+      "subject_id": 1
+    },
+    {
+      "id": 4,
+      "faculty_id": 6,
+      "subject_id": 5
+    },
+    {
+      "id": 5,
+      "faculty_id": 7,
+      "subject_id": 3
+    },
+    {
+      "id": 6,
+      "faculty_id": 8,
+      "subject_id": 4
+    },
+    {
+      "id": 7,
+      "faculty_id": 9,
+      "subject_id": 6
+    }
+  ],
+  "enrollments": [
+    {
+      "enrollment_id": 3,
+      "student_id": 10,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 4,
+      "student_id": 10,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 5,
+      "student_id": 10,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 6,
+      "student_id": 10,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 7,
+      "student_id": 10,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 8,
+      "student_id": 10,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 9,
+      "student_id": 11,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 10,
+      "student_id": 11,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 11,
+      "student_id": 11,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 12,
+      "student_id": 11,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 13,
+      "student_id": 11,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 14,
+      "student_id": 11,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 15,
+      "student_id": 12,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 16,
+      "student_id": 12,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 17,
+      "student_id": 12,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 18,
+      "student_id": 12,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 19,
+      "student_id": 12,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 20,
+      "student_id": 12,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 21,
+      "student_id": 13,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 22,
+      "student_id": 13,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 23,
+      "student_id": 13,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 24,
+      "student_id": 13,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 25,
+      "student_id": 13,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 26,
+      "student_id": 13,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 27,
+      "student_id": 14,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 28,
+      "student_id": 14,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 29,
+      "student_id": 14,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 30,
+      "student_id": 14,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 31,
+      "student_id": 14,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 32,
+      "student_id": 14,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 33,
+      "student_id": 15,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 34,
+      "student_id": 15,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 35,
+      "student_id": 15,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 36,
+      "student_id": 15,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 37,
+      "student_id": 15,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 38,
+      "student_id": 15,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 39,
+      "student_id": 16,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 40,
+      "student_id": 16,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 41,
+      "student_id": 16,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 42,
+      "student_id": 16,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 43,
+      "student_id": 16,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 44,
+      "student_id": 16,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 45,
+      "student_id": 17,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 46,
+      "student_id": 17,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 47,
+      "student_id": 17,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 48,
+      "student_id": 17,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 49,
+      "student_id": 17,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 50,
+      "student_id": 17,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 51,
+      "student_id": 18,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 52,
+      "student_id": 18,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 53,
+      "student_id": 18,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 54,
+      "student_id": 18,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 55,
+      "student_id": 18,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 56,
+      "student_id": 18,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 57,
+      "student_id": 19,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 58,
+      "student_id": 19,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 59,
+      "student_id": 19,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 60,
+      "student_id": 19,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 61,
+      "student_id": 19,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 62,
+      "student_id": 19,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 63,
+      "student_id": 20,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 64,
+      "student_id": 20,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 65,
+      "student_id": 20,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 66,
+      "student_id": 20,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 67,
+      "student_id": 20,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 68,
+      "student_id": 20,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 69,
+      "student_id": 21,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 70,
+      "student_id": 21,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 71,
+      "student_id": 21,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 72,
+      "student_id": 21,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 73,
+      "student_id": 21,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 74,
+      "student_id": 21,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 75,
+      "student_id": 22,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 76,
+      "student_id": 22,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 77,
+      "student_id": 22,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 78,
+      "student_id": 22,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 79,
+      "student_id": 22,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 80,
+      "student_id": 22,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 81,
+      "student_id": 23,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 82,
+      "student_id": 23,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 83,
+      "student_id": 23,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 84,
+      "student_id": 23,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 85,
+      "student_id": 23,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 86,
+      "student_id": 23,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 87,
+      "student_id": 24,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 88,
+      "student_id": 24,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 89,
+      "student_id": 24,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 90,
+      "student_id": 24,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 91,
+      "student_id": 24,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 92,
+      "student_id": 24,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 93,
+      "student_id": 25,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 94,
+      "student_id": 25,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 95,
+      "student_id": 25,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 96,
+      "student_id": 25,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 97,
+      "student_id": 25,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 98,
+      "student_id": 25,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 99,
+      "student_id": 26,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 100,
+      "student_id": 26,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 101,
+      "student_id": 26,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 102,
+      "student_id": 26,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 103,
+      "student_id": 26,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 104,
+      "student_id": 26,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 105,
+      "student_id": 27,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 106,
+      "student_id": 27,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 107,
+      "student_id": 27,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 108,
+      "student_id": 27,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 109,
+      "student_id": 27,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 110,
+      "student_id": 27,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 111,
+      "student_id": 28,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 112,
+      "student_id": 28,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 113,
+      "student_id": 28,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 114,
+      "student_id": 28,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 115,
+      "student_id": 28,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 116,
+      "student_id": 28,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 117,
+      "student_id": 29,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 118,
+      "student_id": 29,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 119,
+      "student_id": 29,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 120,
+      "student_id": 29,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 121,
+      "student_id": 29,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 122,
+      "student_id": 29,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 123,
+      "student_id": 30,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 124,
+      "student_id": 30,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 125,
+      "student_id": 30,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 126,
+      "student_id": 30,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 127,
+      "student_id": 30,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 128,
+      "student_id": 30,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 129,
+      "student_id": 31,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 130,
+      "student_id": 31,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 131,
+      "student_id": 31,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 132,
+      "student_id": 31,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 133,
+      "student_id": 31,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 134,
+      "student_id": 31,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 135,
+      "student_id": 32,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 136,
+      "student_id": 32,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 137,
+      "student_id": 32,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 138,
+      "student_id": 32,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 139,
+      "student_id": 32,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 140,
+      "student_id": 32,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 141,
+      "student_id": 33,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 142,
+      "student_id": 33,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 143,
+      "student_id": 33,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 144,
+      "student_id": 33,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 145,
+      "student_id": 33,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 146,
+      "student_id": 33,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 147,
+      "student_id": 34,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 148,
+      "student_id": 34,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 149,
+      "student_id": 34,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 150,
+      "student_id": 34,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 151,
+      "student_id": 34,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 152,
+      "student_id": 34,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 153,
+      "student_id": 35,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 154,
+      "student_id": 35,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 155,
+      "student_id": 35,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 156,
+      "student_id": 35,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 157,
+      "student_id": 35,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 158,
+      "student_id": 35,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 159,
+      "student_id": 36,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 160,
+      "student_id": 36,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 161,
+      "student_id": 36,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 162,
+      "student_id": 36,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 163,
+      "student_id": 36,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 164,
+      "student_id": 36,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 165,
+      "student_id": 37,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 166,
+      "student_id": 37,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 167,
+      "student_id": 37,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 168,
+      "student_id": 37,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 169,
+      "student_id": 37,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 170,
+      "student_id": 37,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 171,
+      "student_id": 38,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 172,
+      "student_id": 38,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 173,
+      "student_id": 38,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 174,
+      "student_id": 38,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 175,
+      "student_id": 38,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 176,
+      "student_id": 38,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 177,
+      "student_id": 39,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 178,
+      "student_id": 39,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 179,
+      "student_id": 39,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 180,
+      "student_id": 39,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 181,
+      "student_id": 39,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 182,
+      "student_id": 39,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 183,
+      "student_id": 40,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 184,
+      "student_id": 40,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 185,
+      "student_id": 40,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 186,
+      "student_id": 40,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 187,
+      "student_id": 40,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 188,
+      "student_id": 40,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 189,
+      "student_id": 41,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 190,
+      "student_id": 41,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 191,
+      "student_id": 41,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 192,
+      "student_id": 41,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 193,
+      "student_id": 41,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 194,
+      "student_id": 41,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 195,
+      "student_id": 42,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 196,
+      "student_id": 42,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 197,
+      "student_id": 42,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 198,
+      "student_id": 42,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 199,
+      "student_id": 42,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 200,
+      "student_id": 42,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 201,
+      "student_id": 43,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 202,
+      "student_id": 43,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 203,
+      "student_id": 43,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 204,
+      "student_id": 43,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 205,
+      "student_id": 43,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 206,
+      "student_id": 43,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 207,
+      "student_id": 44,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 208,
+      "student_id": 44,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 209,
+      "student_id": 44,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 210,
+      "student_id": 44,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 211,
+      "student_id": 44,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 212,
+      "student_id": 44,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 213,
+      "student_id": 45,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 214,
+      "student_id": 45,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 215,
+      "student_id": 45,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 216,
+      "student_id": 45,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 217,
+      "student_id": 45,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 218,
+      "student_id": 45,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 219,
+      "student_id": 46,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 220,
+      "student_id": 46,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 221,
+      "student_id": 46,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 222,
+      "student_id": 46,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 223,
+      "student_id": 46,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 224,
+      "student_id": 46,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 225,
+      "student_id": 47,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 226,
+      "student_id": 47,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 227,
+      "student_id": 47,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 228,
+      "student_id": 47,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 229,
+      "student_id": 47,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 230,
+      "student_id": 47,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 231,
+      "student_id": 48,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 232,
+      "student_id": 48,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 233,
+      "student_id": 48,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 234,
+      "student_id": 48,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 235,
+      "student_id": 48,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 236,
+      "student_id": 48,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 237,
+      "student_id": 49,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 238,
+      "student_id": 49,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 239,
+      "student_id": 49,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 240,
+      "student_id": 49,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 241,
+      "student_id": 49,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 242,
+      "student_id": 49,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 243,
+      "student_id": 50,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 244,
+      "student_id": 50,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 245,
+      "student_id": 50,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 246,
+      "student_id": 50,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 247,
+      "student_id": 50,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 248,
+      "student_id": 50,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 249,
+      "student_id": 51,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 250,
+      "student_id": 51,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 251,
+      "student_id": 51,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 252,
+      "student_id": 51,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 253,
+      "student_id": 51,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 254,
+      "student_id": 51,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 255,
+      "student_id": 52,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 256,
+      "student_id": 52,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 257,
+      "student_id": 52,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 258,
+      "student_id": 52,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 259,
+      "student_id": 52,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 260,
+      "student_id": 52,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 261,
+      "student_id": 53,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 262,
+      "student_id": 53,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 263,
+      "student_id": 53,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 264,
+      "student_id": 53,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 265,
+      "student_id": 53,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 266,
+      "student_id": 53,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 267,
+      "student_id": 54,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 268,
+      "student_id": 54,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 269,
+      "student_id": 54,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 270,
+      "student_id": 54,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 271,
+      "student_id": 54,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 272,
+      "student_id": 54,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 273,
+      "student_id": 55,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 274,
+      "student_id": 55,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 275,
+      "student_id": 55,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 276,
+      "student_id": 55,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 277,
+      "student_id": 55,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 278,
+      "student_id": 55,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 279,
+      "student_id": 56,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 280,
+      "student_id": 56,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 281,
+      "student_id": 56,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 282,
+      "student_id": 56,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 283,
+      "student_id": 56,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 284,
+      "student_id": 56,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 285,
+      "student_id": 57,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 286,
+      "student_id": 57,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 287,
+      "student_id": 57,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 288,
+      "student_id": 57,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 289,
+      "student_id": 57,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 290,
+      "student_id": 57,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 291,
+      "student_id": 58,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 292,
+      "student_id": 58,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 293,
+      "student_id": 58,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 294,
+      "student_id": 58,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 295,
+      "student_id": 58,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 296,
+      "student_id": 58,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 297,
+      "student_id": 59,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 298,
+      "student_id": 59,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 299,
+      "student_id": 59,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 300,
+      "student_id": 59,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 301,
+      "student_id": 59,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 302,
+      "student_id": 59,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 303,
+      "student_id": 60,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 304,
+      "student_id": 60,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 305,
+      "student_id": 60,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 306,
+      "student_id": 60,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 307,
+      "student_id": 60,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 308,
+      "student_id": 60,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 309,
+      "student_id": 61,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 310,
+      "student_id": 61,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 311,
+      "student_id": 61,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 312,
+      "student_id": 61,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 313,
+      "student_id": 61,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 314,
+      "student_id": 61,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 315,
+      "student_id": 62,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 316,
+      "student_id": 62,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 317,
+      "student_id": 62,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 318,
+      "student_id": 62,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 319,
+      "student_id": 62,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 320,
+      "student_id": 62,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 321,
+      "student_id": 63,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 322,
+      "student_id": 63,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 323,
+      "student_id": 63,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 324,
+      "student_id": 63,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 325,
+      "student_id": 63,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 326,
+      "student_id": 63,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 327,
+      "student_id": 64,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 328,
+      "student_id": 64,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 329,
+      "student_id": 64,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 330,
+      "student_id": 64,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 331,
+      "student_id": 64,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 332,
+      "student_id": 64,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 333,
+      "student_id": 65,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 334,
+      "student_id": 65,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 335,
+      "student_id": 65,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 336,
+      "student_id": 65,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 337,
+      "student_id": 65,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 338,
+      "student_id": 65,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 339,
+      "student_id": 66,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 340,
+      "student_id": 66,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 341,
+      "student_id": 66,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 342,
+      "student_id": 66,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 343,
+      "student_id": 66,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 344,
+      "student_id": 66,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 345,
+      "student_id": 67,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 346,
+      "student_id": 67,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 347,
+      "student_id": 67,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 348,
+      "student_id": 67,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 349,
+      "student_id": 67,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 350,
+      "student_id": 67,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 351,
+      "student_id": 68,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 352,
+      "student_id": 68,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 353,
+      "student_id": 68,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 354,
+      "student_id": 68,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 355,
+      "student_id": 68,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 356,
+      "student_id": 68,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 357,
+      "student_id": 69,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 358,
+      "student_id": 69,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 359,
+      "student_id": 69,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 360,
+      "student_id": 69,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 361,
+      "student_id": 69,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 362,
+      "student_id": 69,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 363,
+      "student_id": 70,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 364,
+      "student_id": 70,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 365,
+      "student_id": 70,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 366,
+      "student_id": 70,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 367,
+      "student_id": 70,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 368,
+      "student_id": 70,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 369,
+      "student_id": 71,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 370,
+      "student_id": 71,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 371,
+      "student_id": 71,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 372,
+      "student_id": 71,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 373,
+      "student_id": 71,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 374,
+      "student_id": 71,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 375,
+      "student_id": 72,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 376,
+      "student_id": 72,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 377,
+      "student_id": 72,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 378,
+      "student_id": 72,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 379,
+      "student_id": 72,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 380,
+      "student_id": 72,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 381,
+      "student_id": 73,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 382,
+      "student_id": 73,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 383,
+      "student_id": 73,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 384,
+      "student_id": 73,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 385,
+      "student_id": 73,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 386,
+      "student_id": 73,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 387,
+      "student_id": 74,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 388,
+      "student_id": 74,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 389,
+      "student_id": 74,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 390,
+      "student_id": 74,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 391,
+      "student_id": 74,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 392,
+      "student_id": 74,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 393,
+      "student_id": 75,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 394,
+      "student_id": 75,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 395,
+      "student_id": 75,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 396,
+      "student_id": 75,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 397,
+      "student_id": 75,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 398,
+      "student_id": 75,
+      "subject_id": 6
+    },
+    {
+      "enrollment_id": 399,
+      "student_id": 76,
+      "subject_id": 1
+    },
+    {
+      "enrollment_id": 400,
+      "student_id": 76,
+      "subject_id": 2
+    },
+    {
+      "enrollment_id": 401,
+      "student_id": 76,
+      "subject_id": 5
+    },
+    {
+      "enrollment_id": 402,
+      "student_id": 76,
+      "subject_id": 3
+    },
+    {
+      "enrollment_id": 403,
+      "student_id": 76,
+      "subject_id": 4
+    },
+    {
+      "enrollment_id": 404,
+      "student_id": 76,
+      "subject_id": 6
+    }
+  ]
+}

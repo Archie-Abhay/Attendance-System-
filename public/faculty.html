@@ -3,7 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Faculty Dashboard - Attendance Portal</title>
+    <title>Faculty Portal - CampusX</title>
+    <!-- Prevent theme flash before first paint -->
+    <script>
+        (function() {
+            const saved = localStorage.getItem('campusx_theme');
+            const systemPrefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const theme = saved || (systemPrefersDark ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/style.css">
 </head>
@@ -11,10 +20,16 @@
     <!-- Navbar -->
     <nav class="navbar">
         <div class="navbar-content">
-            <div class="navbar-brand">Faculty Portal</div>
+            <div class="navbar-brand">
+                <span>CampusX</span>
+                <span class="badge badge-neutral ml-2">Faculty portal</span>
+            </div>
             <div class="navbar-actions">
                 <span id="welcomeName" class="welcome-text hidden sm:block"></span>
-                <button onclick="logout()" class="btn btn-nav btn-sm">Logout</button>
+                <button id="themeToggleBtn" class="theme-toggle-btn" type="button" aria-label="Toggle visual theme" title="Toggle theme">
+                    <!-- Injected by theme.js -->
+                </button>
+                <button onclick="logout()" class="btn btn-nav btn-sm">Sign out</button>
             </div>
         </div>
     </nav>
@@ -25,10 +40,16 @@
         <!-- Tab Navigation -->
         <div class="tabs-container">
             <button id="tabMarkAttendance" class="tab-btn active">
-                Mark Daily Attendance
+                Mark daily attendance
             </button>
             <button id="tabRegisterView" class="tab-btn">
-                Subject Register View
+                Subject register view
+            </button>
+            <button id="tabMarksView" class="tab-btn">
+                Internal marks
+            </button>
+            <button id="tabAssignmentsView" class="tab-btn">
+                Assignments and submissions
             </button>
         </div>
 
@@ -37,35 +58,41 @@
             <!-- Controls Card -->
             <div class="card">
                 <div class="card-body">
-                    <h2 class="text-base font-semibold text-black mb-4">Select Subject & Date</h2>
+                    <h2 class="text-base font-semibold text-contrast mb-4">Select subject and date</h2>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                         <div>
-                            <label class="form-label">Subject / Class</label>
+                            <label class="form-label" for="classSelect">Subject or class</label>
                             <select id="classSelect" class="form-control">
-                                <option value="">-- Select Subject --</option>
+                                <option value="">Select subject</option>
                             </select>
                         </div>
                         <div>
-                            <label class="form-label">Attendance Date</label>
+                            <label class="form-label" for="attendanceDate">Attendance date</label>
                             <input type="date" id="attendanceDate" class="form-control">
                         </div>
                     </div>
                     <button id="loadStudentsBtn" class="btn btn-primary w-full">
-                        Load Students & Register
+                        Load students and register
                     </button>
                 </div>
             </div>
 
             <!-- Attendance Register Marking Table -->
             <div id="attendanceArea" class="hidden card">
-                <div class="card-header flex-wrap gap-4">
-                    <div>
-                        <h3 class="card-header-title">Attendance Register</h3>
-                        <p class="card-header-subtitle" id="selectedInfo"></p>
+                <div class="card-header flex-wrap gap-4 justify-between items-center">
+                    <div class="flex items-center gap-3">
+                        <button type="button" id="backAttendanceSelectionBtn" class="btn btn-secondary btn-sm font-semibold flex items-center gap-1.5" title="Return to class and date selection">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                            <span>Return to selection</span>
+                        </button>
+                        <div>
+                            <h3 class="card-header-title">Attendance register</h3>
+                            <p class="card-header-subtitle" id="selectedInfo"></p>
+                        </div>
                     </div>
-                    <div class="flex items-center gap-2 bg-white border rounded p-2" style="border-color: var(--color-gray-300);">
-                        <span class="text-xs font-medium text-gray-700">Mark All Present</span>
-                        <input type="checkbox" id="markAll" class="w-4 h-4 text-black border-gray-300 rounded cursor-pointer">
+                    <div class="flex items-center gap-2 p-2 rounded" style="border: 1px solid var(--border-color); background: var(--hover-surface);">
+                        <label for="markAll" class="text-xs font-medium text-contrast cursor-pointer">Mark all present</label>
+                        <input type="checkbox" id="markAll" class="cursor-pointer" style="accent-color: var(--palette-cream); width: 16px; height: 16px;">
                     </div>
                 </div>
 
@@ -73,8 +100,8 @@
                     <table class="table">
                         <thead>
                             <tr>
-                                <th>Roll Number</th>
-                                <th>Student Name</th>
+                                <th>Roll number</th>
+                                <th>Student name</th>
                                 <th>Class</th>
                                 <th class="text-right">Status</th>
                             </tr>
@@ -85,9 +112,9 @@
                     </table>
                 </div>
 
-                <div class="card-body" style="background-color: var(--color-gray-50); border-top: 1px solid var(--color-gray-200);">
+                <div class="card-body" style="border-top: 1px solid var(--border-color); background: var(--hover-surface);">
                     <button id="submitAttendanceBtn" class="btn btn-primary btn-lg font-bold">
-                        Save / Update Attendance
+                        Save attendance records
                     </button>
                 </div>
             </div>
@@ -98,17 +125,23 @@
             <!-- Subject Selector Card -->
             <div class="card">
                 <div class="card-body">
-                    <h2 class="text-base font-semibold text-black mb-4">Subject Attendance Register</h2>
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-base font-semibold text-contrast">Subject attendance register</h2>
+                        <button type="button" class="btn btn-secondary btn-sm back-to-attendance-btn flex items-center gap-1.5 font-semibold">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                            <span>Return to daily attendance</span>
+                        </button>
+                    </div>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
                         <div class="lg:col-span-2 sm:col-span-2">
-                            <label class="form-label">Select Subject</label>
+                            <label class="form-label" for="regClassSelect">Select subject</label>
                             <select id="regClassSelect" class="form-control">
-                                <option value="">-- Select Subject --</option>
+                                <option value="">Select subject</option>
                             </select>
                         </div>
                         <div>
                             <button id="loadRegisterBtn" class="btn btn-primary w-full">
-                                View Register
+                                View register
                             </button>
                         </div>
                     </div>
@@ -118,23 +151,37 @@
             <!-- Register Table Card -->
             <div id="registerArea" class="hidden card">
                 <!-- Summary Header Bar -->
-                <div class="card-header flex-wrap gap-4">
-                    <div>
-                        <h3 id="regSubjectTitle" class="card-header-title">Subject Register</h3>
-                        <p id="regFacultySubtitle" class="card-header-subtitle"></p>
+                <div class="card-header flex-wrap gap-4 justify-between items-center">
+                    <div class="flex items-center gap-3">
+                        <button type="button" id="backRegisterSelectBtn" class="btn btn-secondary btn-sm font-semibold flex items-center gap-1.5" title="Return to subject selector">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                            <span>Return to subject selection</span>
+                        </button>
+                        <div>
+                            <h3 id="regSubjectTitle" class="card-header-title">Subject register</h3>
+                            <p id="regFacultySubtitle" class="card-header-subtitle"></p>
+                        </div>
                     </div>
-                    <div class="flex items-center gap-4 text-xs">
-                        <div class="bg-white p-2 rounded border text-center" style="border-color: var(--color-gray-200);">
-                            <span class="text-gray-500 block text-xs uppercase font-semibold">Total Students</span>
-                            <span id="regTotalStudents" class="font-bold text-gray-900 text-sm mt-1 block">0</span>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="exportRegisterExcelBtn" class="btn btn-secondary btn-sm" title="Export complete register to Excel">
+                            Export register (Excel)
+                        </button>
+                        <button id="exportSubjectDefaulterPdfBtn" class="btn btn-secondary btn-sm" title="Download subject defaulter notice as PDF">
+                            Defaulter notice (PDF)
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-3 text-xs">
+                        <div class="p-2 rounded text-center" style="border: 1px solid var(--border-color); background: var(--hover-surface);">
+                            <span class="text-muted block text-xs uppercase font-semibold">Total students</span>
+                            <span id="regTotalStudents" class="font-bold text-contrast text-sm mt-0.5 block">0</span>
                         </div>
-                        <div class="bg-white p-2 rounded border text-center" style="border-color: var(--color-gray-200);">
-                            <span class="text-gray-500 block text-xs uppercase font-semibold">Classes Conducted</span>
-                            <span id="regTotalClasses" class="font-bold text-gray-900 text-sm mt-1 block">0</span>
+                        <div class="p-2 rounded text-center" style="border: 1px solid var(--border-color); background: var(--hover-surface);">
+                            <span class="text-muted block text-xs uppercase font-semibold">Classes conducted</span>
+                            <span id="regTotalClasses" class="font-bold text-contrast text-sm mt-0.5 block">0</span>
                         </div>
-                        <div class="bg-white p-2 rounded border text-center" style="border-color: var(--color-gray-200);">
-                            <span class="text-gray-500 block text-xs uppercase font-semibold">Class Avg Attendance</span>
-                            <span id="regOverallAvg" class="font-bold text-black text-sm mt-1 block">0%</span>
+                        <div class="p-2 rounded text-center" style="border: 1px solid var(--border-color); background: var(--hover-surface);">
+                            <span class="text-muted block text-xs uppercase font-semibold">Class average</span>
+                            <span id="regOverallAvg" class="font-bold text-contrast text-sm mt-0.5 block">0%</span>
                         </div>
                     </div>
                 </div>
@@ -153,9 +200,253 @@
             </div>
         </div>
 
+        <!-- Section 3: Internal Marks (CT & TA) -->
+        <div id="marksSection" class="hidden grid gap-6">
+            <!-- Controls Card -->
+            <div class="card">
+                <div class="card-body">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-base font-semibold text-contrast">Select subject for marks entry</h2>
+                        <button type="button" class="btn btn-secondary btn-sm back-to-attendance-btn flex items-center gap-1.5 font-semibold">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                            <span>Return to daily attendance</span>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+                        <div class="lg:col-span-2 sm:col-span-2">
+                            <label class="form-label" for="marksClassSelect">Subject or class</label>
+                            <select id="marksClassSelect" class="form-control">
+                                <option value="">Select subject</option>
+                            </select>
+                        </div>
+                        <div>
+                            <button id="loadMarksBtn" class="btn btn-primary w-full">
+                                Load students and marks
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Marks Table Card -->
+            <div id="marksArea" class="hidden card">
+                <div class="card-header flex-wrap gap-4 justify-between items-center">
+                    <div class="flex items-center gap-3">
+                        <button type="button" id="backMarksSelectBtn" class="btn btn-secondary btn-sm font-semibold flex items-center gap-1.5" title="Return to subject selector">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                            <span>Return to subject selection</span>
+                        </button>
+                        <div>
+                            <h3 id="marksSubjectTitle" class="card-header-title">Internal marks entry</h3>
+                            <p id="marksSubtitle" class="card-header-subtitle">Enter CT1, CT2, and TA marks. Leave blank for unattempted (NA).</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="exportMarksExcelBtn" class="btn btn-secondary btn-sm" title="Download marks template as Excel">
+                            Download marks (Excel)
+                        </button>
+                        <button id="importMarksExcelBtn" class="btn btn-secondary btn-sm" title="Upload marks from Excel or CSV file">
+                            Upload marks
+                        </button>
+                        <input type="file" id="marksFileInput" accept=".xlsx, .xls, .csv" style="display: none;">
+                    </div>
+                </div>
+
+                <!-- Maximum Marks Configuration Bar -->
+                <div class="p-4" style="border-bottom: 1px solid var(--border-color); background: var(--hover-surface);">
+                    <p class="text-xs font-bold uppercase tracking-wider text-contrast mb-2">
+                        Set maximum marks (applies to all students below)
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="text-xs font-medium text-secondary block mb-1" for="globalMaxCt1">Maximum CT1 marks</label>
+                            <input type="number" id="globalMaxCt1" class="form-control" value="30" min="1" max="100">
+                        </div>
+                        <div>
+                            <label class="text-xs font-medium text-secondary block mb-1" for="globalMaxCt2">Maximum CT2 marks</label>
+                            <input type="number" id="globalMaxCt2" class="form-control" value="30" min="1" max="100">
+                        </div>
+                        <div>
+                            <label class="text-xs font-medium text-secondary block mb-1" for="globalMaxTa">Maximum TA marks</label>
+                            <input type="number" id="globalMaxTa" class="form-control" value="10" min="1" max="100">
+                        </div>
+                    </div>
+                    <p class="text-xs text-muted mt-2">
+                        Setting maximum marks here applies them to all students below. Empty fields will be recorded as unattempted (NA).
+                    </p>
+                </div>
+
+                <!-- Students Marks Table -->
+                <div class="table-wrapper">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;">#</th>
+                                <th style="width: 150px;">Roll number</th>
+                                <th>Student name</th>
+                                <th style="width: 140px;" class="text-center">
+                                    CT1 (<span id="lblMaxCt1">/ 30</span>)
+                                </th>
+                                <th style="width: 140px;" class="text-center">
+                                    CT2 (<span id="lblMaxCt2">/ 30</span>)
+                                </th>
+                                <th style="width: 140px;" class="text-center">
+                                    TA (<span id="lblMaxTa">/ 10</span>)
+                                </th>
+                                <th style="width: 130px;" class="text-center">
+                                    Total (<span id="lblMaxTotal">/ 70</span>)
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="marksTableBody">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card-footer flex justify-between items-center p-4" style="border-top: 1px solid var(--border-color);">
+                    <span id="marksSaveStatus" class="text-xs text-muted"></span>
+                    <button id="saveMarksBtn" class="btn btn-primary">
+                        Save marks
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 4: Assignment Management -->
+        <div id="assignmentSection" class="hidden grid gap-6">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-muted">Course assignment portal</span>
+                <button type="button" class="btn btn-secondary btn-sm back-to-attendance-btn flex items-center gap-1.5 font-semibold">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                    <span>Return to daily attendance</span>
+                </button>
+            </div>
+
+            <!-- Card 1: Create Assignment -->
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h3 class="card-header-title">Create course assignment</h3>
+                        <p class="card-header-subtitle">Set a submission deadline, attach a question paper, and publish to enrolled students</p>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <form id="createAssignmentForm" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="form-label" for="asgnSubjectSelect">Select subject</label>
+                                <select id="asgnSubjectSelect" class="form-control" required>
+                                    <option value="">Select subject</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="form-label" for="asgnDueDateInput">Submission deadline (date and time)</label>
+                                <input type="datetime-local" id="asgnDueDateInput" class="form-control" required>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="form-label" for="asgnTitleInput">Assignment title</label>
+                            <input type="text" id="asgnTitleInput" class="form-control" placeholder="Enter assignment title" required>
+                        </div>
+
+                        <div>
+                            <label class="form-label" for="asgnDescInput">Instructions or description (optional)</label>
+                            <textarea id="asgnDescInput" rows="3" class="form-control" placeholder="Provide instructions, formatting guidelines, or problem statement details"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="form-label" for="asgnFileInput">Attach question paper (PDF or document)</label>
+                            <input type="file" id="asgnFileInput" accept=".pdf, .doc, .docx" class="form-control">
+                            <p class="text-xs text-muted mt-1">Students can download this question paper directly from their dashboard.</p>
+                        </div>
+
+                        <div class="pt-2 flex justify-end">
+                            <button type="submit" id="publishAssignmentBtn" class="btn btn-primary">
+                                Publish assignment
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Card 2: Existing Assignments List -->
+            <div class="card">
+                <div class="card-header flex justify-between items-center">
+                    <div>
+                        <h3 class="card-header-title">Published assignments</h3>
+                        <p class="card-header-subtitle">Track submission statistics and review student work</p>
+                    </div>
+                    <button id="refreshAssignmentsBtn" class="btn btn-secondary btn-sm">Refresh list</button>
+                </div>
+                <div class="table-wrapper">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Subject</th>
+                                <th>Assignment title</th>
+                                <th>Submission deadline</th>
+                                <th class="text-center">Enrolled</th>
+                                <th class="text-center">Submitted</th>
+                                <th class="text-center">Pending</th>
+                                <th class="text-center" style="width: 160px;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="facultyAssignmentsTableBody">
+                            <tr><td colspan="7" class="p-6 text-center text-secondary">Loading assignments...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Card 3: Student Submissions Review Drawer (Hidden by default) -->
+            <div id="submissionsReviewCard" class="hidden card">
+                <div class="card-header flex flex-wrap justify-between items-center gap-3">
+                    <div class="flex items-center gap-3">
+                        <button type="button" id="closeReviewBtn" class="btn btn-secondary btn-sm font-semibold flex items-center gap-1.5">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                            <span>Return to assignments list</span>
+                        </button>
+                        <div>
+                            <h3 id="reviewAssignmentTitle" class="card-header-title">Student submissions review</h3>
+                            <p id="reviewAssignmentSubtitle" class="card-header-subtitle"></p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="markAllSubmittedBtn" class="btn btn-secondary btn-sm">
+                            Mark all as submitted
+                        </button>
+                    </div>
+                </div>
+                <div class="table-wrapper" style="max-height: 60vh;">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;">#</th>
+                                <th style="width: 140px;">Roll number</th>
+                                <th>Student name</th>
+                                <th>Class</th>
+                                <th class="text-center" style="width: 160px;">Submission status</th>
+                                <th style="width: 180px;">Submission timestamp</th>
+                                <th class="text-center" style="width: 180px;">Update status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="assignmentStudentsTableBody">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
     </main>
 
+    <!-- External Libraries: SheetJS (Excel) & html2pdf (PDF export) -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script src="/js/utils.js"></script>
+    <script src="/js/theme.js"></script>
     <script src="/js/faculty.js"></script>
 </body>
 </html>

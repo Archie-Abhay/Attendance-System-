@@ -5,7 +5,7 @@ function logout() {
     localStorage.removeItem('userRoll');
     localStorage.removeItem('userDept');
     localStorage.removeItem('userClass');
-    window.location.href = '/';
+    window.location.href = '/login';
 }
 
 function checkAuth(requiredRole) {

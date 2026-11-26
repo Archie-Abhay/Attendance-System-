@@ -1,3 +1,23 @@
+// Check for active institute session
+window.addEventListener('DOMContentLoaded', () => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const instCode = urlParams.get('institute');
+    const storedInst = sessionStorage.getItem('campusx_institute');
+
+    if (instCode === 'RECB' || storedInst) {
+        const banner = document.getElementById('instBanner');
+        const tag = document.getElementById('instSessionTag');
+        if (banner) banner.classList.remove('hidden');
+        if (tag) tag.classList.remove('hidden');
+    }
+});
+
+function quickFill(role, identifier, password) {
+    document.getElementById('role').value = role;
+    document.getElementById('email').value = identifier;
+    document.getElementById('password').value = password;
+}
+
 document.getElementById('loginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const email = document.getElementById('email').value.trim();

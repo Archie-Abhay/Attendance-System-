@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coming Soon - CampusX</title>
+    <!-- Prevent theme flash before first paint -->
+    <script>
+        (function() {
+            const saved = localStorage.getItem('campusx_theme');
+            const systemPrefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const theme = saved || (systemPrefersDark ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/theme.js"></script>
+    <style>
+        .coming-soon-container {
+            max-width: 640px;
+            margin: 4rem auto;
+            padding: 0 1rem;
+        }
+
+        .coming-soon-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-main);
+            border-radius: var(--radius-xl);
+            padding: 3rem 2rem;
+            text-align: center;
+            box-shadow: var(--shadow-card);
+        }
+
+        .icon-circle {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-hover);
+            border: 1px solid var(--border-main);
+            color: var(--text-primary);
+            margin-bottom: 1.5rem;
+        }
+
+        .icon-circle svg {
+            width: 36px;
+            height: 36px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="navbar-brand">
+                <span>CampusX</span>
+                <span class="badge badge-neutral ml-2">Institutional portal</span>
+            </div>
+            <div class="navbar-actions">
+                <button id="themeToggleBtn" type="button" class="theme-toggle-btn" aria-label="Toggle visual theme"
+                    title="Toggle theme"></button>
+                <a href="/departments" class="btn btn-secondary btn-sm flex items-center gap-1.5" title="Return to department list">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                    <span>Departments</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="coming-soon-container">
+        <div class="coming-soon-card">
+            <div class="icon-circle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+            </div>
+
+            <div class="mb-3">
+                <span id="deptBadge" class="badge badge-neutral font-semibold">Engineering Department</span>
+            </div>
+
+            <h1 class="text-3xl font-bold text-primary tracking-tight mb-2">
+                Coming Soon
+            </h1>
+
+            <p class="text-sm text-secondary leading-relaxed max-w-md mx-auto mb-8">
+                The academic ERP modules, attendance registers, and continuous assessment systems for this department are currently being provisioned. Please check back soon or access the active Information Technology portal.
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <a href="/departments" class="btn btn-secondary w-full sm:w-auto">
+                    Return to departments
+                </a>
+                <a href="/login?institute=RECB&dept=IT" class="btn btn-primary w-full sm:w-auto font-bold">
+                    Open Information Technology
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const dept = urlParams.get('dept');
+            if (dept) {
+                const badge = document.getElementById('deptBadge');
+                if (badge) badge.textContent = decodeURIComponent(dept);
+            }
+        });
+    </script>
+</body>
+
+</html>

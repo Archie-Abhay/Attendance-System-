@@ -28,7 +28,7 @@ exports.getDashboard = async (req, res) => {
             LEFT JOIN Users f ON s.faculty_id = f.user_id
             LEFT JOIN Attendance_Records a ON e.student_id = a.student_id AND e.subject_id = a.subject_id
             WHERE e.student_id = ?
-            GROUP BY s.subject_id
+            GROUP BY s.subject_id, s.subject_name, s.course_code, f.name
         `, [student_id]);
 
         // 3. Monthly attendance history breakdown
@@ -41,7 +41,7 @@ exports.getDashboard = async (req, res) => {
                 ROUND((SUM(CASE WHEN status = 'Present' THEN 1 ELSE 0 END) / COUNT(*)) * 100, 1) as percentage
             FROM Attendance_Records
             WHERE student_id = ?
-            GROUP BY month_key, month_name
+            GROUP BY DATE_FORMAT(date, '%Y-%m'), DATE_FORMAT(date, '%M %Y')
             ORDER BY month_key DESC
         `, [student_id]);
 
@@ -173,6 +173,36 @@ exports.getStudentRegister = async (req, res) => {
     } catch (error) {
         console.error('Error fetching student register:', error);
         res.status(500).json({ message: 'Server error fetching student register' });
+    }
+};
+
+exports.getMarks = async (req, res) => {
+    const student_id = req.user.user_id;
+    try {
+        const [marks] = await db.execute(`
+            SELECT 
+                s.subject_id,
+                s.course_code,
+                s.subject_name,
+                f.name as faculty_name,
+                s.max_ct1,
+                s.max_ct2,
+                s.max_ta,
+                m.ct1,
+                m.ct2,
+                m.ta
+            FROM Subjects s
+            JOIN Enrollments e ON s.subject_id = e.subject_id
+            LEFT JOIN Users f ON s.faculty_id = f.user_id
+            LEFT JOIN Marks m ON s.subject_id = m.subject_id AND m.student_id = ?
+            WHERE e.student_id = ?
+            ORDER BY s.course_code ASC
+        `, [student_id, student_id]);
+
+        res.json(marks);
+    } catch (error) {
+        console.error('Error fetching student marks:', error);
+        res.status(500).json({ message: 'Server error fetching student marks' });
     }
 };
 

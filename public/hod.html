@@ -4,7 +4,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HOD Analytics & Management Dashboard</title>
+    <title>HOD Command Center - CampusX</title>
+    <!-- Prevent theme flash before first paint -->
+    <script>
+        (function() {
+            const saved = localStorage.getItem('campusx_theme');
+            const systemPrefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const theme = saved || (systemPrefersDark ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/style.css">
 </head>
@@ -13,10 +22,20 @@
     <!-- Navbar -->
     <nav class="navbar">
         <div class="navbar-content">
-            <div class="navbar-brand">HOD Dashboard</div>
+            <div class="navbar-brand">
+                <span>CampusX</span>
+                <span class="badge badge-neutral ml-2">Department command center</span>
+            </div>
             <div class="navbar-actions">
                 <span id="welcomeName" class="welcome-text hidden sm:block"></span>
-                <button onclick="logout()" class="btn btn-nav btn-sm">Logout</button>
+                <button id="navBackupBtn" class="btn btn-secondary btn-sm flex items-center gap-1.5" title="Download institutional compliance backup">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    <span class="hidden md:inline">System backup</span>
+                </button>
+                <button id="themeToggleBtn" class="theme-toggle-btn" type="button" aria-label="Toggle visual theme" title="Toggle theme">
+                    <!-- Injected by theme.js -->
+                </button>
+                <button onclick="logout()" class="btn btn-nav btn-sm">Sign out</button>
             </div>
         </div>
     </nav>
@@ -25,12 +44,12 @@
     <main class="main-container max-w-7xl">
 
         <!-- Navigation Tabs -->
-        <div class="tabs-simple">
-            <button id="tabAnalyticsBtn" class="tab-simple-btn active">
-                Department Analytics
+        <div class="tabs-container">
+            <button id="tabAnalyticsBtn" class="tab-btn active">
+                Department analytics
             </button>
-            <button id="tabReportsBtn" class="tab-simple-btn">
-                Attendance Reports & Filters
+            <button id="tabReportsBtn" class="tab-btn">
+                Attendance reports and registers
             </button>
         </div>
 
@@ -39,43 +58,84 @@
             <!-- Metrics Row -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div class="card card-body">
-                    <p class="form-label">Overall Dept Attendance</p>
+                    <p class="form-label">Department attendance rate</p>
                     <div class="flex items-baseline justify-between mt-2">
-                        <h3 id="overallDeptPercentage" class="text-3xl font-bold text-black">0%</h3>
-                        <span id="overallDeptRatio" class="text-xs text-gray-500">0 / 0</span>
+                        <h3 id="overallDeptPercentage" class="text-3xl font-bold text-contrast">0%</h3>
+                        <span id="overallDeptRatio" class="text-xs text-muted">0 / 0</span>
                     </div>
                 </div>
                 <div class="card card-body">
-                    <p class="form-label">Total Enrolled Students</p>
-                    <h3 id="totalStudentsCount" class="text-3xl font-bold text-gray-900 mt-2">0</h3>
+                    <p class="form-label">Total enrolled students</p>
+                    <h3 id="totalStudentsCount" class="text-3xl font-bold text-contrast mt-2">0</h3>
                 </div>
                 <div class="card card-body">
-                    <p class="form-label">Department Faculty</p>
-                    <h3 id="totalFacultyCount" class="text-3xl font-bold text-gray-900 mt-2">0</h3>
+                    <p class="form-label">Department faculty</p>
+                    <h3 id="totalFacultyCount" class="text-3xl font-bold text-contrast mt-2">0</h3>
                 </div>
                 <div class="card card-body">
-                    <p class="form-label">Active Subjects</p>
-                    <h3 id="totalSubjectsCount" class="text-3xl font-bold text-gray-900 mt-2">0</h3>
+                    <p class="form-label">Active subjects</p>
+                    <h3 id="totalSubjectsCount" class="text-3xl font-bold text-contrast mt-2">0</h3>
+                </div>
+            </div>
+
+            <!-- Visual Analytics Charts (Chart.js) -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div class="card card-body">
+                    <div class="flex justify-between items-center mb-2">
+                        <div>
+                            <h4 class="text-sm font-bold text-contrast">Attendance distribution</h4>
+                            <p class="text-xs text-muted">Present vs absent departmental ratio</p>
+                        </div>
+                        <span class="badge badge-neutral">Distribution</span>
+                    </div>
+                    <div style="height: 220px; position: relative;">
+                        <canvas id="hodAttendancePieChart"></canvas>
+                    </div>
+                </div>
+                <div class="card card-body">
+                    <div class="flex justify-between items-center mb-2">
+                        <div>
+                            <h4 class="text-sm font-bold text-contrast">Faculty classes conducted</h4>
+                            <p class="text-xs text-muted">Course delivery activity monitor</p>
+                        </div>
+                        <span class="badge badge-neutral">Activity</span>
+                    </div>
+                    <div style="height: 220px; position: relative;">
+                        <canvas id="hodFacultyBarChart"></canvas>
+                    </div>
                 </div>
             </div>
 
             <!-- Defaulters Table (<75%) -->
             <div class="card">
-                <div class="card-header">
+                <div class="card-header flex flex-wrap justify-between items-center gap-3">
                     <div>
-                        <h3 class="card-header-title">Low-Attendance Defaulters (< 75%)</h3>
-                                <p class="card-header-subtitle">Students falling below 75% attendance threshold</p>
+                        <h3 class="card-header-title">Attendance defaulters (below 75%)</h3>
+                        <p class="card-header-subtitle">Students falling below the mandatory attendance threshold</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="exportBackupBtn" class="btn btn-secondary btn-sm flex items-center gap-1.5" title="Download encrypted academic snapshot (JSON)">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            <span>Export system backup</span>
+                        </button>
+                        <button id="exportNaacReportBtn" class="btn btn-primary btn-sm" title="Download NAAC / NBA Criterion 2.6.2 Compliance Report">
+                            NAAC 2.6.2 compliance report
+                        </button>
+                        <button id="downloadDefaulterPdfBtn" class="btn btn-secondary btn-sm" title="Download official defaulter notice as PDF">
+                            Download defaulter notice (PDF)
+                        </button>
                     </div>
                 </div>
                 <div class="table-wrapper">
                     <table class="table">
                         <thead>
                             <tr>
-                                <th>Roll Number</th>
-                                <th>Student Name</th>
+                                <th>Roll number</th>
+                                <th>Student name</th>
                                 <th>Subject</th>
                                 <th>Attended / Total</th>
                                 <th class="text-right">Percentage</th>
+                                <th class="text-center" style="width: 160px;">Parent notification</th>
                             </tr>
                         </thead>
                         <tbody id="defaultersTable">
@@ -88,16 +148,17 @@
             <!-- Faculty Summary Table -->
             <div class="card">
                 <div class="card-header">
-                    <h3 class="card-header-title">Faculty Activity Summary</h3>
+                    <h3 class="card-header-title">Faculty activity summary</h3>
+                    <p class="card-header-subtitle">Recorded teaching logs by course instructor</p>
                 </div>
                 <div class="table-wrapper">
                     <table class="table">
                         <thead>
                             <tr>
-                                <th>Faculty Name</th>
+                                <th>Faculty name</th>
                                 <th>Subject</th>
-                                <th>Classes Conducted</th>
-                                <th class="text-right">Total Entries Marked</th>
+                                <th>Classes conducted</th>
+                                <th class="text-right">Total entries recorded</th>
                             </tr>
                         </thead>
                         <tbody id="facultyStatsTable">
@@ -113,19 +174,25 @@
             <!-- Filter Box -->
             <div class="card card-body">
                 <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-base font-semibold text-black">Filter Attendance Reports</h3>
+                    <div>
+                        <h3 class="text-base font-semibold text-contrast">Filter attendance reports</h3>
+                        <p class="text-xs text-muted">Generate date-wise course registers and student records</p>
+                    </div>
+                    <button type="button" id="backToAnalyticsBtn" class="btn btn-secondary btn-sm flex items-center gap-1.5 font-semibold">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                        <span>Return to analytics</span>
+                    </button>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                     <div>
-                        <label class="form-label">Student (Roll Number)</label>
-                        <input type="text" id="filterStudent" placeholder="Search by Roll Number..."
-                            class="form-control">
+                        <label class="form-label" for="filterStudent">Student roll number</label>
+                        <input type="text" id="filterStudent" placeholder="Enter roll number" class="form-control">
                     </div>
                     <div>
-                        <label class="form-label">Subject</label>
+                        <label class="form-label" for="filterSubject">Select subject</label>
                         <select id="filterSubject" class="form-control">
-                            <option value="">Select a Subject...</option>
+                            <option value="">Select subject</option>
                             <!-- Populated by JS -->
                         </select>
                     </div>
@@ -133,15 +200,20 @@
 
                 <div class="flex justify-end gap-2 mt-4">
                     <button id="resetFiltersBtn" class="btn btn-secondary">Reset</button>
-                    <button id="applyFiltersBtn" class="btn btn-primary">Generate Report</button>
+                    <button id="applyFiltersBtn" class="btn btn-primary">Generate report</button>
                 </div>
             </div>
 
             <!-- Report Results Table -->
             <div class="card">
                 <div class="card-header flex justify-between items-center">
-                    <h3 class="card-header-title">Attendance Logs (<span id="reportCount">0</span> entries)</h3>
-                    <span class="text-xs text-gray-500 font-medium" id="readOnlyNotice">Mode: Read-Only</span>
+                    <div>
+                        <h3 class="card-header-title">Attendance register log (<span id="reportCount">0</span> entries)</h3>
+                        <span class="text-xs text-muted font-medium" id="readOnlyNotice">Verified register view</span>
+                    </div>
+                    <button id="exportReportExcelBtn" class="btn btn-secondary btn-sm" title="Export this register report to Excel">
+                        Export report (Excel)
+                    </button>
                 </div>
                 <div class="table-wrapper" style="max-height: 60vh;">
                     <table class="table table-mono">
@@ -158,7 +230,12 @@
 
     </main>
 
+    <!-- External Libraries: Chart.js, SheetJS (Excel) & html2pdf (PDF export) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script src="/js/utils.js"></script>
+    <script src="/js/theme.js"></script>
     <script src="/js/hod.js"></script>
 </body>
 

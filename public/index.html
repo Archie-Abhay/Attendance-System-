@@ -1,46 +1,87 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Attendance Portal - Login</title>
+    <title>Portal Sign In - CampusX</title>
+    <!-- Prevent theme flash before first paint -->
+    <script>
+        (function() {
+            const saved = localStorage.getItem('campusx_theme');
+            const systemPrefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const theme = saved || (systemPrefersDark ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/theme.js"></script>
 </head>
-<body>
 
+<body>
     <div class="login-container">
-        <div class="login-card">
-            <div class="text-center mb-4">
-                <h1 class="text-2xl font-bold text-black tracking-wider mb-1">Attendance Portal</h1>
-                <p class="text-xs text-gray-500">Sign in to your account</p>
+        <!-- Top bar with Back link and Theme Toggle -->
+        <div
+            style="max-width: 27rem; width: 100%; margin: 0 auto 12px auto; display: flex; justify-content: space-between; align-items: center;">
+            <a href="/departments" class="btn-ghost"
+                style="font-size: var(--font-size-xs); font-weight: 600; display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: var(--radius-sm);">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                <span>Return to departments</span>
+            </a>
+
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <span id="instSessionTag" class="badge badge-success hidden">
+                    REC Bijnor session active
+                </span>
+                <button id="themeToggleBtn" type="button" class="theme-toggle-btn" aria-label="Toggle visual theme"
+                    title="Toggle theme"></button>
             </div>
-            
+        </div>
+
+        <div class="login-card">
+            <div id="instBanner" class="alert alert-success hidden mb-4 text-center">
+                Institutional access: Rajkiya Engineering College Bijnor
+            </div>
+
+            <div class="text-center mb-6">
+                <span class="badge badge-neutral mb-2">Department of Information Technology</span>
+                <h1 class="text-2xl font-bold text-primary tracking-tight mb-1">CampusX</h1>
+                <p class="text-xs text-secondary font-medium">Academic Portal and Enterprise Records</p>
+            </div>
+
             <form id="loginForm">
                 <div class="form-group">
-                    <label class="form-label">Select Role</label>
+                    <label class="form-label" for="role">Role</label>
                     <select id="role" class="form-control">
                         <option value="student">Student</option>
-                        <option value="faculty">Faculty</option>
-                        <option value="hod">HOD (Head of Department)</option>
+                        <option value="faculty">Faculty member</option>
+                        <option value="hod">Head of Department (HOD)</option>
                     </select>
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">Email Address</label>
-                    <input type="email" id="email" required placeholder="e.g. 2407350130001@college.edu" class="form-control">
+                    <label class="form-label" for="email">Roll number or email</label>
+                    <input type="text" id="email" required placeholder="Enter roll number or college email"
+                        class="form-control" autocomplete="username">
                 </div>
-                
+
                 <div class="form-group mb-4">
-                    <label class="form-label">Password</label>
-                    <input type="password" id="password" required placeholder="••••••••" class="form-control">
+                    <label class="form-label" for="password">Password</label>
+                    <input type="password" id="password" required placeholder="Enter your password" class="form-control"
+                        autocomplete="current-password">
                 </div>
 
                 <button type="submit" class="btn btn-primary w-full mt-2">
-                    Sign In
+                    Sign in
                 </button>
+
                 <div class="mt-4">
-                    <p id="errorMsg" class="alert alert-error hidden"></p>
+                    <p id="errorMsg" class="alert alert-error hidden" role="alert"></p>
                 </div>
             </form>
         </div>
@@ -48,4 +89,5 @@
 
     <script src="/js/login.js"></script>
 </body>
+
 </html>

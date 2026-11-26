@@ -1,125 +1,292 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Dashboard - Attendance Portal</title>
+    <title>CampusX - Student Portal</title>
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('campusx_theme');
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                var theme = saved || (prefersDark ? 'dark' : 'light');
+                document.documentElement.setAttribute('data-theme', theme);
+            } catch (e) { }
+        })();
+    </script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/style.css?v=2">
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/theme.js"></script>
 </head>
+
 <body>
-    <!-- Navbar -->
+    <!-- Top Navigation Header -->
     <nav class="navbar">
         <div class="navbar-content">
-            <div class="navbar-brand">Student Dashboard</div>
+            <div class="navbar-brand">
+                <span
+                    style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: var(--radius-sm); background-color: var(--btn-primary-bg); color: var(--btn-primary-text); font-weight: 800; font-size: 14px;">X</span>
+                <span>CampusX</span>
+                <span class="badge ml-2">Student portal</span>
+            </div>
             <div class="navbar-actions">
                 <span id="welcomeName" class="welcome-text hidden sm:block"></span>
-                <button onclick="logout()" class="btn btn-nav btn-sm">Logout</button>
+                <button id="themeToggleBtn" type="button" class="theme-toggle-btn" aria-label="Toggle visual theme"
+                    title="Toggle theme"></button>
+                <button type="button" onclick="logout()" class="btn btn-secondary btn-sm">Sign out</button>
             </div>
         </div>
     </nav>
 
-    <!-- Main Content -->
+    <!-- Main Content Container -->
     <main class="main-container">
-        
-        <!-- Tab Navigation -->
-        <div class="tabs-container">
-            <button id="tabDashboard" class="tab-btn active">
-                Dashboard Overview
+
+        <!-- Student Profile Academic Summary Banner -->
+        <div class="card mb-6">
+            <div class="card-body flex flex-wrap justify-between items-center gap-4">
+                <div>
+                    <h2 id="studentName" class="text-2xl font-bold text-primary tracking-tight">Student</h2>
+                    <div class="flex flex-wrap items-center gap-2 mt-2">
+                        <span id="studentRoll" class="badge">Roll: --</span>
+                        <span id="studentDept" class="badge">Dept: --</span>
+                        <span id="studentClass" class="badge">Class: --</span>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <span class="text-xs font-semibold text-secondary uppercase tracking-wider block">Attendance
+                        summary</span>
+                    <div class="flex items-center justify-end gap-2 mt-1">
+                        <span id="overallPercentage" class="text-3xl font-bold text-primary">0%</span>
+                        <span id="overallFraction" class="text-xs text-secondary font-medium">(0/0 lectures)</span>
+                    </div>
+                    <span id="topAttendanceBadge" class="badge mt-2">Checking status</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Primary Navigation Tabs -->
+        <div class="tabs-container mb-6">
+            <button type="button" id="tabHub" class="tab-btn active">
+                Overview
             </button>
-            <button id="tabStudentRegister" class="tab-btn">
-                Date-wise Register Table
+            <button type="button" id="tabAttendance" class="tab-btn">
+                Attendance
+            </button>
+            <button type="button" id="tabMarks" class="tab-btn">
+                Internal marks
+            </button>
+            <button type="button" id="tabAssignments" class="tab-btn">
+                Assignments
             </button>
         </div>
 
-        <!-- Section 1: Dashboard Overview -->
-        <div id="dashboardSection" class="grid gap-6">
-            <!-- Student Info Header Card -->
+        <!-- ==================================================== -->
+        <!-- VIEW 0: DASHBOARD HUB (3 Single-Row Cards)           -->
+        <!-- ==================================================== -->
+        <div id="hubView" class="grid gap-6">
+            <div class="module-cards-grid">
+
+                <!-- CARD 1: ATTENDANCE -->
+                <div id="clickCardAttendance" class="module-card">
+                    <div class="module-card-header">
+                        <div class="module-card-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                        </div>
+                        <span id="hubAttendanceBadge" class="badge">0%</span>
+                    </div>
+
+                    <div class="module-card-body">
+                        <h3 class="module-card-title">Attendance</h3>
+                        <p class="module-card-desc">
+                            Subject lecture attendance, 75% target threshold, and date register.
+                        </p>
+                        <div class="module-card-status">
+                            <span id="hubAttendanceStatus" class="badge">Satisfactory</span>
+                        </div>
+                    </div>
+
+                    <div class="module-card-footer">
+                        <span>View attendance</span>
+                        <svg class="module-card-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    </div>
+                </div>
+
+                <!-- CARD 2: INTERNAL MARKS -->
+                <div id="clickCardMarks" class="module-card">
+                    <div class="module-card-header">
+                        <div class="module-card-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                                <line x1="16" y1="13" x2="8" y2="13"></line>
+                                <line x1="16" y1="17" x2="8" y2="17"></line>
+                            </svg>
+                        </div>
+                        <span class="badge">CT &amp; TA</span>
+                    </div>
+
+                    <div class="module-card-body">
+                        <h3 class="module-card-title">Internal marks</h3>
+                        <p class="module-card-desc">
+                            Class Tests (CT1, CT2), Teacher Assessment, and grand score totals.
+                        </p>
+                        <div class="module-card-status">
+                            <span class="badge">Continuous evaluation</span>
+                        </div>
+                    </div>
+
+                    <div class="module-card-footer">
+                        <span>View marks</span>
+                        <svg class="module-card-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    </div>
+                </div>
+
+                <!-- CARD 3: COURSE ASSIGNMENTS -->
+                <div id="clickCardAssignments" class="module-card">
+                    <div class="module-card-header">
+                        <div class="module-card-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                            </svg>
+                        </div>
+                        <span id="hubAssignmentCountBadge" class="badge">0 Active</span>
+                    </div>
+
+                    <div class="module-card-body">
+                        <h3 class="module-card-title">Assignments</h3>
+                        <p class="module-card-desc">
+                            Question papers, submission deadlines, and pending deliverables.
+                        </p>
+                        <div class="module-card-status">
+                            <span id="hubPendingCountText" class="badge">Checking status</span>
+                        </div>
+                    </div>
+
+                    <div class="module-card-footer">
+                        <span>View assignments</span>
+                        <svg class="module-card-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Attendance Benchmark Analytics Chart on Hub -->
+            <div class="card">
+                <div class="card-header flex justify-between items-center">
+                    <div>
+                        <h3 class="card-header-title">Attendance benchmark analytics</h3>
+                        <p class="card-header-subtitle">Performance breakdown against mandatory 75% university
+                            requirement</p>
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm to-attendance-btn">
+                        <span>View table and register</span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </button>
+                </div>
+                <div class="card-body" style="height: 280px; position: relative;">
+                    <canvas id="studentAttendanceChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================================================== -->
+        <!-- VIEW 1: ATTENDANCE MODULE                            -->
+        <!-- ==================================================== -->
+        <div id="attendanceView" class="hidden grid gap-6">
+
+            <!-- Module Header with Back Button -->
             <div class="card">
                 <div class="card-body flex flex-wrap justify-between items-center gap-4">
                     <div>
-                        <h2 id="studentName" class="text-2xl font-bold text-black">Student Name</h2>
-                        <div class="flex flex-wrap items-center gap-3 mt-2">
-                            <span id="studentRoll" class="badge">Roll: --</span>
-                            <span id="studentDept" class="badge">Dept: IT</span>
-                            <span id="studentClass" class="badge">Class: --</span>
-                        </div>
+                        <h2 class="text-xl font-bold text-primary">
+                            Attendance records and physical register
+                        </h2>
+                        <p class="text-xs text-secondary mt-1">
+                            Detailed subject-wise breakdown, benchmark bar chart, and date-wise attendance grid.
+                        </p>
                     </div>
-                    <div class="text-right">
-                        <p class="form-label">Overall Attendance</p>
-                        <div class="flex items-center justify-end gap-2 mt-1">
-                            <span id="overallPercentage" class="text-4xl font-bold text-black">0%</span>
-                            <span id="overallFraction" class="text-xs text-gray-500">(0/0 classes)</span>
-                        </div>
-                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm back-to-hub-btn">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="19" y1="12" x2="5" y2="12"></line>
+                            <polyline points="12 19 5 12 12 5"></polyline>
+                        </svg>
+                        <span>Back to overview</span>
+                    </button>
                 </div>
             </div>
 
-            <!-- Attendance Progress Bar -->
+            <!-- Progress Bar Card -->
             <div class="card">
                 <div class="card-body">
-                    <div class="flex justify-between text-xs text-gray-600 font-semibold mb-2">
-                        <span>Minimum Requirement: 75%</span>
-                        <span id="attendanceStatusText" class="text-gray-900">Checking status...</span>
+                    <div class="flex justify-between text-xs text-secondary font-semibold mb-2">
+                        <span>Minimum requirement: 75%</span>
+                        <span id="attendanceStatusText" class="text-primary font-bold">Checking status...</span>
                     </div>
                     <div class="progress-bar-container" style="position: relative; overflow: visible;">
                         <div id="overallBar" class="progress-bar-fill" style="width: 0%"></div>
-                        <!-- Required 75% indicator -->
-                        <div style="position: absolute; left: 75%; top: -2px; bottom: -2px; width: 3px; background-color: #374151; z-index: 10; border-radius: 2px;"></div>
-                        <span style="position: absolute; left: 75%; top: 12px; transform: translateX(-50%); font-size: 0.75rem; font-weight: bold; color: #374151;">Req: 75%</span>
+                        <!-- Required 75% indicator line -->
+                        <div
+                            style="position: absolute; left: 75%; top: -3px; bottom: -3px; width: 2px; background-color: var(--text-primary); z-index: 10;">
+                        </div>
+                        <span
+                            style="position: absolute; left: 75%; top: 12px; transform: translateX(-50%); font-size: 0.7rem; font-weight: 700; color: var(--text-secondary);">Goal:
+                            75%</span>
                     </div>
                 </div>
             </div>
 
-            <!-- Grid Layout: Subject Breakdown -->
-            <div class="grid gap-6">
-                <!-- Subject Breakdown -->
-                <div class="card">
-                    <div class="card-header">
-                        <h3 class="card-header-title">Subject-wise Attendance</h3>
-                    </div>
-                    <div class="table-wrapper">
-                        <table class="table">
-                            <thead>
-                                <tr>
-                                    <th>Subject</th>
-                                    <th>Faculty</th>
-                                    <th>Attended / Total</th>
-                                    <th class="text-right">Percentage</th>
-                                </tr>
-                            </thead>
-                            <tbody id="subjectsTable">
-                                <!-- Populated by JS -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Section 2: Date-wise Register Table -->
-        <div id="studentRegisterSection" class="hidden grid gap-6">
-            <!-- Register Controls & Header Card -->
+            <!-- Subject-wise Attendance Breakdown Table -->
             <div class="card">
-                <div class="card-body flex flex-wrap items-center justify-between gap-4">
-                    <div>
-                        <h2 class="text-xl font-bold text-black">Personal Attendance Register</h2>
-                        <p class="text-xs text-gray-500 mt-1">Physical Register Grid showing attendance across subjects for all months</p>
-                    </div>
+                <div class="card-header">
+                    <h3 class="card-header-title">Subject-wise attendance breakdown</h3>
+                </div>
+                <div class="table-wrapper">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Subject</th>
+                                <th>Faculty</th>
+                                <th>Attended / Total</th>
+                                <th class="text-right">Percentage</th>
+                            </tr>
+                        </thead>
+                        <tbody id="subjectsTable">
+                            <!-- Populated dynamically by JS -->
+                        </tbody>
+                    </table>
                 </div>
             </div>
 
-            <!-- Full Register Matrix Table Card -->
+            <!-- Date-wise Physical Register Grid -->
             <div class="card">
                 <div class="card-header flex justify-between items-center">
-                    <h3 id="regViewModeTitle" class="card-header-title">Subject x Date Physical Register</h3>
-                    <div class="flex items-center gap-3 text-xs">
-                        <span class="inline-flex items-center gap-2"><span class="status-dot present"></span><span class="text-gray-600">Present (P)</span></span>
-                        <span class="inline-flex items-center gap-2"><span class="status-dot absent"></span><span class="text-gray-600">Absent (A)</span></span>
+                    <div>
+                        <h3 class="card-header-title">Date-wise physical register matrix</h3>
+                        <p class="card-header-subtitle">Daily lecture attendance record across all active subjects</p>
+                    </div>
+                    <div class="flex items-center gap-3 text-xs text-secondary">
+                        <span class="inline-flex items-center gap-1.5"><span class="badge badge-success"
+                                style="padding: 1px 6px;">P</span> Present</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="badge"
+                                style="padding: 1px 6px;">-</span> Absent</span>
                     </div>
                 </div>
-
-                <div class="table-wrapper" style="max-height: 70vh;">
+                <div class="table-wrapper" style="max-height: 65vh;">
                     <table class="table table-mono">
                         <thead id="studentRegTableHeader">
                             <!-- Populated by JS -->
@@ -130,12 +297,118 @@
                     </table>
                 </div>
             </div>
+
+        </div>
+
+        <!-- ==================================================== -->
+        <!-- VIEW 2: INTERNAL MARKS MODULE                        -->
+        <!-- ==================================================== -->
+        <div id="marksView" class="hidden grid gap-6">
+
+            <!-- Module Header with Back Button -->
+            <div class="card">
+                <div class="card-body flex flex-wrap justify-between items-center gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-primary">
+                            Internal marks evaluation report
+                        </h2>
+                        <p class="text-xs text-secondary mt-1">
+                            Continuous assessment: Class Test 1 (CT1), Class Test 2 (CT2), and Teacher Assessment (TA).
+                        </p>
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm back-to-hub-btn">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="19" y1="12" x2="5" y2="12"></line>
+                            <polyline points="12 19 5 12 12 5"></polyline>
+                        </svg>
+                        <span>Back to overview</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Marks Table Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h3 class="card-header-title">Continuous assessment marks</h3>
+                        <p class="card-header-subtitle">Scores recorded by respective faculty. Unuploaded marks appear
+                            as NA.</p>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th style="width: 130px;">Course code</th>
+                                <th>Subject name</th>
+                                <th>Faculty</th>
+                                <th class="text-center" style="width: 120px;">CT1</th>
+                                <th class="text-center" style="width: 120px;">CT2</th>
+                                <th class="text-center" style="width: 120px;">TA</th>
+                                <th class="text-center" style="width: 130px;">Total marks</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentMarksTableBody">
+                            <!-- Populated dynamically by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ==================================================== -->
+        <!-- VIEW 3: COURSE ASSIGNMENTS MODULE                    -->
+        <!-- ==================================================== -->
+        <div id="assignmentsView" class="hidden grid gap-6">
+
+            <!-- Module Header with Back Button -->
+            <div class="card">
+                <div class="card-body flex flex-wrap justify-between items-center gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-primary">
+                            Course assignments and deliverables
+                        </h2>
+                        <p class="text-xs text-secondary mt-1">
+                            Download question PDFs, observe deadlines, and monitor your submission status.
+                        </p>
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm back-to-hub-btn">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="19" y1="12" x2="5" y2="12"></line>
+                            <polyline points="12 19 5 12 12 5"></polyline>
+                        </svg>
+                        <span>Back to overview</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Assignments List Card -->
+            <div class="card">
+                <div class="card-header flex justify-between items-center">
+                    <div>
+                        <h3 class="card-header-title">Active course assignments</h3>
+                        <p class="card-header-subtitle">Published across all your enrolled subjects</p>
+                    </div>
+                    <span id="activeAssignmentCountBadge" class="badge">0 active</span>
+                </div>
+                <div class="card-body p-0">
+                    <div id="topAssignmentsList">
+                        <div class="p-6 text-center text-secondary text-sm">Loading assignments...</div>
+                    </div>
+                </div>
+            </div>
+
         </div>
 
     </main>
 
-
-    <script src="/js/utils.js?v=2"></script>
-    <script src="/js/student.js?v=2"></script>
+    <!-- External Libraries: Chart.js & Core Utils -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/js/utils.js"></script>
+    <script src="/js/student.js"></script>
 </body>
+
 </html>

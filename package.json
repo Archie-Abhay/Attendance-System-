@@ -5,7 +5,8 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "seed": "node seed.js"
+    "seed": "node scripts/init_db.js",
+    "setup": "node scripts/init_db.js"
   },
   "keywords": [],
   "author": "",
