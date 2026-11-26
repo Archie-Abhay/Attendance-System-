@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node server.js",
     "seed": "node scripts/init_db.js",
-    "setup": "node scripts/init_db.js"
+    "setup": "node scripts/init_db.js",
+    "dump": "node scripts/export_full_dump.js"
   },
   "keywords": [],
   "author": "",

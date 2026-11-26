@@ -9,6 +9,7 @@ const facultyController = require('./controllers/facultyController');
 const hodController = require('./controllers/hodController');
 const assignmentController = require('./controllers/assignmentController');
 const backupController = require('./controllers/backupController');
+const { autoInitDatabase } = require('./scripts/init_db');
 
 const { verifyToken, isStudent, isFaculty, isHOD } = require('./middleware/auth');
 
@@ -84,8 +85,10 @@ app.get('/hod', (req, res) => res.sendFile(path.join(__dirname, 'public', 'hod.h
 app.get('/parent-alert', (req, res) => res.sendFile(path.join(__dirname, 'public', 'parent-alert.html')));
 
 
-app.listen(port, () => {
+app.listen(port, async () => {
     console.log(`Server running on http://localhost:${port}`);
+    // Auto-initialize schema & baseline records on cloud deploy if empty
+    await autoInitDatabase();
     // Trigger automated compliance snapshot routine
     backupController.createAutomatedLocalBackup();
 });

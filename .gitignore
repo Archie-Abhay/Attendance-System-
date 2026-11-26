@@ -3,5 +3,3 @@ node_modules/
 .DS_Store
 backups/*.json
 !backups/.gitkeep
-public/uploads/assignments/*
-!public/uploads/assignments/.gitkeep

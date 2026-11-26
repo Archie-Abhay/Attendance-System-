@@ -159,12 +159,17 @@ You can use **Aiven for MySQL** (Free 5GB tier) or **Railway** (MySQL Addon):
 2. Create a free **MySQL** service.
 3. Copy the **Service URI** (e.g., `mysql://avnadmin:xxxx@mysql-xyz.aivencloud.com:12345/defaultdb?ssl-mode=REQUIRED`) or host/user/password/port credentials.
 
-#### Step 2: Seed the Cloud Database
-From your local terminal, run the setup script pointing to your cloud database:
+#### Step 2: Zero-Config Auto-Seeding (or Manual Import)
+CampusX has built-in zero-config database initialization. The moment your web service boots up on Render or Railway, it checks the database and automatically provisions all tables and populates all 75 accounts, 6 subjects, 402 enrollments, attendance records, and assignments!
+
+Alternatively, you can manually seed with either:
 ```bash
+# Option A: Seed via Node CLI
 DATABASE_URL="your-cloud-mysql-connection-url" npm run seed
+
+# Option B: Direct SQL import into your cloud database
+mysql -u <user> -p<password> -h <host> -P <port> <database_name> < database_dump.sql
 ```
-This instantly creates all tables and seeds all 75 users, subjects, and enrollments in your cloud database.
 
 #### Step 3: Deploy Web Service to Render
 1. Push your latest code to your GitHub repository.

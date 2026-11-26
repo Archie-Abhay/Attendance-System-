@@ -9,7 +9,8 @@
       "roll_number": null,
       "department": null,
       "class": null,
-      "semester": null
+      "semester": null,
+      "created_at": "2026-08-07T07:35:14.000Z"
     },
     {
       "user_id": 3,
@@ -20,7 +21,8 @@
       "roll_number": null,
       "department": null,
       "class": null,
-      "semester": null
+      "semester": null,
+      "created_at": "2026-08-07T07:35:14.000Z"
     },
     {
       "user_id": 4,
@@ -31,7 +33,8 @@
       "roll_number": null,
       "department": null,
       "class": null,
-      "semester": null
+      "semester": null,
+      "created_at": "2026-08-07T07:35:14.000Z"
     },
     {
       "user_id": 5,
@@ -42,7 +45,8 @@
       "roll_number": null,
       "department": null,
       "class": null,
-      "semester": null
+      "semester": null,
+      "created_at": "2026-08-07T07:54:49.000Z"
     },
     {
       "user_id": 6,
@@ -53,7 +57,8 @@
       "roll_number": null,
       "department": null,
       "class": null,
-      "semester": null
+      "semester": null,
+      "created_at": "2026-08-07T07:59:02.000Z"
     },
     {
       "user_id": 7,
@@ -64,7 +69,8 @@
       "roll_number": null,
       "department": null,
       "class": null,
-      "semester": null
+      "semester": null,
+      "created_at": "2026-08-07T07:59:02.000Z"
     },
     {
       "user_id": 8,
@@ -75,7 +81,8 @@
       "roll_number": null,
       "department": null,
       "class": null,
-      "semester": null
+      "semester": null,
+      "created_at": "2026-08-07T07:59:02.000Z"
     },
     {
       "user_id": 9,
@@ -86,7 +93,8 @@
       "roll_number": null,
       "department": null,
       "class": null,
-      "semester": null
+      "semester": null,
+      "created_at": "2026-08-07T07:59:02.000Z"
     },
     {
       "user_id": 10,
@@ -97,7 +105,8 @@
       "roll_number": "2407350130001",
       "department": "IT",
       "class": "IT-3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T07:59:02.000Z"
     },
     {
       "user_id": 11,
@@ -108,7 +117,8 @@
       "roll_number": "2407350130002",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T07:59:02.000Z"
     },
     {
       "user_id": 12,
@@ -119,7 +129,8 @@
       "roll_number": "2407350130003",
       "department": "IT",
       "class": "IT",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T07:59:02.000Z"
     },
     {
       "user_id": 13,
@@ -130,7 +141,8 @@
       "roll_number": "2407350130004",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T07:59:02.000Z"
     },
     {
       "user_id": 14,
@@ -141,7 +153,8 @@
       "roll_number": "2407350130005",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T07:59:02.000Z"
     },
     {
       "user_id": 15,
@@ -152,7 +165,8 @@
       "roll_number": "2407350130006",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:37.000Z"
     },
     {
       "user_id": 16,
@@ -163,7 +177,8 @@
       "roll_number": "2407350130007",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:37.000Z"
     },
     {
       "user_id": 17,
@@ -174,7 +189,8 @@
       "roll_number": "2407350130008",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:37.000Z"
     },
     {
       "user_id": 18,
@@ -185,7 +201,8 @@
       "roll_number": "2407350130009",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:37.000Z"
     },
     {
       "user_id": 19,
@@ -196,7 +213,8 @@
       "roll_number": "2407350130010",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:37.000Z"
     },
     {
       "user_id": 20,
@@ -207,7 +225,8 @@
       "roll_number": "2407350130011",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:37.000Z"
     },
     {
       "user_id": 21,
@@ -218,7 +237,8 @@
       "roll_number": "2407350130012",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:37.000Z"
     },
     {
       "user_id": 22,
@@ -229,7 +249,8 @@
       "roll_number": "2407350130013",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:37.000Z"
     },
     {
       "user_id": 23,
@@ -240,7 +261,8 @@
       "roll_number": "2407350130014",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:37.000Z"
     },
     {
       "user_id": 24,
@@ -251,7 +273,8 @@
       "roll_number": "2407350130015",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:37.000Z"
     },
     {
       "user_id": 25,
@@ -262,7 +285,8 @@
       "roll_number": "2407350130016",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:37.000Z"
     },
     {
       "user_id": 26,
@@ -273,7 +297,8 @@
       "roll_number": "2407350130017",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:37.000Z"
     },
     {
       "user_id": 27,
@@ -284,7 +309,8 @@
       "roll_number": "2407350130018",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 28,
@@ -295,7 +321,8 @@
       "roll_number": "2407350130019",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 29,
@@ -306,7 +333,8 @@
       "roll_number": "2407350130020",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 30,
@@ -317,7 +345,8 @@
       "roll_number": "2407350130021",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 31,
@@ -328,7 +357,8 @@
       "roll_number": "2407350130022",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 32,
@@ -339,7 +369,8 @@
       "roll_number": "2407350130023",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 33,
@@ -350,7 +381,8 @@
       "roll_number": "2407350130024",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 34,
@@ -361,7 +393,8 @@
       "roll_number": "2407350130025",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 35,
@@ -372,7 +405,8 @@
       "roll_number": "2407350130026",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 36,
@@ -383,7 +417,8 @@
       "roll_number": "2407350130027",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 37,
@@ -394,7 +429,8 @@
       "roll_number": "2407350130028",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 38,
@@ -405,7 +441,8 @@
       "roll_number": "2407350130029",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 39,
@@ -416,7 +453,8 @@
       "roll_number": "2407350130030",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 40,
@@ -427,7 +465,8 @@
       "roll_number": "2407350130032",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 41,
@@ -438,7 +477,8 @@
       "roll_number": "2407350130033",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 42,
@@ -449,7 +489,8 @@
       "roll_number": "2407350130034",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 43,
@@ -460,7 +501,8 @@
       "roll_number": "2407350130035",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 44,
@@ -471,7 +513,8 @@
       "roll_number": "2407350130036",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 45,
@@ -482,7 +525,8 @@
       "roll_number": "2407350130037",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 46,
@@ -493,7 +537,8 @@
       "roll_number": "2407350130038",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 47,
@@ -504,7 +549,8 @@
       "roll_number": "2407350130039",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 48,
@@ -515,7 +561,8 @@
       "roll_number": "2407350130040",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 49,
@@ -526,7 +573,8 @@
       "roll_number": "2407350130041",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 50,
@@ -537,7 +585,8 @@
       "roll_number": "2407350130042",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 51,
@@ -548,7 +597,8 @@
       "roll_number": "2407350130043",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 52,
@@ -559,7 +609,8 @@
       "roll_number": "2407350130044",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 53,
@@ -570,7 +621,8 @@
       "roll_number": "2407350130045",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 54,
@@ -581,7 +633,8 @@
       "roll_number": "2407350130046",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 55,
@@ -592,7 +645,8 @@
       "roll_number": "2407350130047",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 56,
@@ -603,7 +657,8 @@
       "roll_number": "2407350130048",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 57,
@@ -614,7 +669,8 @@
       "roll_number": "2407350130049",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 58,
@@ -625,7 +681,8 @@
       "roll_number": "2407350130050",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 59,
@@ -636,7 +693,8 @@
       "roll_number": "2407350130051",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 60,
@@ -647,7 +705,8 @@
       "roll_number": "2407350130052",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 61,
@@ -658,7 +717,8 @@
       "roll_number": "2407350130053",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 62,
@@ -669,7 +729,8 @@
       "roll_number": "2407350130054",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 63,
@@ -680,7 +741,8 @@
       "roll_number": "2407350130055",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 64,
@@ -691,7 +753,8 @@
       "roll_number": "2407350130057",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 65,
@@ -702,7 +765,8 @@
       "roll_number": "2407350130058",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 66,
@@ -713,7 +777,8 @@
       "roll_number": "2407350130059",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 67,
@@ -724,7 +789,8 @@
       "roll_number": "2407350130061",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 68,
@@ -735,7 +801,8 @@
       "roll_number": "2407350130062",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 69,
@@ -746,7 +813,8 @@
       "roll_number": "2407350130063",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 70,
@@ -757,7 +825,8 @@
       "roll_number": "2407350130064",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 71,
@@ -768,7 +837,8 @@
       "roll_number": "2407350130065",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 72,
@@ -779,7 +849,8 @@
       "roll_number": "2407350130066",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 73,
@@ -790,7 +861,8 @@
       "roll_number": "2407350130067",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 74,
@@ -801,7 +873,8 @@
       "roll_number": "2407350130068",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 75,
@@ -812,7 +885,8 @@
       "roll_number": "2407350130069",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     },
     {
       "user_id": 76,
@@ -823,7 +897,8 @@
       "roll_number": "2407350130070",
       "department": "IT",
       "class": "IT -3",
-      "semester": "5th Sem"
+      "semester": "5th Sem",
+      "created_at": "2026-08-07T08:22:38.000Z"
     }
   ],
   "subjects": [
@@ -832,6 +907,7 @@
       "course_code": "BCS501",
       "subject_name": "Database Management System",
       "faculty_id": 6,
+      "created_at": "2026-08-07T07:35:14.000Z",
       "max_ct1": "30.00",
       "max_ct2": "30.00",
       "max_ta": "10.00"
@@ -841,6 +917,7 @@
       "course_code": "BCS056",
       "subject_name": "Application of Soft Computing",
       "faculty_id": 4,
+      "created_at": "2026-08-07T07:35:14.000Z",
       "max_ct1": "30.00",
       "max_ct2": "30.00",
       "max_ta": "10.00"
@@ -850,6 +927,7 @@
       "course_code": "BCS502",
       "subject_name": "Web Technology",
       "faculty_id": 7,
+      "created_at": "2026-08-07T07:59:02.000Z",
       "max_ct1": "30.00",
       "max_ct2": "30.00",
       "max_ta": "10.00"
@@ -859,6 +937,7 @@
       "course_code": "BCS503",
       "subject_name": "Design and Analysis of Algorithm",
       "faculty_id": 8,
+      "created_at": "2026-08-07T07:59:02.000Z",
       "max_ct1": "30.00",
       "max_ct2": "30.00",
       "max_ta": "10.00"
@@ -868,6 +947,7 @@
       "course_code": "BIT052",
       "subject_name": "Compiler Design",
       "faculty_id": 6,
+      "created_at": "2026-08-07T07:59:02.000Z",
       "max_ct1": "30.00",
       "max_ct2": "30.00",
       "max_ta": "10.00"
@@ -877,6 +957,7 @@
       "course_code": "BNC501",
       "subject_name": "Constitution of India",
       "faculty_id": 9,
+      "created_at": "2026-08-07T07:59:02.000Z",
       "max_ct1": "30.00",
       "max_ct2": "30.00",
       "max_ta": "10.00"
@@ -2925,5 +3006,3307 @@
       "student_id": 76,
       "subject_id": 6
     }
-  ]
+  ],
+  "attendance": [
+    {
+      "record_id": 1,
+      "student_id": 10,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 2,
+      "student_id": 11,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Absent",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 3,
+      "student_id": 12,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 4,
+      "student_id": 13,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 5,
+      "student_id": 14,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 6,
+      "student_id": 15,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 7,
+      "student_id": 16,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 8,
+      "student_id": 17,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 9,
+      "student_id": 18,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 10,
+      "student_id": 19,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 11,
+      "student_id": 20,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 12,
+      "student_id": 21,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 13,
+      "student_id": 22,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 14,
+      "student_id": 23,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 15,
+      "student_id": 24,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 16,
+      "student_id": 25,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 17,
+      "student_id": 26,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 18,
+      "student_id": 27,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 19,
+      "student_id": 28,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 20,
+      "student_id": 29,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 21,
+      "student_id": 30,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 22,
+      "student_id": 31,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 23,
+      "student_id": 32,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 24,
+      "student_id": 33,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 25,
+      "student_id": 34,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 26,
+      "student_id": 35,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 27,
+      "student_id": 36,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 28,
+      "student_id": 37,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 29,
+      "student_id": 38,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 30,
+      "student_id": 39,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 31,
+      "student_id": 40,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 32,
+      "student_id": 41,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 33,
+      "student_id": 42,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 34,
+      "student_id": 43,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 35,
+      "student_id": 44,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 36,
+      "student_id": 45,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 37,
+      "student_id": 46,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 38,
+      "student_id": 47,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 39,
+      "student_id": 48,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 40,
+      "student_id": 49,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 41,
+      "student_id": 50,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 42,
+      "student_id": 51,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 43,
+      "student_id": 52,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 44,
+      "student_id": 53,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 45,
+      "student_id": 54,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 46,
+      "student_id": 55,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 47,
+      "student_id": 56,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 48,
+      "student_id": 57,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 49,
+      "student_id": 58,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 50,
+      "student_id": 59,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 51,
+      "student_id": 60,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 52,
+      "student_id": 61,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 53,
+      "student_id": 62,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 54,
+      "student_id": 63,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 55,
+      "student_id": 64,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 56,
+      "student_id": 65,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 57,
+      "student_id": 66,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 58,
+      "student_id": 67,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 59,
+      "student_id": 68,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 60,
+      "student_id": 69,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 61,
+      "student_id": 70,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 62,
+      "student_id": 71,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 63,
+      "student_id": 72,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 64,
+      "student_id": 73,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 65,
+      "student_id": 74,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 66,
+      "student_id": 75,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 67,
+      "student_id": 76,
+      "subject_id": 1,
+      "date": "2026-11-26",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:05:40.000Z"
+    },
+    {
+      "record_id": 68,
+      "student_id": 10,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 69,
+      "student_id": 11,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 70,
+      "student_id": 12,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 71,
+      "student_id": 13,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 72,
+      "student_id": 14,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 73,
+      "student_id": 15,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 74,
+      "student_id": 16,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 75,
+      "student_id": 17,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 76,
+      "student_id": 18,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 77,
+      "student_id": 19,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 78,
+      "student_id": 20,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 79,
+      "student_id": 21,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 80,
+      "student_id": 22,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 81,
+      "student_id": 23,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 82,
+      "student_id": 24,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 83,
+      "student_id": 25,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 84,
+      "student_id": 26,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 85,
+      "student_id": 27,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 86,
+      "student_id": 28,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 87,
+      "student_id": 29,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 88,
+      "student_id": 30,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 89,
+      "student_id": 31,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 90,
+      "student_id": 32,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 91,
+      "student_id": 33,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 92,
+      "student_id": 34,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 93,
+      "student_id": 35,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 94,
+      "student_id": 36,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 95,
+      "student_id": 37,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 96,
+      "student_id": 38,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 97,
+      "student_id": 39,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 98,
+      "student_id": 40,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 99,
+      "student_id": 41,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 100,
+      "student_id": 42,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 101,
+      "student_id": 43,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 102,
+      "student_id": 44,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 103,
+      "student_id": 45,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 104,
+      "student_id": 46,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 105,
+      "student_id": 47,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 106,
+      "student_id": 48,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 107,
+      "student_id": 49,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 108,
+      "student_id": 50,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 109,
+      "student_id": 51,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 110,
+      "student_id": 52,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 111,
+      "student_id": 53,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 112,
+      "student_id": 54,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 113,
+      "student_id": 55,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 114,
+      "student_id": 56,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 115,
+      "student_id": 57,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 116,
+      "student_id": 58,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 117,
+      "student_id": 59,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 118,
+      "student_id": 60,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 119,
+      "student_id": 61,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 120,
+      "student_id": 62,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 121,
+      "student_id": 63,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 122,
+      "student_id": 64,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 123,
+      "student_id": 65,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 124,
+      "student_id": 66,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 125,
+      "student_id": 67,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 126,
+      "student_id": 68,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 127,
+      "student_id": 69,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 128,
+      "student_id": 70,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 129,
+      "student_id": 71,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 130,
+      "student_id": 72,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 131,
+      "student_id": 73,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 132,
+      "student_id": 74,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 133,
+      "student_id": 75,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 134,
+      "student_id": 76,
+      "subject_id": 1,
+      "date": "2026-11-25",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:32.000Z"
+    },
+    {
+      "record_id": 135,
+      "student_id": 10,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 136,
+      "student_id": 11,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 137,
+      "student_id": 12,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 138,
+      "student_id": 13,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 139,
+      "student_id": 14,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 140,
+      "student_id": 15,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 141,
+      "student_id": 16,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 142,
+      "student_id": 17,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 143,
+      "student_id": 18,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 144,
+      "student_id": 19,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 145,
+      "student_id": 20,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 146,
+      "student_id": 21,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 147,
+      "student_id": 22,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 148,
+      "student_id": 23,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 149,
+      "student_id": 24,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 150,
+      "student_id": 25,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 151,
+      "student_id": 26,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 152,
+      "student_id": 27,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 153,
+      "student_id": 28,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 154,
+      "student_id": 29,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 155,
+      "student_id": 30,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 156,
+      "student_id": 31,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 157,
+      "student_id": 32,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 158,
+      "student_id": 33,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 159,
+      "student_id": 34,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 160,
+      "student_id": 35,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 161,
+      "student_id": 36,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 162,
+      "student_id": 37,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 163,
+      "student_id": 38,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 164,
+      "student_id": 39,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 165,
+      "student_id": 40,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 166,
+      "student_id": 41,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 167,
+      "student_id": 42,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 168,
+      "student_id": 43,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 169,
+      "student_id": 44,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 170,
+      "student_id": 45,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 171,
+      "student_id": 46,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 172,
+      "student_id": 47,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 173,
+      "student_id": 48,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 174,
+      "student_id": 49,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 175,
+      "student_id": 50,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 176,
+      "student_id": 51,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 177,
+      "student_id": 52,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 178,
+      "student_id": 53,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 179,
+      "student_id": 54,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 180,
+      "student_id": 55,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 181,
+      "student_id": 56,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 182,
+      "student_id": 57,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 183,
+      "student_id": 58,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 184,
+      "student_id": 59,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 185,
+      "student_id": 60,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 186,
+      "student_id": 61,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 187,
+      "student_id": 62,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 188,
+      "student_id": 63,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 189,
+      "student_id": 64,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 190,
+      "student_id": 65,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 191,
+      "student_id": 66,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 192,
+      "student_id": 67,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 193,
+      "student_id": 68,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 194,
+      "student_id": 69,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 195,
+      "student_id": 70,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 196,
+      "student_id": 71,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 197,
+      "student_id": 72,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 198,
+      "student_id": 73,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 199,
+      "student_id": 74,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 200,
+      "student_id": 75,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 201,
+      "student_id": 76,
+      "subject_id": 1,
+      "date": "2026-11-24",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:06:58.000Z"
+    },
+    {
+      "record_id": 202,
+      "student_id": 10,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 203,
+      "student_id": 11,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 204,
+      "student_id": 12,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 205,
+      "student_id": 13,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 206,
+      "student_id": 14,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 207,
+      "student_id": 15,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 208,
+      "student_id": 16,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 209,
+      "student_id": 17,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 210,
+      "student_id": 18,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 211,
+      "student_id": 19,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 212,
+      "student_id": 20,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 213,
+      "student_id": 21,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 214,
+      "student_id": 22,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 215,
+      "student_id": 23,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 216,
+      "student_id": 24,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 217,
+      "student_id": 25,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 218,
+      "student_id": 26,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 219,
+      "student_id": 27,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 220,
+      "student_id": 28,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 221,
+      "student_id": 29,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 222,
+      "student_id": 30,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 223,
+      "student_id": 31,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 224,
+      "student_id": 32,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 225,
+      "student_id": 33,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 226,
+      "student_id": 34,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 227,
+      "student_id": 35,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 228,
+      "student_id": 36,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 229,
+      "student_id": 37,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 230,
+      "student_id": 38,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 231,
+      "student_id": 39,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 232,
+      "student_id": 40,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 233,
+      "student_id": 41,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 234,
+      "student_id": 42,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 235,
+      "student_id": 43,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 236,
+      "student_id": 44,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 237,
+      "student_id": 45,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 238,
+      "student_id": 46,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 239,
+      "student_id": 47,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 240,
+      "student_id": 48,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 241,
+      "student_id": 49,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 242,
+      "student_id": 50,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 243,
+      "student_id": 51,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 244,
+      "student_id": 52,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 245,
+      "student_id": 53,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 246,
+      "student_id": 54,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 247,
+      "student_id": 55,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 248,
+      "student_id": 56,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 249,
+      "student_id": 57,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 250,
+      "student_id": 58,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 251,
+      "student_id": 59,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 252,
+      "student_id": 60,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 253,
+      "student_id": 61,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 254,
+      "student_id": 62,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 255,
+      "student_id": 63,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 256,
+      "student_id": 64,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 257,
+      "student_id": 65,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 258,
+      "student_id": 66,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 259,
+      "student_id": 67,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 260,
+      "student_id": 68,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 261,
+      "student_id": 69,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 262,
+      "student_id": 70,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 263,
+      "student_id": 71,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 264,
+      "student_id": 72,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 265,
+      "student_id": 73,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 266,
+      "student_id": 74,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 267,
+      "student_id": 75,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 268,
+      "student_id": 76,
+      "subject_id": 1,
+      "date": "2026-11-27",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:07:24.000Z"
+    },
+    {
+      "record_id": 269,
+      "student_id": 10,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 270,
+      "student_id": 11,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Absent",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 271,
+      "student_id": 12,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 272,
+      "student_id": 13,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 273,
+      "student_id": 14,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 274,
+      "student_id": 15,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 275,
+      "student_id": 16,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 276,
+      "student_id": 17,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 277,
+      "student_id": 18,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 278,
+      "student_id": 19,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 279,
+      "student_id": 20,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 280,
+      "student_id": 21,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 281,
+      "student_id": 22,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 282,
+      "student_id": 23,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 283,
+      "student_id": 24,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 284,
+      "student_id": 25,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 285,
+      "student_id": 26,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 286,
+      "student_id": 27,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 287,
+      "student_id": 28,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 288,
+      "student_id": 29,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 289,
+      "student_id": 30,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 290,
+      "student_id": 31,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 291,
+      "student_id": 32,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 292,
+      "student_id": 33,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 293,
+      "student_id": 34,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 294,
+      "student_id": 35,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 295,
+      "student_id": 36,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 296,
+      "student_id": 37,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 297,
+      "student_id": 38,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 298,
+      "student_id": 39,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 299,
+      "student_id": 40,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 300,
+      "student_id": 41,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 301,
+      "student_id": 42,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 302,
+      "student_id": 43,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 303,
+      "student_id": 44,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 304,
+      "student_id": 45,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 305,
+      "student_id": 46,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 306,
+      "student_id": 47,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 307,
+      "student_id": 48,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 308,
+      "student_id": 49,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 309,
+      "student_id": 50,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 310,
+      "student_id": 51,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 311,
+      "student_id": 52,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 312,
+      "student_id": 53,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 313,
+      "student_id": 54,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 314,
+      "student_id": 55,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 315,
+      "student_id": 56,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 316,
+      "student_id": 57,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 317,
+      "student_id": 58,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 318,
+      "student_id": 59,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:14.000Z"
+    },
+    {
+      "record_id": 319,
+      "student_id": 60,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:15.000Z"
+    },
+    {
+      "record_id": 320,
+      "student_id": 61,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:15.000Z"
+    },
+    {
+      "record_id": 321,
+      "student_id": 62,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:15.000Z"
+    },
+    {
+      "record_id": 322,
+      "student_id": 63,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:15.000Z"
+    },
+    {
+      "record_id": 323,
+      "student_id": 64,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:15.000Z"
+    },
+    {
+      "record_id": 324,
+      "student_id": 65,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:15.000Z"
+    },
+    {
+      "record_id": 325,
+      "student_id": 66,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:15.000Z"
+    },
+    {
+      "record_id": 326,
+      "student_id": 67,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:15.000Z"
+    },
+    {
+      "record_id": 327,
+      "student_id": 68,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:15.000Z"
+    },
+    {
+      "record_id": 328,
+      "student_id": 69,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:15.000Z"
+    },
+    {
+      "record_id": 329,
+      "student_id": 70,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:15.000Z"
+    },
+    {
+      "record_id": 330,
+      "student_id": 71,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:15.000Z"
+    },
+    {
+      "record_id": 331,
+      "student_id": 72,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:15.000Z"
+    },
+    {
+      "record_id": 332,
+      "student_id": 73,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:15.000Z"
+    },
+    {
+      "record_id": 333,
+      "student_id": 74,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:15.000Z"
+    },
+    {
+      "record_id": 334,
+      "student_id": 75,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:15.000Z"
+    },
+    {
+      "record_id": 335,
+      "student_id": 76,
+      "subject_id": 1,
+      "date": "2026-11-22",
+      "status": "Present",
+      "timestamp": "2026-11-26T18:11:15.000Z"
+    }
+  ],
+  "assignments": [
+    {
+      "assignment_id": 1,
+      "subject_id": 1,
+      "faculty_id": 6,
+      "title": "abc",
+      "description": "",
+      "due_date": "2026-12-03T18:29:00.000Z",
+      "file_url": "/uploads/assignments/assignment_1795716551922_812.pdf",
+      "file_name": "Defaulter_Notice_BCS501.pdf",
+      "status": "active",
+      "created_at": "2026-11-26T18:09:12.000Z"
+    }
+  ],
+  "submissions": [
+    {
+      "submission_id": 1,
+      "assignment_id": 1,
+      "student_id": 10,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:12.000Z"
+    },
+    {
+      "submission_id": 2,
+      "assignment_id": 1,
+      "student_id": 11,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:12.000Z"
+    },
+    {
+      "submission_id": 3,
+      "assignment_id": 1,
+      "student_id": 12,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:12.000Z"
+    },
+    {
+      "submission_id": 4,
+      "assignment_id": 1,
+      "student_id": 13,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:12.000Z"
+    },
+    {
+      "submission_id": 5,
+      "assignment_id": 1,
+      "student_id": 14,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:12.000Z"
+    },
+    {
+      "submission_id": 6,
+      "assignment_id": 1,
+      "student_id": 15,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:13.000Z"
+    },
+    {
+      "submission_id": 7,
+      "assignment_id": 1,
+      "student_id": 16,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:13.000Z"
+    },
+    {
+      "submission_id": 8,
+      "assignment_id": 1,
+      "student_id": 17,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:13.000Z"
+    },
+    {
+      "submission_id": 9,
+      "assignment_id": 1,
+      "student_id": 18,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:13.000Z"
+    },
+    {
+      "submission_id": 10,
+      "assignment_id": 1,
+      "student_id": 19,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:13.000Z"
+    },
+    {
+      "submission_id": 11,
+      "assignment_id": 1,
+      "student_id": 20,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:13.000Z"
+    },
+    {
+      "submission_id": 12,
+      "assignment_id": 1,
+      "student_id": 21,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:13.000Z"
+    },
+    {
+      "submission_id": 13,
+      "assignment_id": 1,
+      "student_id": 22,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:13.000Z"
+    },
+    {
+      "submission_id": 14,
+      "assignment_id": 1,
+      "student_id": 23,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:13.000Z"
+    },
+    {
+      "submission_id": 15,
+      "assignment_id": 1,
+      "student_id": 24,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:14.000Z"
+    },
+    {
+      "submission_id": 16,
+      "assignment_id": 1,
+      "student_id": 25,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:14.000Z"
+    },
+    {
+      "submission_id": 17,
+      "assignment_id": 1,
+      "student_id": 26,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:14.000Z"
+    },
+    {
+      "submission_id": 18,
+      "assignment_id": 1,
+      "student_id": 27,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:14.000Z"
+    },
+    {
+      "submission_id": 19,
+      "assignment_id": 1,
+      "student_id": 28,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:14.000Z"
+    },
+    {
+      "submission_id": 20,
+      "assignment_id": 1,
+      "student_id": 29,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:14.000Z"
+    },
+    {
+      "submission_id": 21,
+      "assignment_id": 1,
+      "student_id": 30,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:14.000Z"
+    },
+    {
+      "submission_id": 22,
+      "assignment_id": 1,
+      "student_id": 31,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:15.000Z"
+    },
+    {
+      "submission_id": 23,
+      "assignment_id": 1,
+      "student_id": 32,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:15.000Z"
+    },
+    {
+      "submission_id": 24,
+      "assignment_id": 1,
+      "student_id": 33,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:15.000Z"
+    },
+    {
+      "submission_id": 25,
+      "assignment_id": 1,
+      "student_id": 34,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:15.000Z"
+    },
+    {
+      "submission_id": 26,
+      "assignment_id": 1,
+      "student_id": 35,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:15.000Z"
+    },
+    {
+      "submission_id": 27,
+      "assignment_id": 1,
+      "student_id": 36,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:15.000Z"
+    },
+    {
+      "submission_id": 28,
+      "assignment_id": 1,
+      "student_id": 37,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:15.000Z"
+    },
+    {
+      "submission_id": 29,
+      "assignment_id": 1,
+      "student_id": 38,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:16.000Z"
+    },
+    {
+      "submission_id": 30,
+      "assignment_id": 1,
+      "student_id": 39,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:16.000Z"
+    },
+    {
+      "submission_id": 31,
+      "assignment_id": 1,
+      "student_id": 40,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:16.000Z"
+    },
+    {
+      "submission_id": 32,
+      "assignment_id": 1,
+      "student_id": 41,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:16.000Z"
+    },
+    {
+      "submission_id": 33,
+      "assignment_id": 1,
+      "student_id": 42,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:16.000Z"
+    },
+    {
+      "submission_id": 34,
+      "assignment_id": 1,
+      "student_id": 43,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:17.000Z"
+    },
+    {
+      "submission_id": 35,
+      "assignment_id": 1,
+      "student_id": 44,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:17.000Z"
+    },
+    {
+      "submission_id": 36,
+      "assignment_id": 1,
+      "student_id": 45,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:17.000Z"
+    },
+    {
+      "submission_id": 37,
+      "assignment_id": 1,
+      "student_id": 46,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:17.000Z"
+    },
+    {
+      "submission_id": 38,
+      "assignment_id": 1,
+      "student_id": 47,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:17.000Z"
+    },
+    {
+      "submission_id": 39,
+      "assignment_id": 1,
+      "student_id": 48,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:17.000Z"
+    },
+    {
+      "submission_id": 40,
+      "assignment_id": 1,
+      "student_id": 49,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:17.000Z"
+    },
+    {
+      "submission_id": 41,
+      "assignment_id": 1,
+      "student_id": 50,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:17.000Z"
+    },
+    {
+      "submission_id": 42,
+      "assignment_id": 1,
+      "student_id": 51,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:17.000Z"
+    },
+    {
+      "submission_id": 43,
+      "assignment_id": 1,
+      "student_id": 52,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:17.000Z"
+    },
+    {
+      "submission_id": 44,
+      "assignment_id": 1,
+      "student_id": 53,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:17.000Z"
+    },
+    {
+      "submission_id": 45,
+      "assignment_id": 1,
+      "student_id": 54,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:17.000Z"
+    },
+    {
+      "submission_id": 46,
+      "assignment_id": 1,
+      "student_id": 55,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:18.000Z"
+    },
+    {
+      "submission_id": 47,
+      "assignment_id": 1,
+      "student_id": 56,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:18.000Z"
+    },
+    {
+      "submission_id": 48,
+      "assignment_id": 1,
+      "student_id": 57,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:18.000Z"
+    },
+    {
+      "submission_id": 49,
+      "assignment_id": 1,
+      "student_id": 58,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:18.000Z"
+    },
+    {
+      "submission_id": 50,
+      "assignment_id": 1,
+      "student_id": 59,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:19.000Z"
+    },
+    {
+      "submission_id": 51,
+      "assignment_id": 1,
+      "student_id": 60,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:19.000Z"
+    },
+    {
+      "submission_id": 52,
+      "assignment_id": 1,
+      "student_id": 61,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:19.000Z"
+    },
+    {
+      "submission_id": 53,
+      "assignment_id": 1,
+      "student_id": 62,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:19.000Z"
+    },
+    {
+      "submission_id": 54,
+      "assignment_id": 1,
+      "student_id": 63,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:20.000Z"
+    },
+    {
+      "submission_id": 55,
+      "assignment_id": 1,
+      "student_id": 64,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:20.000Z"
+    },
+    {
+      "submission_id": 56,
+      "assignment_id": 1,
+      "student_id": 65,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:20.000Z"
+    },
+    {
+      "submission_id": 57,
+      "assignment_id": 1,
+      "student_id": 66,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:20.000Z"
+    },
+    {
+      "submission_id": 58,
+      "assignment_id": 1,
+      "student_id": 67,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:20.000Z"
+    },
+    {
+      "submission_id": 59,
+      "assignment_id": 1,
+      "student_id": 68,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:20.000Z"
+    },
+    {
+      "submission_id": 60,
+      "assignment_id": 1,
+      "student_id": 69,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:21.000Z"
+    },
+    {
+      "submission_id": 61,
+      "assignment_id": 1,
+      "student_id": 70,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:21.000Z"
+    },
+    {
+      "submission_id": 62,
+      "assignment_id": 1,
+      "student_id": 71,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:21.000Z"
+    },
+    {
+      "submission_id": 63,
+      "assignment_id": 1,
+      "student_id": 72,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:21.000Z"
+    },
+    {
+      "submission_id": 64,
+      "assignment_id": 1,
+      "student_id": 73,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:22.000Z"
+    },
+    {
+      "submission_id": 65,
+      "assignment_id": 1,
+      "student_id": 74,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:22.000Z"
+    },
+    {
+      "submission_id": 66,
+      "assignment_id": 1,
+      "student_id": 75,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:22.000Z"
+    },
+    {
+      "submission_id": 67,
+      "assignment_id": 1,
+      "student_id": 76,
+      "status": "Pending",
+      "submission_date": null,
+      "remarks": null,
+      "updated_at": "2026-11-26T18:09:22.000Z"
+    }
+  ],
+  "marks": []
 }

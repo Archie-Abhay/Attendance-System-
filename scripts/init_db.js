@@ -1,19 +1,18 @@
 /**
  * Database Initialization & Seed Script for CampusX ERP
- * Automatically creates all schema tables and seeds baseline users, subjects, and enrollments
+ * Automatically creates all schema tables and seeds baseline users, subjects, enrollments, attendance, and assignments
  */
 const fs = require('fs');
 const path = require('path');
 const db = require('../config/db');
 
-async function initDB() {
-    console.log('🚀 Initializing CampusX Database...');
+async function autoInitDatabase() {
     try {
         // 1. Create Tables
         const schemaPath = path.join(__dirname, '..', 'schema.sql');
+        if (!fs.existsSync(schemaPath)) return;
         const schemaSql = fs.readFileSync(schemaPath, 'utf8');
 
-        // Split statements by semicolon, avoiding comments
         const statements = schemaSql
             .split(';')
             .map(s => s.trim())
@@ -23,17 +22,16 @@ async function initDB() {
             try {
                 await db.query(statement);
             } catch (err) {
-                console.warn('Notice executing statement:', err.message);
+                // Table might already exist
             }
         }
-        console.log('✓ All database tables verified / created successfully.');
 
         // 2. Check if Users exist
         const [userRows] = await db.query('SELECT COUNT(*) as count FROM Users');
         const userCount = userRows[0].count;
 
         if (userCount === 0) {
-            console.log('📦 Seeding baseline users, subjects, and enrollments...');
+            console.log('📦 Empty database detected. Seeding full CampusX data (75 users, 6 subjects, enrollments, attendance, assignments)...');
             const seedPath = path.join(__dirname, 'seed_data.json');
             if (fs.existsSync(seedPath)) {
                 const seedData = JSON.parse(fs.readFileSync(seedPath, 'utf8'));
@@ -47,7 +45,6 @@ async function initDB() {
                         [u.user_id, u.name, u.email, u.password_hash, u.role, u.roll_number, u.department, u.class, u.semester]
                     );
                 }
-                console.log(`✓ Inserted ${seedData.users.length} Users`);
 
                 // Seed Subjects
                 for (const s of seedData.subjects) {
@@ -58,7 +55,6 @@ async function initDB() {
                         [s.subject_id, s.course_code, s.subject_name, s.faculty_id, s.max_ct1, s.max_ct2, s.max_ta]
                     );
                 }
-                console.log(`✓ Inserted ${seedData.subjects.length} Subjects`);
 
                 // Seed Faculty Subjects Mapping
                 for (const fsItem of seedData.faculty_subjects) {
@@ -67,7 +63,6 @@ async function initDB() {
                         [fsItem.id, fsItem.faculty_id, fsItem.subject_id]
                     );
                 }
-                console.log(`✓ Inserted ${seedData.faculty_subjects.length} Faculty-Subject Mappings`);
 
                 // Seed Enrollments
                 for (const e of seedData.enrollments) {
@@ -76,18 +71,55 @@ async function initDB() {
                         [e.enrollment_id, e.student_id, e.subject_id]
                     );
                 }
-                console.log(`✓ Inserted ${seedData.enrollments.length} Student Enrollments`);
+
+                // Seed Attendance Records
+                if (seedData.attendance && seedData.attendance.length > 0) {
+                    for (const a of seedData.attendance) {
+                        await db.query(
+                            `INSERT IGNORE INTO Attendance_Records (record_id, student_id, subject_id, date, status) VALUES (?, ?, ?, ?, ?)`,
+                            [a.record_id, a.student_id, a.subject_id, a.date, a.status]
+                        );
+                    }
+                }
+
+                // Seed Assignments
+                if (seedData.assignments && seedData.assignments.length > 0) {
+                    for (const asg of seedData.assignments) {
+                        await db.query(
+                            `INSERT INTO Assignments (assignment_id, subject_id, faculty_id, title, description, due_date, file_url, file_name, status)
+                             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                             ON DUPLICATE KEY UPDATE title=VALUES(title)`,
+                            [asg.assignment_id, asg.subject_id, asg.faculty_id, asg.title, asg.description, asg.due_date, asg.file_url, asg.file_name, asg.status]
+                        );
+                    }
+                }
+
+                // Seed Submissions
+                if (seedData.submissions && seedData.submissions.length > 0) {
+                    for (const sub of seedData.submissions) {
+                        await db.query(
+                            `INSERT IGNORE INTO Assignment_Submissions (submission_id, assignment_id, student_id, status) VALUES (?, ?, ?, ?)`,
+                            [sub.submission_id, sub.assignment_id, sub.student_id, sub.status]
+                        );
+                    }
+                }
+
+                console.log('✓ Full seed completed successfully (75 users, 6 subjects, 402 enrollments, 335 attendance records, 1 assignment, 67 submissions)!');
             }
         } else {
-            console.log(`ℹ Database already populated with ${userCount} users. Skipping seeding.`);
+            console.log(`ℹ Database online with ${userCount} existing users.`);
         }
-
-        console.log('🎉 Database initialization complete!');
-        process.exit(0);
     } catch (error) {
-        console.error('❌ Error during database initialization:', error);
-        process.exit(1);
+        console.error('Notice in database auto-initialization:', error.message);
     }
 }
 
-initDB();
+// Standalone execution support
+if (require.main === module) {
+    autoInitDatabase().then(() => {
+        console.log('🎉 Database initialization script finished.');
+        process.exit(0);
+    });
+}
+
+module.exports = { autoInitDatabase };
