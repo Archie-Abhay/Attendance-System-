@@ -4,6 +4,16 @@ require('dotenv').config();
 let poolConfig;
 
 const rawDbUrl = process.env.DATABASE_URL || process.env.MYSQL_URL;
+
+if (rawDbUrl) {
+    if (rawDbUrl.startsWith('${{')) {
+        console.warn('[DB Notice] DATABASE_URL contains an unresolved Railway reference: "' + rawDbUrl + '".');
+        console.warn('[DB Notice] Please copy the actual connection URL from your MySQL service in Railway and paste it directly.');
+    }
+} else {
+    console.warn('[DB Notice] Neither DATABASE_URL nor MYSQL_URL is set in environment variables.');
+}
+
 const isValidUrl = rawDbUrl && !rawDbUrl.startsWith('${{') && (rawDbUrl.startsWith('mysql://') || rawDbUrl.startsWith('mysql2://'));
 
 if (isValidUrl) {

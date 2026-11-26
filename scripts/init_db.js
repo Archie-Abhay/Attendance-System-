@@ -7,9 +7,18 @@ const path = require('path');
 const db = require('../config/db');
 
 async function runInit() {
+    // Test connection first
+    try {
+        await db.query('SELECT 1');
+    } catch (connErr) {
+        console.error('[Init] Database connection failed:', connErr.message);
+        console.error('[Init] Please verify your DATABASE_URL or MySQL service link in Railway/Render.');
+        return false;
+    }
+
     // 1. Create Tables
     const schemaPath = path.join(__dirname, '..', 'schema.sql');
-    if (!fs.existsSync(schemaPath)) return;
+    if (!fs.existsSync(schemaPath)) return false;
     const schemaSql = fs.readFileSync(schemaPath, 'utf8');
 
     // Strip SQL comments first so statements aren't incorrectly filtered
@@ -120,23 +129,14 @@ async function runInit() {
     } else {
         console.log(`ℹ Database online with ${userCount} existing users.`);
     }
+    return true;
 }
 
 async function autoInitDatabase() {
-    let retries = 5;
-    while (retries > 0) {
-        try {
-            await runInit();
-            break;
-        } catch (error) {
-            retries--;
-            console.error(`[Init] DB init attempt failed (${5 - retries}/5):`, error.message);
-            if (retries === 0) {
-                console.error('[Init] Final initialization error:', error);
-                break;
-            }
-            await new Promise(r => setTimeout(r, 2000));
-        }
+    try {
+        await runInit();
+    } catch (error) {
+        console.error('[Init Notice] Auto-initialization error caught gracefully:', error.message);
     }
 }
 
