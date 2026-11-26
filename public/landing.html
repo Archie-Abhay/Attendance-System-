@@ -582,7 +582,18 @@
 
                 <div class="form-group mb-4">
                     <label class="form-label" for="instPassInput">Access password</label>
-                    <input type="password" id="instPassInput" required placeholder="Enter password" value="12345" class="form-control">
+                    <div class="password-toggle-wrapper">
+                        <input type="password" id="instPassInput" required placeholder="Enter password" value="12345" class="form-control">
+                        <button type="button" id="toggleInstPasswordBtn" class="password-toggle-btn" aria-label="Toggle password visibility" title="Show or hide password">
+                            <svg id="instEyeIcon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            </svg>
+                            <svg id="instEyeSlashIcon" class="hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+                            </svg>
+                        </button>
+                    </div>
                 </div>
 
                 <div id="instErrorMsg" class="alert alert-error hidden mb-3" role="alert"></div>
@@ -663,6 +674,27 @@
             errorMsg.textContent = 'Invalid credentials. Enter code RECB and password 12345.';
             errorMsg.classList.remove('hidden');
         });
+
+        // Password visibility toggle for institute modal
+        const toggleInstPassBtn = document.getElementById('toggleInstPasswordBtn');
+        if (toggleInstPassBtn) {
+            toggleInstPassBtn.addEventListener('click', () => {
+                const passInput = document.getElementById('instPassInput');
+                const eye = document.getElementById('instEyeIcon');
+                const eyeSlash = document.getElementById('instEyeSlashIcon');
+                if (passInput.type === 'password') {
+                    passInput.type = 'text';
+                    eye.classList.add('hidden');
+                    eyeSlash.classList.remove('hidden');
+                    toggleInstPassBtn.setAttribute('title', 'Hide password');
+                } else {
+                    passInput.type = 'password';
+                    eye.classList.remove('hidden');
+                    eyeSlash.classList.add('hidden');
+                    toggleInstPassBtn.setAttribute('title', 'Show password');
+                }
+            });
+        }
     </script>
 </body>
 </html>

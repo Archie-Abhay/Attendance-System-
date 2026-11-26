@@ -18,6 +18,28 @@ function quickFill(role, identifier, password) {
     document.getElementById('password').value = password;
 }
 
+// Password visibility toggle
+const togglePasswordBtn = document.getElementById('togglePasswordBtn');
+if (togglePasswordBtn) {
+    togglePasswordBtn.addEventListener('click', () => {
+        const passwordInput = document.getElementById('password');
+        const eyeIcon = document.getElementById('eyeIcon');
+        const eyeSlashIcon = document.getElementById('eyeSlashIcon');
+        
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            eyeIcon.classList.add('hidden');
+            eyeSlashIcon.classList.remove('hidden');
+            togglePasswordBtn.setAttribute('title', 'Hide password');
+        } else {
+            passwordInput.type = 'password';
+            eyeIcon.classList.remove('hidden');
+            eyeSlashIcon.classList.add('hidden');
+            togglePasswordBtn.setAttribute('title', 'Show password');
+        }
+    });
+}
+
 document.getElementById('loginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const email = document.getElementById('email').value.trim();
