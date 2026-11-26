@@ -27,8 +27,13 @@ async function autoInitDatabase() {
         }
 
         // 2. Check if Users exist
-        const [userRows] = await db.query('SELECT COUNT(*) as count FROM Users');
-        const userCount = userRows[0].count;
+        let userCount = 0;
+        try {
+            const [userRows] = await db.query('SELECT COUNT(*) as count FROM Users');
+            userCount = userRows[0].count;
+        } catch (e) {
+            userCount = 0;
+        }
 
         if (userCount === 0) {
             console.log('📦 Empty database detected. Seeding full CampusX data (75 users, 6 subjects, enrollments, attendance, assignments)...');

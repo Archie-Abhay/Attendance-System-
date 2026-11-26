@@ -83,12 +83,13 @@ app.get('/student', (req, res) => res.sendFile(path.join(__dirname, 'public', 's
 app.get('/faculty', (req, res) => res.sendFile(path.join(__dirname, 'public', 'faculty.html')));
 app.get('/hod', (req, res) => res.sendFile(path.join(__dirname, 'public', 'hod.html')));
 app.get('/parent-alert', (req, res) => res.sendFile(path.join(__dirname, 'public', 'parent-alert.html')));
+app.get('/health', (req, res) => res.status(200).send('OK'));
 
 
-app.listen(port, async () => {
-    console.log(`Server running on http://localhost:${port}`);
-    // Auto-initialize schema & baseline records on cloud deploy if empty
-    await autoInitDatabase();
-    // Trigger automated compliance snapshot routine
-    backupController.createAutomatedLocalBackup();
+app.listen(port, '0.0.0.0', () => {
+    console.log(`Server running on http://0.0.0.0:${port}`);
+    // Auto-initialize schema & baseline records on cloud deploy in background
+    autoInitDatabase()
+        .then(() => backupController.createAutomatedLocalBackup())
+        .catch(err => console.error('Auto-initialization notice:', err.message));
 });

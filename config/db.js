@@ -3,30 +3,43 @@ require('dotenv').config();
 
 let poolConfig;
 
-if (process.env.DATABASE_URL || process.env.MYSQL_URL) {
-    const dbUrl = process.env.DATABASE_URL || process.env.MYSQL_URL;
+const rawDbUrl = process.env.DATABASE_URL || process.env.MYSQL_URL;
+const isValidUrl = rawDbUrl && !rawDbUrl.startsWith('${{') && (rawDbUrl.startsWith('mysql://') || rawDbUrl.startsWith('mysql2://'));
+
+if (isValidUrl) {
+    const isSSL = process.env.DB_SSL === 'true' || rawDbUrl.includes('ssl=') || rawDbUrl.includes('ssl-mode=');
     poolConfig = {
-        uri: dbUrl,
+        uri: rawDbUrl,
         waitForConnections: true,
         connectionLimit: 10,
         queueLimit: 0,
-        ssl: (process.env.DB_SSL === 'true' || dbUrl.includes('ssl=')) ? { rejectUnauthorized: false } : undefined
+        ssl: isSSL ? { rejectUnauthorized: false } : undefined
     };
+    console.log('[DB] Connecting via connection URI');
 } else {
+    const host = process.env.MYSQLHOST || process.env.DB_HOST || 'localhost';
+    const user = process.env.MYSQLUSER || process.env.DB_USER || 'root';
+    const password = process.env.MYSQLPASSWORD || process.env.DB_PASSWORD || '';
+    const database = process.env.MYSQLDATABASE || process.env.DB_NAME || 'attendance_db';
+    const port = parseInt(process.env.MYSQLPORT || process.env.DB_PORT || 3306, 10);
+    const ssl = process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : undefined;
+
     poolConfig = {
-        host: process.env.DB_HOST || 'localhost',
-        user: process.env.DB_USER || 'root',
-        password: process.env.DB_PASSWORD || '',
-        database: process.env.DB_NAME || 'attendance_db',
-        port: process.env.DB_PORT ? parseInt(process.env.DB_PORT, 10) : 3306,
+        host,
+        user,
+        password,
+        database,
+        port,
         waitForConnections: true,
         connectionLimit: 10,
         queueLimit: 0,
-        ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : undefined
+        ssl
     };
+    console.log(`[DB] Connecting to host: ${host}:${port}, database: ${database}, user: ${user}`);
 }
 
 const pool = mysql.createPool(poolConfig);
 
 module.exports = pool;
+
 
