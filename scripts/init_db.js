@@ -95,32 +95,46 @@ async function runInit() {
             // Seed Attendance Records
             if (seedData.attendance && seedData.attendance.length > 0) {
                 for (const a of seedData.attendance) {
-                    await db.query(
-                        `INSERT IGNORE INTO Attendance_Records (record_id, student_id, subject_id, date, status) VALUES (?, ?, ?, ?, ?)`,
-                        [a.record_id, a.student_id, a.subject_id, a.date, a.status]
-                    );
+                    try {
+                        const cleanDate = a.date ? (typeof a.date === 'string' ? a.date.slice(0, 10) : new Date(a.date).toISOString().slice(0, 10)) : null;
+                        await db.query(
+                            `INSERT IGNORE INTO Attendance_Records (record_id, student_id, subject_id, date, status) VALUES (?, ?, ?, ?, ?)`,
+                            [a.record_id, a.student_id, a.subject_id, cleanDate, a.status]
+                        );
+                    } catch (attErr) {
+                        // ignore duplicates
+                    }
                 }
             }
 
             // Seed Assignments
             if (seedData.assignments && seedData.assignments.length > 0) {
                 for (const asg of seedData.assignments) {
-                    await db.query(
-                        `INSERT INTO Assignments (assignment_id, subject_id, faculty_id, title, description, due_date, file_url, file_name, status)
-                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                         ON DUPLICATE KEY UPDATE title=VALUES(title)`,
-                        [asg.assignment_id, asg.subject_id, asg.faculty_id, asg.title, asg.description, asg.due_date, asg.file_url, asg.file_name, asg.status]
-                    );
+                    try {
+                        const cleanDueDate = asg.due_date ? new Date(asg.due_date).toISOString().slice(0, 19).replace('T', ' ') : null;
+                        await db.query(
+                            `INSERT INTO Assignments (assignment_id, subject_id, faculty_id, title, description, due_date, file_url, file_name, status)
+                             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                             ON DUPLICATE KEY UPDATE title=VALUES(title)`,
+                            [asg.assignment_id, asg.subject_id, asg.faculty_id, asg.title, asg.description, cleanDueDate, asg.file_url, asg.file_name, asg.status]
+                        );
+                    } catch (asgErr) {
+                        console.warn('[Init] Assignment insert notice:', asgErr.message);
+                    }
                 }
             }
 
             // Seed Submissions
             if (seedData.submissions && seedData.submissions.length > 0) {
                 for (const sub of seedData.submissions) {
-                    await db.query(
-                        `INSERT IGNORE INTO Assignment_Submissions (submission_id, assignment_id, student_id, status) VALUES (?, ?, ?, ?)`,
-                        [sub.submission_id, sub.assignment_id, sub.student_id, sub.status]
-                    );
+                    try {
+                        await db.query(
+                            `INSERT IGNORE INTO Assignment_Submissions (submission_id, assignment_id, student_id, status) VALUES (?, ?, ?, ?)`,
+                            [sub.submission_id, sub.assignment_id, sub.student_id, sub.status]
+                        );
+                    } catch (subErr) {
+                        // ignore duplicates
+                    }
                 }
             }
 
