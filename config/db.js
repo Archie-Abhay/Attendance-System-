@@ -15,14 +15,19 @@ if (rawDbUrl) {
 }
 
 const isValidUrl = rawDbUrl && !rawDbUrl.startsWith('${{') && (rawDbUrl.startsWith('mysql://') || rawDbUrl.startsWith('mysql2://'));
+const poolLimit = parseInt(process.env.DB_POOL_LIMIT || '25', 10);
+const queueLimit = parseInt(process.env.DB_QUEUE_LIMIT || '500', 10);
 
 if (isValidUrl) {
     const isSSL = process.env.DB_SSL === 'true' || rawDbUrl.includes('ssl=') || rawDbUrl.includes('ssl-mode=');
     poolConfig = {
         uri: rawDbUrl,
         waitForConnections: true,
-        connectionLimit: 10,
-        queueLimit: 0,
+        connectionLimit: poolLimit,
+        queueLimit: queueLimit,
+        connectTimeout: 10000,
+        enableKeepAlive: true,
+        keepAliveInitialDelay: 10000,
         ssl: isSSL ? { rejectUnauthorized: false } : undefined
     };
     console.log('[DB] Connecting via connection URI');
@@ -41,8 +46,11 @@ if (isValidUrl) {
         database,
         port,
         waitForConnections: true,
-        connectionLimit: 10,
-        queueLimit: 0,
+        connectionLimit: poolLimit,
+        queueLimit: queueLimit,
+        connectTimeout: 10000,
+        enableKeepAlive: true,
+        keepAliveInitialDelay: 10000,
         ssl
     };
     console.log(`[DB] Connecting to host: ${host}:${port}, database: ${database}, user: ${user}`);

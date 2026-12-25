@@ -2,4 +2,9 @@ node_modules/
 .env
 .DS_Store
 backups/*.json
+backups/*.csv
 !backups/.gitkeep
+uploads/
+database_dump.sql
+scripts/seed_data.json
+scripts/backup_before_clean.json

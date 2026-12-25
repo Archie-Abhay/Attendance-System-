@@ -1,60 +1,78 @@
 const db = require('../config/db');
-const fs = require('fs');
-const path = require('path');
-
-const uploadDir = path.join(__dirname, '..', 'public', 'uploads', 'assignments');
-if (!fs.existsSync(uploadDir)) {
-    fs.mkdirSync(uploadDir, { recursive: true });
-}
+const { verifySubjectAccess, verifyAssignmentAccess, areStudentsEnrolled } = require('../utils/accessControl');
+const { saveBase64AssignmentFile } = require('../utils/fileUpload');
+const { logAuditEvent } = require('../utils/auditLogger');
 
 // 1. Create a new assignment
 exports.createAssignment = async (req, res) => {
     const faculty_id = req.user.user_id;
     const { subject_id, title, description, due_date, file_name, file_data } = req.body;
 
-    if (!subject_id || !title || !due_date) {
+    const cleanTitle = typeof title === 'string' ? title.trim() : '';
+    if (!subject_id || !cleanTitle || !due_date) {
         return res.status(400).json({ message: 'Subject, Title, and Due Date are required.' });
+    }
+    if (cleanTitle.length > 255) {
+        return res.status(400).json({ message: 'Assignment title must be 255 characters or less.' });
+    }
+    if (typeof due_date !== 'string' || !/^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2})?)?$/.test(due_date) || Number.isNaN(Date.parse(due_date))) {
+        return res.status(400).json({ message: 'Invalid due date format.' });
     }
 
     try {
+        const access = await verifySubjectAccess(req.user, subject_id);
+        if (!access.allowed) {
+            return res.status(access.status).json({ message: access.message });
+        }
+
         let file_url = null;
         let saved_file_name = null;
 
         // If file uploaded as base64
         if (file_data && file_name) {
-            const ext = path.extname(file_name) || '.pdf';
-            const safeName = `assignment_${Date.now()}_${Math.floor(Math.random() * 1000)}${ext}`;
-            const targetPath = path.join(uploadDir, safeName);
-
-            // Strip header if data URI (e.g., data:application/pdf;base64,...)
-            const base64Clean = file_data.includes(';base64,') ? file_data.split(';base64,')[1] : file_data;
-            fs.writeFileSync(targetPath, Buffer.from(base64Clean, 'base64'));
-
-            file_url = `/uploads/assignments/${safeName}`;
-            saved_file_name = file_name;
+            const saved = await saveBase64AssignmentFile(file_name, file_data);
+            file_url = saved.fileUrl;
+            saved_file_name = saved.savedFileName;
         }
 
-        const [result] = await db.execute(`
-            INSERT INTO Assignments (subject_id, faculty_id, title, description, due_date, file_url, file_name, status)
-            VALUES (?, ?, ?, ?, ?, ?, ?, 'active')
-        `, [subject_id, faculty_id, title, description || '', due_date, file_url, saved_file_name]);
+        const connection = await db.getConnection();
+        await connection.beginTransaction();
+        let assignment_id;
+        let enrolledStudents;
+        try {
+            const [result] = await connection.execute(`
+                INSERT INTO Assignments (subject_id, faculty_id, title, description, due_date, file_url, file_name, status)
+                VALUES (?, ?, ?, ?, ?, ?, ?, 'active')
+            `, [subject_id, faculty_id, cleanTitle, typeof description === 'string' ? description : '', due_date, file_url, saved_file_name]);
 
-        const assignment_id = result.insertId;
+            assignment_id = result.insertId;
 
-        // Populate Assignment_Submissions as 'Pending' for all students enrolled in this subject
-        const [enrolledStudents] = await db.execute(`
-            SELECT student_id FROM Enrollments WHERE subject_id = ?
-        `, [subject_id]);
+            [enrolledStudents] = await connection.execute(`
+                SELECT student_id FROM Enrollments WHERE subject_id = ?
+            `, [subject_id]);
 
-        if (enrolledStudents.length > 0) {
-            for (const stu of enrolledStudents) {
-                await db.execute(`
+            if (enrolledStudents.length > 0) {
+                const submissionValues = enrolledStudents.map(stu => [assignment_id, stu.student_id, 'Pending']);
+                await connection.query(`
                     INSERT INTO Assignment_Submissions (assignment_id, student_id, status)
-                    VALUES (?, ?, 'Pending')
+                    VALUES ?
                     ON DUPLICATE KEY UPDATE status = status
-                `, [assignment_id, stu.student_id]);
+                `, [submissionValues]);
             }
+
+            await connection.commit();
+        } catch (txErr) {
+            await connection.rollback();
+            throw txErr;
+        } finally {
+            connection.release();
         }
+
+        logAuditEvent('ASSIGNMENT_CREATED', req, {
+            assignmentId: assignment_id,
+            subjectId: Number(subject_id),
+            enrolledCount: enrolledStudents.length
+        });
 
         res.json({
             message: 'Assignment successfully created and published to all enrolled students!',
@@ -63,6 +81,9 @@ exports.createAssignment = async (req, res) => {
         });
 
     } catch (err) {
+        if (err.statusCode === 400) {
+            return res.status(400).json({ message: err.message });
+        }
         console.error('Error creating assignment:', err);
         res.status(500).json({ message: 'Server error creating assignment' });
     }
@@ -88,6 +109,7 @@ exports.getFacultyAssignments = async (req, res) => {
                 s.subject_id,
                 s.course_code,
                 s.subject_name,
+                s.academic_year,
                 f.name as faculty_name,
                 COUNT(sub.submission_id) as total_students,
                 SUM(CASE WHEN sub.status IN ('Submitted', 'Late') THEN 1 ELSE 0 END) as submitted_count,
@@ -116,6 +138,7 @@ exports.getFacultyAssignments = async (req, res) => {
             s.subject_id, 
             s.course_code, 
             s.subject_name, 
+            s.academic_year,
             f.name 
             ORDER BY a.created_at DESC`;
 
@@ -132,6 +155,11 @@ exports.getAssignmentStudents = async (req, res) => {
     const { assignment_id } = req.params;
 
     try {
+        const access = await verifyAssignmentAccess(req.user, assignment_id);
+        if (!access.allowed) {
+            return res.status(access.status).json({ message: access.message });
+        }
+
         const [assignments] = await db.execute(`
             SELECT a.*, s.course_code, s.subject_name 
             FROM Assignments a
@@ -177,8 +205,24 @@ exports.updateSubmissionStatus = async (req, res) => {
     if (!student_id || !status) {
         return res.status(400).json({ message: 'Student ID and Status are required.' });
     }
+    if (!['Pending', 'Submitted', 'Late'].includes(status)) {
+        return res.status(400).json({ message: 'Invalid status. Must be Pending, Submitted, or Late.' });
+    }
+    if (remarks !== undefined && remarks !== null && String(remarks).length > 255) {
+        return res.status(400).json({ message: 'Remarks must be 255 characters or less.' });
+    }
 
     try {
+        const access = await verifyAssignmentAccess(req.user, assignment_id);
+        if (!access.allowed) {
+            return res.status(access.status).json({ message: access.message });
+        }
+
+        const enrolled = await areStudentsEnrolled(access.assignment.subject_id, [student_id]);
+        if (!enrolled) {
+            return res.status(400).json({ message: 'Student is not enrolled in this subject' });
+        }
+
         const submission_date = (status === 'Submitted' || status === 'Late') ? new Date() : null;
 
         await db.execute(`
@@ -190,10 +234,55 @@ exports.updateSubmissionStatus = async (req, res) => {
                 remarks = VALUES(remarks)
         `, [assignment_id, student_id, status, submission_date, remarks || null]);
 
+        logAuditEvent('SUBMISSION_STATUS_UPDATED', req, {
+            assignmentId: Number(assignment_id),
+            studentId: Number(student_id),
+            status
+        });
+
         res.json({ message: 'Submission status updated successfully' });
     } catch (err) {
         console.error('Error updating submission status:', err);
         res.status(500).json({ message: 'Server error updating status' });
+    }
+};
+
+// 4b. Bulk mark all enrolled students as Submitted for an assignment
+exports.markAllSubmitted = async (req, res) => {
+    const { assignment_id } = req.params;
+
+    try {
+        const access = await verifyAssignmentAccess(req.user, assignment_id);
+        if (!access.allowed) {
+            return res.status(access.status).json({ message: access.message });
+        }
+
+        const [enrolled] = await db.execute(
+            'SELECT student_id FROM Enrollments WHERE subject_id = ?',
+            [access.assignment.subject_id]
+        );
+
+        if (enrolled.length > 0) {
+            const now = new Date();
+            const values = enrolled.map(e => [Number(assignment_id), e.student_id, 'Submitted', now]);
+            await db.query(`
+                INSERT INTO Assignment_Submissions (assignment_id, student_id, status, submission_date)
+                VALUES ?
+                ON DUPLICATE KEY UPDATE
+                    status = VALUES(status),
+                    submission_date = VALUES(submission_date)
+            `, [values]);
+        }
+
+        logAuditEvent('ASSIGNMENT_MARK_ALL_SUBMITTED', req, {
+            assignmentId: Number(assignment_id),
+            updatedCount: enrolled.length
+        });
+
+        res.json({ message: 'All enrolled students marked as submitted', updatedCount: enrolled.length });
+    } catch (err) {
+        console.error('Error marking all submitted:', err);
+        res.status(500).json({ message: 'Server error updating submission statuses' });
     }
 };
 
@@ -214,6 +303,7 @@ exports.getStudentAssignments = async (req, res) => {
                 s.subject_id,
                 s.course_code,
                 s.subject_name,
+                s.academic_year,
                 f.name as faculty_name,
                 COALESCE(sub.status, 'Pending') as submission_status,
                 DATE_FORMAT(sub.submission_date, '%Y-%m-%d %H:%i') as submission_date,

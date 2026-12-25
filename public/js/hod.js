@@ -3,16 +3,42 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     let currentLowAttendanceStudents = [];
     let currentReportData = null;
+    let selectedAnalyticsYear = '';
+    let selectedHodThreshold = 75;
+    let resetRequestsLoaded = false;
+    let defaultersDirty = true;
+    let facultyStatsDirty = true;
+    let hodPieChartInstance = null;
+    let hodBarChartInstance = null;
+    let cachedHodStats = null;
+    let cachedFacultyStats = null;
+    let parsedStudentsBatch = [];
+    let parsedFacultyBatch = [];
+    let cachedDepartmentFaculty = [];
 
     // Navigation Tab Switching & History Router
     const tabAnalyticsBtn = document.getElementById('tabAnalyticsBtn');
+    const tabDefaultersBtn = document.getElementById('tabDefaultersBtn');
+    const tabFacultyBtn = document.getElementById('tabFacultyBtn');
     const tabReportsBtn = document.getElementById('tabReportsBtn');
+    const tabResetsBtn = document.getElementById('tabResetsBtn');
+    const tabSetupBtn = document.getElementById('tabSetupBtn');
+
     const analyticsTab = document.getElementById('analyticsTab');
+    const defaultersTab = document.getElementById('defaultersTab');
+    const facultyTab = document.getElementById('facultyTab');
     const reportsTab = document.getElementById('reportsTab');
+    const resetsTab = document.getElementById('resetsTab');
+    const setupTab = document.getElementById('setupTab');
+    const yearFilterCard = document.getElementById('hodYearFilterCard');
 
     const tabConfig = {
         'analytics': { btn: tabAnalyticsBtn, tab: analyticsTab },
-        'reports': { btn: tabReportsBtn, tab: reportsTab }
+        'defaulters': { btn: tabDefaultersBtn, tab: defaultersTab },
+        'faculty': { btn: tabFacultyBtn, tab: facultyTab },
+        'reports': { btn: tabReportsBtn, tab: reportsTab },
+        'resets': { btn: tabResetsBtn, tab: resetsTab },
+        'setup': { btn: tabSetupBtn, tab: setupTab }
     };
     let currentTabName = 'analytics';
 
@@ -20,17 +46,35 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (!tabConfig[tabName]) tabName = 'analytics';
         currentTabName = tabName;
 
-        if (tabAnalyticsBtn) tabAnalyticsBtn.classList.remove('active');
-        if (tabReportsBtn) tabReportsBtn.classList.remove('active');
-        if (analyticsTab) analyticsTab.classList.add('hidden');
-        if (reportsTab) reportsTab.classList.add('hidden');
+        [tabAnalyticsBtn, tabDefaultersBtn, tabFacultyBtn, tabReportsBtn, tabResetsBtn, tabSetupBtn].forEach(t => {
+            if (t) t.classList.remove('active');
+        });
+        [analyticsTab, defaultersTab, facultyTab, reportsTab, resetsTab, setupTab].forEach(s => {
+            if (s) s.classList.add('hidden');
+        });
 
         const target = tabConfig[tabName];
         if (target.btn) target.btn.classList.add('active');
         if (target.tab) target.tab.classList.remove('hidden');
 
-        if (tabName === 'reports') {
-            loadReports();
+        if (yearFilterCard) {
+            const showYearFilter = ['analytics', 'defaulters', 'faculty', 'reports'].includes(tabName);
+            yearFilterCard.classList.toggle('hidden', !showYearFilter);
+        }
+
+        if (tabName === 'analytics') {
+            if (cachedHodStats) renderHodCharts(cachedHodStats, cachedFacultyStats);
+        } else if (tabName === 'defaulters') {
+            if (defaultersDirty) renderDefaultersTable();
+        } else if (tabName === 'faculty') {
+            if (facultyStatsDirty) renderFacultyStatsTable();
+        } else if (tabName === 'reports') {
+            const subSel = document.getElementById('filterSubject');
+            if (subSel && subSel.value) loadReports();
+        } else if (tabName === 'resets') {
+            if (!resetRequestsLoaded) loadPasswordResetRequests();
+        } else if (tabName === 'setup') {
+            loadSetupSection();
         }
 
         if (pushState) {
@@ -39,7 +83,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     if (tabAnalyticsBtn) tabAnalyticsBtn.addEventListener('click', () => navigateToTab('analytics', true));
+    if (tabDefaultersBtn) tabDefaultersBtn.addEventListener('click', () => navigateToTab('defaulters', true));
+    if (tabFacultyBtn) tabFacultyBtn.addEventListener('click', () => navigateToTab('faculty', true));
     if (tabReportsBtn) tabReportsBtn.addEventListener('click', () => navigateToTab('reports', true));
+    if (tabResetsBtn) tabResetsBtn.addEventListener('click', () => navigateToTab('resets', true));
+    if (tabSetupBtn) tabSetupBtn.addEventListener('click', () => navigateToTab('setup', true));
 
     const backToAnalyticsBtn = document.getElementById('backToAnalyticsBtn');
     if (backToAnalyticsBtn) {
@@ -50,7 +98,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     try {
         history.replaceState({ isExitGuard: true }, '', location.pathname);
         const initialHash = (location.hash || '').replace('#', '');
-        const validTabs = ['analytics', 'reports'];
+        const validTabs = ['analytics', 'defaulters', 'faculty', 'reports', 'resets', 'setup'];
         const startTab = validTabs.includes(initialHash) ? initialHash : 'analytics';
         history.pushState({ tab: startTab, isPortal: true }, '', '#' + startTab);
         navigateToTab(startTab, false);
@@ -82,9 +130,23 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
 
-    // Load Analytics initially
-    loadSubjects();
-    loadAnalytics();
+    // Load Overview Analytics initially (other sections lazy-render/load on sidebar navigation)
+    loadSubjects(selectedAnalyticsYear);
+    loadAnalytics(selectedAnalyticsYear);
+
+    // Year Filter Bar Handler
+    document.querySelectorAll('.hod-year-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            selectedAnalyticsYear = btn.dataset.year || '';
+            document.querySelectorAll('.hod-year-btn').forEach(b => {
+                b.className = (b.dataset.year || '') === selectedAnalyticsYear
+                    ? 'btn btn-primary btn-sm hod-year-btn'
+                    : 'btn btn-secondary btn-sm hod-year-btn';
+            });
+            loadSubjects(selectedAnalyticsYear);
+            loadAnalytics(selectedAnalyticsYear);
+        });
+    });
 
     document.getElementById('applyFiltersBtn').addEventListener('click', loadReports);
     document.getElementById('resetFiltersBtn').addEventListener('click', () => {
@@ -95,27 +157,294 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.getElementById('reportCount').textContent = '0';
     });
 
-    async function loadSubjects() {
+    // HOD Student / Faculty Password Reset Handler (Consent-based)
+    function generateRandomTempPassword() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+        const arr = new Uint32Array(10);
+        window.crypto.getRandomValues(arr);
+        return Array.from(arr, n => chars[n % chars.length]).join('');
+    }
+
+    async function loadPasswordResetRequests() {
+        const tbody = document.getElementById('pendingResetRequestsBody');
+        const countEl = document.getElementById('pendingResetCount');
+        if (!tbody) return;
+
         try {
-            const res = await fetchWithAuth('/api/hod/subjects');
+            const res = await fetchWithAuth('/api/hod/password-reset-requests');
+            if (!res.ok) throw new Error('Failed to load requests');
+            const rows = await res.json();
+            resetRequestsLoaded = true;
+            if (countEl) countEl.textContent = String(rows.length || 0);
+
+            tbody.innerHTML = '';
+            if (!Array.isArray(rows) || rows.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-xs text-muted">No pending password reset requests. Users must click "Request password reset" on the login page first.</td></tr>';
+                return;
+            }
+
+            rows.forEach(r => {
+                const identifier = r.roll_number || r.email;
+                const roleLabel = r.role === 'faculty' ? 'Faculty' : `Student${r.academic_year ? ' (Yr ' + r.academic_year + ')' : ''}`;
+                const receiveEmail = r.delivery_email || r.email || 'N/A';
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="text-sm font-medium text-primary">${escapeHtml(r.name)}</td>
+                    <td class="text-xs"><span class="badge badge-neutral">${escapeHtml(roleLabel)}</span></td>
+                    <td class="text-xs font-mono text-secondary">${escapeHtml(identifier)}${r.roll_number ? ` (${escapeHtml(r.email)})` : ''}</td>
+                    <td class="text-xs font-mono font-semibold text-primary">${escapeHtml(receiveEmail)}</td>
+                    <td class="text-xs font-mono text-muted">${escapeHtml(r.requested_at)}</td>
+                    <td class="text-center">
+                        <div style="display:inline-flex; gap:0.4rem; flex-wrap:wrap; justify-content:center;">
+                            <button type="button" class="btn btn-primary btn-sm select-reset-req-btn">Select &amp; Generate</button>
+                            <button type="button" class="btn btn-secondary btn-sm dismiss-reset-req-btn">Dismiss</button>
+                        </div>
+                    </td>
+                `;
+
+                tr.querySelector('.select-reset-req-btn').addEventListener('click', () => {
+                    const idInput = document.getElementById('resetTargetIdentifier');
+                    const pwdInput = document.getElementById('resetTempPassword');
+                    if (idInput) idInput.value = identifier;
+                    if (pwdInput) pwdInput.value = generateRandomTempPassword();
+                    const emailBox = document.getElementById('hodResetEmailActionBox');
+                    if (emailBox) {
+                        emailBox.style.display = 'none';
+                        emailBox.classList.add('hidden');
+                    }
+                    if (idInput) idInput.focus();
+                });
+
+                tr.querySelector('.dismiss-reset-req-btn').addEventListener('click', async () => {
+                    try {
+                        const delRes = await fetchWithAuth(`/api/hod/password-reset-requests/${Number(r.request_id)}`, { method: 'DELETE' });
+                        const delData = await delRes.json();
+                        if (!delRes.ok) throw new Error(delData.message || 'Failed to dismiss');
+                        await loadPasswordResetRequests();
+                    } catch (err) {
+                        alert(err.message);
+                    }
+                });
+
+                tbody.appendChild(tr);
+            });
+        } catch (err) {
+            console.error(err);
+            tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-xs text-secondary">Unable to load pending reset requests.</td></tr>';
+        }
+    }
+
+    const refreshResetRequestsBtn = document.getElementById('refreshResetRequestsBtn');
+    if (refreshResetRequestsBtn) {
+        refreshResetRequestsBtn.addEventListener('click', loadPasswordResetRequests);
+    }
+
+    const generateTempPwdBtn = document.getElementById('generateTempPwdBtn');
+    const resetTempPasswordInput = document.getElementById('resetTempPassword');
+    if (generateTempPwdBtn && resetTempPasswordInput) {
+        generateTempPwdBtn.addEventListener('click', () => {
+            resetTempPasswordInput.value = generateRandomTempPassword();
+        });
+    }
+
+    const hodResetUserPwdForm = document.getElementById('hodResetUserPwdForm');
+    if (hodResetUserPwdForm) {
+        hodResetUserPwdForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const identifier = document.getElementById('resetTargetIdentifier').value.trim();
+            const tempPassword = document.getElementById('resetTempPassword').value;
+            const statusElem = document.getElementById('hodResetPwdStatus');
+            const submitBtn = document.getElementById('hodResetPwdSubmitBtn');
+            const emailBox = document.getElementById('hodResetEmailActionBox');
+            const emailSummary = document.getElementById('hodResetEmailSummary');
+            const mailLink = document.getElementById('hodSendResetMailLink');
+            const gmailLink = document.getElementById('hodSendResetGmailLink');
+            const copyBtn = document.getElementById('hodCopyResetCredsBtn');
+
+            statusElem.classList.add('hidden');
+            if (emailBox) {
+                emailBox.style.display = 'none';
+                emailBox.classList.add('hidden');
+            }
+            submitBtn.disabled = true;
+
+            try {
+                const res = await fetchWithAuth('/api/hod/users/reset-password', {
+                    method: 'POST',
+                    body: JSON.stringify({ identifier, tempPassword })
+                });
+                const data = await res.json();
+                statusElem.textContent = data.message || (res.ok ? 'Password reset.' : 'Failed to reset password.');
+                statusElem.className = res.ok ? 'text-xs mt-3 text-primary font-semibold' : 'text-xs mt-3 text-secondary font-semibold';
+                statusElem.classList.remove('hidden');
+                if (res.ok) {
+                    document.getElementById('resetTargetIdentifier').value = '';
+                    document.getElementById('resetTempPassword').value = '';
+                    await loadPasswordResetRequests();
+
+                    const recipientEmail = data.user ? (data.user.delivery_email || data.user.email) : '';
+                    if (data.user && recipientEmail && data.tempPassword && emailBox && emailSummary && mailLink) {
+                        const loginId = data.user.roll_number || data.user.email;
+                        const subject = 'CampusX Temporary Password Reset';
+                        const body = [
+                            `Hello ${data.user.name},`,
+                            '',
+                            'Your CampusX password reset request has been approved by the HOD.',
+                            '',
+                            `Login ID: ${loginId}`,
+                            `Temporary Password: ${data.tempPassword}`,
+                            '',
+                            'Please sign in and set your personal password immediately.',
+                            '',
+                            'Regards,',
+                            `HOD (${data.user.department || 'Department'})`
+                        ].join('\n');
+
+                        mailLink.href = `mailto:${recipientEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+                        if (gmailLink) {
+                            gmailLink.href = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(recipientEmail)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+                        }
+                        if (copyBtn) {
+                            copyBtn.onclick = async () => {
+                                const clipText = `Recipient: ${recipientEmail}\nLogin ID: ${loginId}\nTemporary Password: ${data.tempPassword}`;
+                                try {
+                                    await navigator.clipboard.writeText(clipText);
+                                    copyBtn.textContent = 'Copied!';
+                                } catch (err) {
+                                    copyBtn.textContent = 'Copy failed';
+                                }
+                                setTimeout(() => { copyBtn.textContent = 'Copy details'; }, 1800);
+                            };
+                        }
+                        emailSummary.textContent = `Password updated for ${data.user.name} (Send to: ${recipientEmail}) — Temp Password: ${data.tempPassword}`;
+                        emailBox.classList.remove('hidden');
+                        emailBox.style.display = 'flex';
+                    }
+                }
+            } catch (err) {
+                statusElem.textContent = 'Server error resetting user password.';
+                statusElem.className = 'text-xs mt-3 text-secondary font-semibold';
+                statusElem.classList.remove('hidden');
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+    }
+
+    async function loadSubjects(yearFilter = '') {
+        try {
+            const url = yearFilter ? `/api/hod/subjects?year=${encodeURIComponent(yearFilter)}` : '/api/hod/subjects';
+            const res = await fetchWithAuth(url);
             const subjects = await res.json();
             const select = document.getElementById('filterSubject');
-            subjects.forEach(c => {
+            if (!select) return;
+            const prevValue = select.value;
+            select.innerHTML = '<option value="">Select subject</option>';
+            (Array.isArray(subjects) ? subjects : []).forEach(c => {
                 const opt = document.createElement('option');
                 opt.value = c.subject_id;
-                opt.textContent = `${c.course_code} - ${c.subject_name}`;
+                const yrPrefix = c.academic_year ? `Yr ${c.academic_year} • ` : '';
+                opt.textContent = `${yrPrefix}${c.course_code} - ${c.subject_name}`;
                 select.appendChild(opt);
             });
+            if (prevValue && Array.from(select.options).some(o => o.value === prevValue)) {
+                select.value = prevValue;
+            }
         } catch (err) {
             console.error(err);
             alert('Error loading subjects list');
         }
     }
 
-    async function loadAnalytics() {
+    const hodThresholdInput = document.getElementById('hodDefaulterThreshold');
+    const applyHodThresholdBtn = document.getElementById('applyHodThresholdBtn');
+    function applyHodThresholdChange() {
+        if (!hodThresholdInput) return;
+        const val = Number(hodThresholdInput.value);
+        if (!Number.isFinite(val) || val < 0 || val > 100) {
+            alert('Please enter a valid percentage between 0 and 100.');
+            hodThresholdInput.value = String(selectedHodThreshold);
+            return;
+        }
+        selectedHodThreshold = val;
+        loadAnalytics(selectedAnalyticsYear, selectedHodThreshold);
+    }
+    if (applyHodThresholdBtn) {
+        applyHodThresholdBtn.addEventListener('click', applyHodThresholdChange);
+    }
+    if (hodThresholdInput) {
+        hodThresholdInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                applyHodThresholdChange();
+            }
+        });
+    }
+
+    function renderDefaultersTable() {
+        const defaultersTbody = document.getElementById('defaultersTable');
+        if (!defaultersTbody) return;
+        defaultersTbody.innerHTML = '';
+        defaultersDirty = false;
+        if (!currentLowAttendanceStudents || currentLowAttendanceStudents.length === 0) {
+            defaultersTbody.innerHTML = `<tr><td colspan="6" class="px-6 py-8 text-center text-muted">No student attendance defaulters below ${escapeHtml(selectedHodThreshold)}%.</td></tr>`;
+            return;
+        }
+        currentLowAttendanceStudents.forEach(student => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td class="px-6 py-3.5 font-mono text-contrast text-xs">${escapeHtml(student.roll_number || 'N/A')}</td>
+                <td class="px-6 py-3.5 font-medium text-contrast">${escapeHtml(student.name)}</td>
+                <td class="px-6 py-3.5 text-xs text-muted">${escapeHtml(student.subject_name)}</td>
+                <td class="px-6 py-3.5 text-xs text-muted">${student.attended_classes} / ${student.total_classes}</td>
+                <td class="px-6 py-3.5 text-right font-bold text-contrast">${student.percentage}%</td>
+                <td class="px-6 py-3.5 text-center">
+                    <button type="button" class="btn btn-secondary btn-sm notify-parent-btn" style="font-size:12px; padding:3px 10px;">
+                        Notify parent
+                    </button>
+                </td>
+            `;
+            tr.querySelector('.notify-parent-btn').addEventListener('click', () => {
+                openWhatsAppModal(student.user_id, student.subject_id);
+            });
+            defaultersTbody.appendChild(tr);
+        });
+    }
+
+    function renderFacultyStatsTable() {
+        const facultyTbody = document.getElementById('facultyStatsTable');
+        if (!facultyTbody) return;
+        facultyTbody.innerHTML = '';
+        facultyStatsDirty = false;
+        if (!cachedFacultyStats || cachedFacultyStats.length === 0) {
+            facultyTbody.innerHTML = '<tr><td colspan="4" class="px-6 py-8 text-center text-muted">No faculty activity recorded.</td></tr>';
+            return;
+        }
+        cachedFacultyStats.forEach(stat => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td class="px-6 py-3.5 font-medium text-contrast">${escapeHtml(stat.faculty_name)}</td>
+                <td class="px-6 py-3.5 text-xs text-muted">${escapeHtml(stat.course_code)} - ${escapeHtml(stat.subject_name)}</td>
+                <td class="px-6 py-3.5 text-xs text-contrast font-semibold">${stat.classes_conducted}</td>
+                <td class="px-6 py-3.5 text-right text-xs text-contrast font-semibold">${stat.total_attendance_entries}</td>
+            `;
+            facultyTbody.appendChild(tr);
+        });
+    }
+
+    async function loadAnalytics(yearFilter = selectedAnalyticsYear, thresholdFilter = selectedHodThreshold) {
         try {
-            const res = await fetchWithAuth('/api/hod/analytics');
+            const params = new URLSearchParams();
+            if (yearFilter) params.set('year', yearFilter);
+            params.set('threshold', String(thresholdFilter));
+            const res = await fetchWithAuth(`/api/hod/analytics?${params.toString()}`);
             const data = await res.json();
+            if (!res.ok) throw new Error(data.message || 'Error loading analytics');
+
+            const activeThreshold = data.threshold !== undefined ? data.threshold : thresholdFilter;
+            selectedHodThreshold = activeThreshold;
+            const thresholdHeading = document.getElementById('hodThresholdHeading');
+            if (thresholdHeading) thresholdHeading.textContent = String(activeThreshold);
 
             // Populate overall stats
             const stats = data.overallStats || {};
@@ -125,52 +454,23 @@ document.addEventListener('DOMContentLoaded', async () => {
             document.getElementById('totalFacultyCount').textContent = stats.totalFaculty || 0;
             document.getElementById('totalSubjectsCount').textContent = stats.totalSubjects || 0;
 
-            // Populate defaulters (<75%)
+            // Cache defaulters & faculty stats; render active view or mark dirty for lazy render
             currentLowAttendanceStudents = data.lowAttendanceStudents || [];
-            const defaultersTbody = document.getElementById('defaultersTable');
-            defaultersTbody.innerHTML = '';
-            if (!data.lowAttendanceStudents || data.lowAttendanceStudents.length === 0) {
-                defaultersTbody.innerHTML = '<tr><td colspan="6" class="px-6 py-8 text-center text-muted">No student attendance defaulters below 75%.</td></tr>';
-            } else {
-                data.lowAttendanceStudents.forEach(student => {
-                    const tr = document.createElement('tr');
-                    tr.innerHTML = `
-                        <td class="px-6 py-3.5 font-mono text-contrast text-xs">${student.roll_number || 'N/A'}</td>
-                        <td class="px-6 py-3.5 font-medium text-contrast">${student.name}</td>
-                        <td class="px-6 py-3.5 text-xs text-muted">${student.subject_name}</td>
-                        <td class="px-6 py-3.5 text-xs text-muted">${student.attended_classes} / ${student.total_classes}</td>
-                        <td class="px-6 py-3.5 text-right font-bold text-contrast">${student.percentage}%</td>
-                        <td class="px-6 py-3.5 text-center">
-                            <button onclick="openWhatsAppModal('${student.roll_number || ''}', '${escape(student.name)}', '${escape(student.subject_name)}', '${student.percentage}')" 
-                                class="btn btn-secondary btn-sm" style="font-size:12px; padding:3px 10px;">
-                                Notify parent
-                            </button>
-                        </td>
-                    `;
-                    defaultersTbody.appendChild(tr);
-                });
-            }
+            cachedFacultyStats = data.facultyStats || [];
+            cachedHodStats = stats;
 
-            // Populate faculty stats
-            const facultyTbody = document.getElementById('facultyStatsTable');
-            facultyTbody.innerHTML = '';
-            if (!data.facultyStats || data.facultyStats.length === 0) {
-                facultyTbody.innerHTML = '<tr><td colspan="4" class="px-6 py-8 text-center text-muted">No faculty activity recorded.</td></tr>';
-            } else {
-                data.facultyStats.forEach(stat => {
-                    const tr = document.createElement('tr');
-                    tr.innerHTML = `
-                        <td class="px-6 py-3.5 font-medium text-contrast">${stat.faculty_name}</td>
-                        <td class="px-6 py-3.5 text-xs text-muted">${stat.course_code} - ${stat.subject_name}</td>
-                        <td class="px-6 py-3.5 text-xs text-contrast font-semibold">${stat.classes_conducted}</td>
-                        <td class="px-6 py-3.5 text-right text-xs text-contrast font-semibold">${stat.total_attendance_entries}</td>
-                    `;
-                    facultyTbody.appendChild(tr);
-                });
-            }
+            const defBadge = document.getElementById('sidebarDefaulterBadge');
+            if (defBadge) defBadge.textContent = String(currentLowAttendanceStudents.length);
 
-            // Render Interactive Visual Charts
-            renderHodCharts(stats, data.facultyStats || []);
+            defaultersDirty = true;
+            facultyStatsDirty = true;
+            if (currentTabName === 'defaulters') renderDefaultersTable();
+            if (currentTabName === 'faculty') renderFacultyStatsTable();
+
+            // Render Interactive Visual Charts only when Overview tab is visible
+            if (currentTabName === 'analytics') {
+                renderHodCharts(stats, cachedFacultyStats);
+            }
 
         } catch (err) {
             console.error(err);
@@ -217,7 +517,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             } else {
                 dates.forEach(d => {
                     const formattedDate = new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-                    headerHTML += `<th class="px-3 py-3 text-center min-w-[65px] border-r border-gray-200" title="${d}">${formattedDate}</th>`;
+                    headerHTML += `<th class="px-3 py-3 text-center min-w-[65px] border-r border-gray-200" title="${escapeHtml(d)}">${escapeHtml(formattedDate)}</th>`;
                 });
             }
 
@@ -241,8 +541,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                 tr.className = 'hover:bg-gray-50 transition-colors border-b border-gray-200';
 
                 let rowHTML = `
-                    <td class="px-4 py-3 font-mono font-medium text-gray-800 sticky left-0 bg-white z-10 border-r border-gray-200">${stu.roll_number || 'N/A'}</td>
-                    <td class="px-4 py-3 font-sans font-semibold text-gray-900 sticky left-[120px] bg-white z-10 border-r border-gray-200">${stu.name}</td>
+                    <td class="px-4 py-3 font-mono font-medium text-gray-800 sticky left-0 bg-white z-10 border-r border-gray-200">${escapeHtml(stu.roll_number || 'N/A')}</td>
+                    <td class="px-4 py-3 font-sans font-semibold text-gray-900 sticky left-[120px] bg-white z-10 border-r border-gray-200">${escapeHtml(stu.name)}</td>
                 `;
 
                 if (dates.length === 0) {
@@ -287,89 +587,43 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (downloadDefaulterPdfBtn) {
         downloadDefaulterPdfBtn.addEventListener('click', () => {
             if (!currentLowAttendanceStudents || currentLowAttendanceStudents.length === 0) {
-                alert('No students currently below the 75% attendance threshold.');
+                alert(`No students currently below the ${selectedHodThreshold}% attendance threshold.`);
                 return;
             }
 
             const dateStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+            const deptName = localStorage.getItem('userDept') || 'Information Technology';
+            const yearLabel = selectedAnalyticsYear ? `Year ${selectedAnalyticsYear}` : 'All Years';
 
-            const container = document.createElement('div');
-            container.style.padding = '24px';
-            container.style.fontFamily = 'Arial, sans-serif';
-            container.style.color = '#111';
-
-            container.innerHTML = `
-                <div style="text-align: center; border-bottom: 2px solid #000; padding-bottom: 12px; margin-bottom: 16px;">
-                    <h1 style="margin: 0 0 4px 0; font-size: 20px; text-transform: uppercase; font-weight: 800; letter-spacing: 0.5px; color: #1e3a8a;">REC BIJNOR</h1>
-                    <h2 style="margin: 0; font-size: 14px; text-transform: uppercase; font-weight: bold; letter-spacing: 0.5px; color: #374151;">DEPARTMENT OF INFORMATION TECHNOLOGY</h2>
-                    <h3 style="margin: 6px 0; font-size: 15px; font-weight: bold; color: #dc2626;">OFFICIAL CONSOLIDATED ATTENDANCE DEFAULTER NOTICE (&lt; 75%)</h3>
-                    <p style="margin: 0; font-size: 12px; color: #4b5563;">
-                        Department Defaulters List | Date: <strong>${dateStr}</strong> | Total Defaulters: <strong>${currentLowAttendanceStudents.length}</strong>
-                    </p>
-                </div>
-                
-                <p style="font-size: 11px; color: #374151; margin-bottom: 14px;">
-                    This is an official notice to inform that the following students have attendance below the mandatory 75% threshold in the respective subject(s). In accordance with academic guidelines, students who fail to meet 75% attendance are liable to be debarred from taking end-semester/sessional examinations.
-                </p>
-
-                <table style="width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 30px;">
-                    <thead>
-                        <tr style="background-color: #f3f4f6; border-bottom: 2px solid #000;">
-                            <th style="padding: 6px 8px; border: 1px solid #d1d5db; text-align: center; width: 35px;">#</th>
-                            <th style="padding: 6px 8px; border: 1px solid #d1d5db; text-align: left; width: 130px;">Roll Number</th>
-                            <th style="padding: 6px 8px; border: 1px solid #d1d5db; text-align: left;">Student Name</th>
-                            <th style="padding: 6px 8px; border: 1px solid #d1d5db; text-align: left;">Subject Name</th>
-                            <th style="padding: 6px 8px; border: 1px solid #d1d5db; text-align: center; width: 100px;">Attended / Total</th>
-                            <th style="padding: 6px 8px; border: 1px solid #d1d5db; text-align: right; width: 90px;">Attendance %</th>
-                            <th style="padding: 6px 8px; border: 1px solid #d1d5db; text-align: center; width: 90px;">Action Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${currentLowAttendanceStudents.map((s, idx) => `
-                            <tr style="background-color: ${idx % 2 === 0 ? '#ffffff' : '#fafafa'};">
-                                <td style="padding: 6px 8px; border: 1px solid #e5e7eb; text-align: center;">${idx + 1}</td>
-                                <td style="padding: 6px 8px; border: 1px solid #e5e7eb; font-family: monospace; font-weight: bold;">${s.roll_number || 'N/A'}</td>
-                                <td style="padding: 6px 8px; border: 1px solid #e5e7eb; font-weight: 500;">${s.name}</td>
-                                <td style="padding: 6px 8px; border: 1px solid #e5e7eb;">${s.subject_name}</td>
-                                <td style="padding: 6px 8px; border: 1px solid #e5e7eb; text-align: center;">${s.attended_classes} / ${s.total_classes}</td>
-                                <td style="padding: 6px 8px; border: 1px solid #e5e7eb; text-align: right; font-weight: bold; color: #dc2626;">${s.percentage}%</td>
-                                <td style="padding: 6px 8px; border: 1px solid #e5e7eb; text-align: center; font-size: 10px; font-weight: bold; color: #dc2626;">DEBARRED RISK</td>
-                            </tr>
-                        `).join('')}
-                    </tbody>
-                </table>
-
-                <div style="margin-top: 50px; display: flex; justify-content: space-between; font-size: 12px; padding: 0 20px;">
-                    <div style="text-align: center;">
-                        <div style="border-top: 1px solid #000; width: 180px; padding-top: 6px; font-weight: bold;">Academic In-Charge</div>
-                        <div style="font-size: 11px; color: #6b7280; margin-top: 2px;">Dept. of Information Technology, REC Bijnor</div>
-                    </div>
-                    <div style="text-align: center;">
-                        <div style="border-top: 1px solid #000; width: 180px; padding-top: 6px; font-weight: bold;">Head of Department (HOD)</div>
-                        <div style="font-size: 11px; color: #6b7280; margin-top: 2px;">Dept. of Information Technology, REC Bijnor</div>
-                    </div>
-                </div>
-            `;
-
-            const opt = {
-                margin: 10,
-                filename: `Consolidated_Defaulter_Notice_${Date.now()}.pdf`,
-                image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { scale: 2 },
-                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-            };
-
-            downloadDefaulterPdfBtn.textContent = 'Generating PDF...';
-            downloadDefaulterPdfBtn.disabled = true;
-
-            html2pdf().set(opt).from(container).save().then(() => {
-                downloadDefaulterPdfBtn.textContent = 'Download defaulter notice (PDF)';
-                downloadDefaulterPdfBtn.disabled = false;
-            }).catch(err => {
-                console.error(err);
-                alert('Unable to generate PDF notice: ' + err.message);
-                downloadDefaulterPdfBtn.textContent = 'Download defaulter notice (PDF)';
-                downloadDefaulterPdfBtn.disabled = false;
+            exportDefaulterNoticePdf({
+                department: deptName === 'IT' ? 'Information Technology' : deptName,
+                heading: `OFFICIAL CONSOLIDATED ATTENDANCE DEFAULTER NOTICE (< ${selectedHodThreshold}%)`,
+                metaHtml: `Department Defaulters (${escapeHtml(yearLabel)}) | Date: <strong>${escapeHtml(dateStr)}</strong> | Total Defaulters: <strong>${currentLowAttendanceStudents.length}</strong>`,
+                introText: `This is an official notice to inform that the following students have attendance below ${selectedHodThreshold}% in the respective subject(s). Students are advised to attend upcoming lectures regularly and contact their faculty/HOD immediately.`,
+                headers: [
+                    { label: '#', align: 'center', width: '28px' },
+                    { label: 'Roll Number', align: 'left', width: '104px' },
+                    { label: 'Student Name', align: 'left' },
+                    { label: 'Subject Name', align: 'left' },
+                    { label: 'Attended', align: 'center', width: '72px' },
+                    { label: 'Pct (%)', align: 'right', width: '62px' },
+                    { label: 'Status', align: 'center', width: '76px' }
+                ],
+                rows: currentLowAttendanceStudents.map((s, idx) => [
+                    { text: idx + 1 },
+                    { text: s.roll_number || 'N/A', style: 'font-family:monospace; font-weight:700;' },
+                    { text: s.name, style: 'font-weight:600;' },
+                    { text: s.subject_name },
+                    { text: `${s.attended_classes} / ${s.total_classes}` },
+                    { text: `${s.percentage}%`, style: 'font-weight:700; color:#dc2626;' },
+                    { text: 'DEFAULTER', style: 'font-size:10px; font-weight:700; color:#dc2626;' }
+                ]),
+                signLeftTitle: 'Academic In-Charge',
+                signLeftSub: `Dept. of ${deptName}, REC Bijnor`,
+                signRightTitle: 'Head of Department (HOD)',
+                signRightSub: `Dept. of ${deptName}, REC Bijnor`,
+                filename: `Consolidated_Defaulter_Notice_${selectedHodThreshold}pct_${Date.now()}.pdf`,
+                triggerBtn: downloadDefaulterPdfBtn
             });
         });
     }
@@ -432,7 +686,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 { 'NAAC Criteria': 'Total Enrolled Students Monitored', 'Sub-Metric': document.getElementById('totalStudentsCount').textContent },
                 { 'NAAC Criteria': 'Total Faculty Members Monitored', 'Sub-Metric': document.getElementById('totalFacultyCount').textContent },
                 { 'NAAC Criteria': 'Department Overall Attendance Rate', 'Sub-Metric': document.getElementById('overallDeptPercentage').textContent },
-                { 'NAAC Criteria': 'Identified At-Risk Students (< 75%)', 'Sub-Metric': defaulters.length }
+                { 'NAAC Criteria': `Identified At-Risk Students (< ${selectedHodThreshold}%)`, 'Sub-Metric': defaulters.length }
             ];
 
             const defaulterRows = defaulters.map((s, idx) => ({
@@ -509,11 +763,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     // ==========================================
     // 4. INTERACTIVE VISUAL CHARTS (Chart.js)
     // ==========================================
-    let hodPieChartInstance = null;
-    let hodBarChartInstance = null;
-    let cachedHodStats = null;
-    let cachedFacultyStats = null;
-
     function renderHodCharts(stats, facultyStats) {
         if (stats) cachedHodStats = stats;
         if (facultyStats) cachedFacultyStats = facultyStats;
@@ -615,12 +864,362 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
     // ==========================================
-    // 5. PARENT WHATSAPP ALERT (OPENS IN DEDICATED PAGE)
+    // 5. YEAR SETUP & BULK EXCEL IMPORT (HOD)
     // ==========================================
-    window.openWhatsAppModal = function (roll, nameEncoded, subjectEncoded, pct) {
-        const name = unescape(nameEncoded);
-        const subject = unescape(subjectEncoded);
-        const url = `/parent-alert?roll=${encodeURIComponent(roll)}&name=${encodeURIComponent(name)}&subject=${encodeURIComponent(subject)}&pct=${encodeURIComponent(pct)}`;
-        window.open(url, '_blank');
+    function normalizeRowKeys(row) {
+        const out = {};
+        Object.keys(row || {}).forEach(k => {
+            const cleanKey = String(k).trim().toLowerCase().replace(/[\s\-]+/g, '_');
+            out[cleanKey] = row[k] == null ? '' : String(row[k]).trim();
+        });
+        return out;
+    }
+
+    async function readSpreadsheetRows(file) {
+        if (!window.XLSX) throw new Error('Excel parser library not loaded.');
+        const buf = await file.arrayBuffer();
+        const wb = XLSX.read(buf, { type: 'array' });
+        const firstSheet = wb.SheetNames[0];
+        if (!firstSheet) return [];
+        const raw = XLSX.utils.sheet_to_json(wb.Sheets[firstSheet], { defval: '' });
+        return raw.map(normalizeRowKeys).filter(r => Object.values(r).some(v => v !== ''));
+    }
+
+    function downloadXlsxSheet(rows, sheetName, filename) {
+        if (!window.XLSX) return alert('Excel library not available.');
+        const ws = XLSX.utils.json_to_sheet(rows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, sheetName);
+        XLSX.writeFile(wb, filename);
+    }
+
+    async function loadSetupSection() {
+        const yearSel = document.getElementById('setupYearSelect');
+        const targetYear = yearSel ? yearSel.value : '3';
+        const yearLbl = document.getElementById('setupSubjectsYearLabel');
+        if (yearLbl) yearLbl.textContent = targetYear;
+
+        const tbody = document.getElementById('setupSubjectsTableBody');
+        if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-xs text-muted">Loading year subjects...</td></tr>';
+
+        try {
+            const [facRes, subRes] = await Promise.all([
+                fetchWithAuth('/api/hod/faculty'),
+                fetchWithAuth(`/api/hod/subjects?year=${encodeURIComponent(targetYear)}`)
+            ]);
+            cachedDepartmentFaculty = facRes.ok ? await facRes.json() : [];
+            const subjects = subRes.ok ? await subRes.json() : [];
+            renderSetupSubjectsTable(subjects);
+        } catch (err) {
+            console.error('Error loading setup section:', err);
+            if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-xs text-secondary">Failed to load year setup data.</td></tr>';
+        }
+    }
+
+    function renderSetupSubjectsTable(subjects) {
+        const tbody = document.getElementById('setupSubjectsTableBody');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+
+        if (!Array.isArray(subjects) || subjects.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-xs text-muted">No subjects configured for this year yet. Upload a Teachers & Subjects Excel above.</td></tr>';
+            return;
+        }
+
+        subjects.forEach(sub => {
+            const assigned = Array.isArray(sub.assigned_faculty) ? sub.assigned_faculty : [];
+            const assignedIds = new Set(assigned.map(f => Number(f.user_id)));
+            const unassignedFac = cachedDepartmentFaculty.filter(f => !assignedIds.has(Number(f.user_id)));
+
+            const badgesHtml = assigned.length === 0
+                ? '<span class="text-xs text-muted">Unassigned</span>'
+                : `<div style="display:flex; flex-wrap:wrap; gap:0.35rem;">${assigned.map(f => `
+                    <span class="badge badge-neutral" style="display:inline-flex; align-items:center; gap:0.35rem;">
+                        <span>${escapeHtml(f.name)}</span>
+                        <button type="button" class="unassign-fac-btn" data-subject-id="${Number(sub.subject_id)}" data-faculty-id="${Number(f.user_id)}"
+                            title="Remove teacher from this subject"
+                            style="background:none; border:none; color:inherit; cursor:pointer; font-weight:bold; padding:0 2px; line-height:1;">x</button>
+                    </span>
+                `).join('')}</div>`;
+
+            const facOptions = unassignedFac.map(f => `<option value="${Number(f.user_id)}">${escapeHtml(f.name)} (${escapeHtml(f.email)})</option>`).join('');
+            const assignHtml = unassignedFac.length === 0
+                ? '<span class="text-xs text-muted">All dept teachers assigned</span>'
+                : `<div style="display:flex; gap:0.4rem; align-items:center;">
+                    <select class="form-control assign-fac-select" style="font-size:12px; padding:4px 8px;">
+                        <option value="">Select teacher</option>
+                        ${facOptions}
+                    </select>
+                    <button type="button" class="btn btn-secondary btn-sm assign-fac-btn" data-subject-id="${Number(sub.subject_id)}">Assign</button>
+                   </div>`;
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td class="font-mono font-semibold text-xs text-primary">${escapeHtml(sub.course_code)}</td>
+                <td class="text-sm font-medium text-primary">${escapeHtml(sub.subject_name)}</td>
+                <td class="text-xs text-secondary">${escapeHtml(sub.semester || `Year ${sub.academic_year}`)}</td>
+                <td>${badgesHtml}</td>
+                <td>${assignHtml}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        tbody.querySelectorAll('.unassign-fac-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const sid = btn.dataset.subjectId;
+                const fid = btn.dataset.facultyId;
+                btn.disabled = true;
+                try {
+                    const res = await fetchWithAuth(`/api/hod/subjects/${sid}/faculty/${fid}`, { method: 'DELETE' });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.message || 'Failed to remove teacher');
+                    await loadSetupSection();
+                    loadAnalytics(selectedAnalyticsYear);
+                } catch (err) {
+                    alert(err.message);
+                    btn.disabled = false;
+                }
+            });
+        });
+
+        tbody.querySelectorAll('.assign-fac-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const sid = btn.dataset.subjectId;
+                const sel = btn.parentElement.querySelector('.assign-fac-select');
+                const fid = sel ? sel.value : '';
+                if (!fid) return alert('Please select a teacher first.');
+                btn.disabled = true;
+                try {
+                    const res = await fetchWithAuth(`/api/hod/subjects/${sid}/faculty`, {
+                        method: 'POST',
+                        body: JSON.stringify({ faculty_id: Number(fid) })
+                    });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.message || 'Failed to assign teacher');
+                    await loadSetupSection();
+                    loadAnalytics(selectedAnalyticsYear);
+                } catch (err) {
+                    alert(err.message);
+                    btn.disabled = false;
+                }
+            });
+        });
+    }
+
+    const setupYearSelect = document.getElementById('setupYearSelect');
+    if (setupYearSelect) setupYearSelect.addEventListener('change', loadSetupSection);
+
+    const refreshSetupBtn = document.getElementById('refreshSetupSubjectsBtn');
+    if (refreshSetupBtn) refreshSetupBtn.addEventListener('click', loadSetupSection);
+
+    // Template Downloads
+    const dlStuTplBtn = document.getElementById('downloadStudentTemplateBtn');
+    if (dlStuTplBtn) {
+        dlStuTplBtn.addEventListener('click', () => {
+            const yr = setupYearSelect ? setupYearSelect.value : '3';
+            downloadXlsxSheet([
+                {
+                    roll_number: '2407350130101',
+                    name: 'Sample Student Name',
+                    email: 'sample.student@college.edu',
+                    class: `IT-${yr}`,
+                    semester: `${Number(yr) * 2 - 1}th Sem`,
+                    phone: '9876543210',
+                    parent_name: 'Sample Parent',
+                    parent_phone: '9876500000'
+                }
+            ], 'Students', `CampusX_Students_Year${yr}_Template.xlsx`);
+        });
+    }
+
+    const dlFacTplBtn = document.getElementById('downloadFacultyTemplateBtn');
+    if (dlFacTplBtn) {
+        dlFacTplBtn.addEventListener('click', () => {
+            const yr = setupYearSelect ? setupYearSelect.value : '3';
+            downloadXlsxSheet([
+                {
+                    course_code: `BCS${Number(yr) * 2 - 1}01`,
+                    subject_name: 'Database Management System',
+                    faculty_name: 'Prof. Vivek Jaiswal',
+                    faculty_email: 'vivek.jaiswal@college.edu',
+                    semester: `${Number(yr) * 2 - 1}th Sem`
+                },
+                {
+                    course_code: `BCS${Number(yr) * 2 - 1}02`,
+                    subject_name: 'Operating Systems',
+                    faculty_name: 'Prof. Vivek Jaiswal',
+                    faculty_email: 'vivek.jaiswal@college.edu',
+                    semester: `${Number(yr) * 2 - 1}th Sem`
+                }
+            ], 'FacultySubjects', `CampusX_Faculty_Subjects_Year${yr}_Template.xlsx`);
+        });
+    }
+
+    // Student Excel Preview
+    const studentExcelInput = document.getElementById('studentExcelInput');
+    const importStudentsBtn = document.getElementById('importStudentsBtn');
+    if (studentExcelInput && importStudentsBtn) {
+        studentExcelInput.addEventListener('change', async () => {
+            const statusEl = document.getElementById('studentImportStatus');
+            const box = document.getElementById('studentPreviewBox');
+            const meta = document.getElementById('studentPreviewMeta');
+            const tbody = document.getElementById('studentPreviewBody');
+            parsedStudentsBatch = [];
+            importStudentsBtn.disabled = true;
+            if (statusEl) statusEl.textContent = '';
+
+            const file = studentExcelInput.files && studentExcelInput.files[0];
+            if (!file) {
+                if (box) box.classList.add('hidden');
+                return;
+            }
+            try {
+                const rows = await readSpreadsheetRows(file);
+                if (rows.length === 0) throw new Error('Spreadsheet is empty.');
+                parsedStudentsBatch = rows.map(r => ({
+                    roll_number: r.roll_number || r.roll || r.roll_no || '',
+                    name: r.name || r.student_name || '',
+                    email: r.email || r.student_email || '',
+                    class: r.class || r.section || '',
+                    semester: r.semester || r.sem || '',
+                    phone: r.phone || r.mobile || '',
+                    parent_name: r.parent_name || r.guardian_name || '',
+                    parent_phone: r.parent_phone || r.guardian_phone || ''
+                }));
+                if (meta) meta.textContent = `Ready to preview ${parsedStudentsBatch.length} student row(s) (showing first 8):`;
+                if (tbody) {
+                    tbody.innerHTML = parsedStudentsBatch.slice(0, 8).map(s => `
+                        <tr>
+                            <td class="text-xs font-mono">${escapeHtml(s.roll_number || '-')}</td>
+                            <td class="text-xs">${escapeHtml(s.name || '-')}</td>
+                            <td class="text-xs">${escapeHtml(s.email || '-')}</td>
+                            <td class="text-xs">${escapeHtml(s.class || '-')}</td>
+                        </tr>
+                    `).join('');
+                }
+                if (box) box.classList.remove('hidden');
+                importStudentsBtn.disabled = false;
+            } catch (err) {
+                if (box) box.classList.add('hidden');
+                if (statusEl) statusEl.textContent = err.message;
+            }
+        });
+
+        importStudentsBtn.addEventListener('click', async () => {
+            const yr = Number(setupYearSelect ? setupYearSelect.value : 3);
+            const statusEl = document.getElementById('studentImportStatus');
+            if (parsedStudentsBatch.length === 0) return;
+
+            importStudentsBtn.disabled = true;
+            if (statusEl) statusEl.textContent = 'Importing students...';
+            try {
+                const res = await fetchWithAuth('/api/hod/import/students', {
+                    method: 'POST',
+                    body: JSON.stringify({ academic_year: yr, students: parsedStudentsBatch })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.message || 'Import failed');
+                if (statusEl) statusEl.textContent = data.message;
+                if (Array.isArray(data.credentials) && data.credentials.length > 0) {
+                    downloadXlsxSheet(data.credentials, 'Credentials', `CampusX_Year${yr}_Student_Credentials_${Date.now()}.xlsx`);
+                }
+                studentExcelInput.value = '';
+                parsedStudentsBatch = [];
+                document.getElementById('studentPreviewBox').classList.add('hidden');
+                loadAnalytics(selectedAnalyticsYear);
+            } catch (err) {
+                if (statusEl) statusEl.textContent = 'Error: ' + err.message;
+                importStudentsBtn.disabled = false;
+            }
+        });
+    }
+
+    // Faculty & Subjects Excel Preview
+    const facultyExcelInput = document.getElementById('facultyExcelInput');
+    const importFacultyBtn = document.getElementById('importFacultySubjectsBtn');
+    if (facultyExcelInput && importFacultyBtn) {
+        facultyExcelInput.addEventListener('change', async () => {
+            const statusEl = document.getElementById('facultyImportStatus');
+            const box = document.getElementById('facultyPreviewBox');
+            const meta = document.getElementById('facultyPreviewMeta');
+            const tbody = document.getElementById('facultyPreviewBody');
+            parsedFacultyBatch = [];
+            importFacultyBtn.disabled = true;
+            if (statusEl) statusEl.textContent = '';
+
+            const file = facultyExcelInput.files && facultyExcelInput.files[0];
+            if (!file) {
+                if (box) box.classList.add('hidden');
+                return;
+            }
+            try {
+                const rows = await readSpreadsheetRows(file);
+                if (rows.length === 0) throw new Error('Spreadsheet is empty.');
+                parsedFacultyBatch = rows.map(r => ({
+                    course_code: r.course_code || r.subject_code || r.code || '',
+                    subject_name: r.subject_name || r.subject || '',
+                    faculty_name: r.faculty_name || r.teacher_name || '',
+                    faculty_email: r.faculty_email || r.teacher_email || r.email || '',
+                    semester: r.semester || r.sem || ''
+                }));
+                const uniqueTeachers = new Set(parsedFacultyBatch.map(m => m.faculty_email.toLowerCase()).filter(Boolean));
+                if (meta) meta.textContent = `Ready: ${parsedFacultyBatch.length} subject mapping(s) across ${uniqueTeachers.size} teacher(s) (first 8 shown):`;
+                if (tbody) {
+                    tbody.innerHTML = parsedFacultyBatch.slice(0, 8).map(m => `
+                        <tr>
+                            <td class="text-xs font-mono">${escapeHtml(m.course_code || '-')}</td>
+                            <td class="text-xs">${escapeHtml(m.subject_name || '-')}</td>
+                            <td class="text-xs">${escapeHtml(m.faculty_name || '-')}</td>
+                            <td class="text-xs">${escapeHtml(m.faculty_email || '-')}</td>
+                        </tr>
+                    `).join('');
+                }
+                if (box) box.classList.remove('hidden');
+                importFacultyBtn.disabled = false;
+            } catch (err) {
+                if (box) box.classList.add('hidden');
+                if (statusEl) statusEl.textContent = err.message;
+            }
+        });
+
+        importFacultyBtn.addEventListener('click', async () => {
+            const yr = Number(setupYearSelect ? setupYearSelect.value : 3);
+            const statusEl = document.getElementById('facultyImportStatus');
+            if (parsedFacultyBatch.length === 0) return;
+
+            importFacultyBtn.disabled = true;
+            if (statusEl) statusEl.textContent = 'Importing & assigning...';
+            try {
+                const res = await fetchWithAuth('/api/hod/import/faculty-subjects', {
+                    method: 'POST',
+                    body: JSON.stringify({ academic_year: yr, mappings: parsedFacultyBatch })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.message || 'Import failed');
+                if (statusEl) statusEl.textContent = data.message;
+                if (Array.isArray(data.credentials) && data.credentials.length > 0) {
+                    downloadXlsxSheet(data.credentials, 'FacultyCreds', `CampusX_New_Faculty_Credentials_${Date.now()}.xlsx`);
+                }
+                facultyExcelInput.value = '';
+                parsedFacultyBatch = [];
+                document.getElementById('facultyPreviewBox').classList.add('hidden');
+                await loadSetupSection();
+                loadSubjects(selectedAnalyticsYear);
+                loadAnalytics(selectedAnalyticsYear);
+            } catch (err) {
+                if (statusEl) statusEl.textContent = 'Error: ' + err.message;
+                importFacultyBtn.disabled = false;
+            }
+        });
+    }
+
+    // ==========================================
+    // 6. PARENT WHATSAPP ALERT (OPENS IN DEDICATED PAGE)
+    // ==========================================
+    window.openWhatsAppModal = function (studentId, subjectId) {
+        const params = new URLSearchParams();
+        if (studentId) params.set('student_id', String(studentId));
+        if (subjectId) params.set('subject_id', String(subjectId));
+        window.open(`/parent-alert?${params.toString()}`, '_blank');
     };
 });

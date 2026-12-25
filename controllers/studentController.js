@@ -1,4 +1,6 @@
 const db = require('../config/db');
+const { logAuditEvent } = require('../utils/auditLogger');
+const { isValidIsoDate } = require('../utils/dateUtils');
 
 exports.getDashboard = async (req, res) => {
     // Strictly enforce self-only access using JWT authenticated user_id
@@ -60,7 +62,8 @@ exports.getDashboard = async (req, res) => {
                 name: req.user.name,
                 roll_number: req.user.roll_number,
                 department: req.user.department,
-                class: req.user.class
+                class: req.user.class,
+                academic_year: req.user.academic_year || null
             },
             overall: overall[0] || { total_classes: 0, attended_classes: 0 },
             subjects,
@@ -203,6 +206,93 @@ exports.getMarks = async (req, res) => {
     } catch (error) {
         console.error('Error fetching student marks:', error);
         res.status(500).json({ message: 'Server error fetching student marks' });
+    }
+};
+
+const VALID_BLOOD_GROUPS = new Set(['', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']);
+
+exports.getProfile = async (req, res) => {
+    const student_id = req.user.user_id;
+    try {
+        const [rows] = await db.execute(
+            `SELECT 
+                u.user_id, u.name, u.email, u.roll_number, u.department, u.class, u.semester,
+                sp.phone, sp.parent_name, sp.parent_phone, sp.address,
+                DATE_FORMAT(sp.date_of_birth, '%Y-%m-%d') as date_of_birth,
+                sp.blood_group,
+                DATE_FORMAT(sp.updated_at, '%Y-%m-%d %H:%i') as updated_at
+             FROM Users u
+             LEFT JOIN Student_Profiles sp ON u.user_id = sp.student_id
+             WHERE u.user_id = ? AND u.role = 'student'`,
+            [student_id]
+        );
+        if (rows.length === 0) {
+            return res.status(404).json({ message: 'Student profile not found' });
+        }
+        res.json(rows[0]);
+    } catch (error) {
+        console.error('Error fetching student profile:', error);
+        res.status(500).json({ message: 'Server error loading profile' });
+    }
+};
+
+exports.updateProfile = async (req, res) => {
+    const student_id = req.user.user_id;
+    const { phone, parent_name, parent_phone, address, date_of_birth, blood_group } = req.body;
+
+    const cleanPhone = typeof phone === 'string' ? phone.trim() : '';
+    const cleanParentName = typeof parent_name === 'string' ? parent_name.trim() : '';
+    const cleanParentPhone = typeof parent_phone === 'string' ? parent_phone.trim() : '';
+    const cleanAddress = typeof address === 'string' ? address.trim() : '';
+    const cleanDob = typeof date_of_birth === 'string' ? date_of_birth.trim() : '';
+    const cleanBlood = typeof blood_group === 'string' ? blood_group.trim().toUpperCase() : '';
+
+    if (cleanPhone && !/^[\d+\-\s]{7,20}$/.test(cleanPhone)) {
+        return res.status(400).json({ message: 'Invalid phone number format (7-20 digits).' });
+    }
+    if (cleanParentPhone && !/^[\d+\-\s]{7,20}$/.test(cleanParentPhone)) {
+        return res.status(400).json({ message: 'Invalid parent phone number format (7-20 digits).' });
+    }
+    if (cleanParentName.length > 255) {
+        return res.status(400).json({ message: 'Parent name must be 255 characters or less.' });
+    }
+    if (cleanAddress.length > 500) {
+        return res.status(400).json({ message: 'Address must be 500 characters or less.' });
+    }
+    if (cleanDob && !isValidIsoDate(cleanDob)) {
+        return res.status(400).json({ message: 'Invalid date of birth. Expected YYYY-MM-DD.' });
+    }
+    if (!VALID_BLOOD_GROUPS.has(cleanBlood)) {
+        return res.status(400).json({ message: 'Invalid blood group.' });
+    }
+
+    try {
+        await db.execute(
+            `INSERT INTO Student_Profiles (student_id, phone, parent_name, parent_phone, address, date_of_birth, blood_group)
+             VALUES (?, ?, ?, ?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE
+                phone = VALUES(phone),
+                parent_name = VALUES(parent_name),
+                parent_phone = VALUES(parent_phone),
+                address = VALUES(address),
+                date_of_birth = VALUES(date_of_birth),
+                blood_group = VALUES(blood_group)`,
+            [
+                student_id,
+                cleanPhone || null,
+                cleanParentName || null,
+                cleanParentPhone || null,
+                cleanAddress || null,
+                cleanDob || null,
+                cleanBlood || null
+            ]
+        );
+
+        logAuditEvent('STUDENT_PROFILE_UPDATED', req, { targetUserId: student_id });
+        res.json({ message: 'Personal information saved successfully!' });
+    } catch (error) {
+        console.error('Error updating student profile:', error);
+        res.status(500).json({ message: 'Server error saving personal information' });
     }
 };
 

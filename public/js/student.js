@@ -4,23 +4,27 @@ document.addEventListener('DOMContentLoaded', async () => {
     let studentRegisterData = null;
     let studentMarksData = null;
     let studentAssignmentsData = null;
+    let studentProfileLoaded = false;
 
     // View & Tab Elements
     const tabHub = document.getElementById('tabHub');
     const tabAttendance = document.getElementById('tabAttendance');
     const tabMarks = document.getElementById('tabMarks');
     const tabAssignments = document.getElementById('tabAssignments');
+    const tabProfile = document.getElementById('tabProfile');
 
     const viewHub = document.getElementById('hubView');
     const viewAttendance = document.getElementById('attendanceView');
     const viewMarks = document.getElementById('marksView');
     const viewAssignments = document.getElementById('assignmentsView');
+    const viewProfile = document.getElementById('profileView');
 
     const modules = {
         'hub': { tab: tabHub, view: viewHub },
         'attendance': { tab: tabAttendance, view: viewAttendance },
         'marks': { tab: tabMarks, view: viewMarks },
-        'assignments': { tab: tabAssignments, view: viewAssignments }
+        'assignments': { tab: tabAssignments, view: viewAssignments },
+        'profile': { tab: tabProfile, view: viewProfile }
     };
     let currentModule = 'hub';
 
@@ -29,17 +33,17 @@ document.addEventListener('DOMContentLoaded', async () => {
         currentModule = modName;
 
         // Reset all tabs
-        [tabHub, tabAttendance, tabMarks, tabAssignments].forEach(t => {
-            if (t) t.className = "flex-1 py-2.5 text-center text-sm font-semibold rounded-md text-gray-600 hover:text-black transition-all";
+        [tabHub, tabAttendance, tabMarks, tabAssignments, tabProfile].forEach(t => {
+            if (t) t.classList.remove('active');
         });
         // Hide all views
-        [viewHub, viewAttendance, viewMarks, viewAssignments].forEach(v => {
+        [viewHub, viewAttendance, viewMarks, viewAssignments, viewProfile].forEach(v => {
             if (v) v.classList.add('hidden');
         });
 
         // Activate selected
         const active = modules[modName];
-        if (active.tab) active.tab.className = "flex-1 py-2.5 text-center text-sm font-semibold rounded-md bg-black text-white transition-all shadow-sm";
+        if (active.tab) active.tab.classList.add('active');
         if (active.view) active.view.classList.remove('hidden');
 
         // Lazy load module data if not already fetched
@@ -49,6 +53,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (!studentMarksData) loadStudentMarks();
         } else if (modName === 'assignments') {
             if (!studentAssignmentsData) loadStudentAssignments();
+        } else if (modName === 'profile') {
+            if (!studentProfileLoaded) loadStudentProfile();
         }
 
         if (pushState) {
@@ -62,6 +68,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (tabAttendance) tabAttendance.addEventListener('click', () => navigateToModule('attendance', true));
     if (tabMarks) tabMarks.addEventListener('click', () => navigateToModule('marks', true));
     if (tabAssignments) tabAssignments.addEventListener('click', () => navigateToModule('assignments', true));
+    if (tabProfile) tabProfile.addEventListener('click', () => navigateToModule('profile', true));
 
     // Hub 3 Clickable Cards listeners
     const cardAtt = document.getElementById('clickCardAttendance');
@@ -86,7 +93,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     try {
         history.replaceState({ isExitGuard: true }, '', location.pathname);
         const initialHash = (location.hash || '').replace('#', '');
-        const validModules = ['hub', 'attendance', 'marks', 'assignments'];
+        const validModules = ['hub', 'attendance', 'marks', 'assignments', 'profile'];
         const startMod = validModules.includes(initialHash) ? initialHash : 'hub';
         history.pushState({ module: startMod, isPortal: true }, '', '#' + startMod);
         navigateToModule(startMod, false);
@@ -140,6 +147,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             const deptElem = document.getElementById('studentDept');
             if (deptElem) deptElem.textContent = `Dept: ${info.department || localStorage.getItem('userDept') || 'IT'}`;
+
+            const yrElem = document.getElementById('studentYearBadge');
+            const stuYr = info.academic_year || localStorage.getItem('userYear');
+            if (yrElem) yrElem.textContent = stuYr ? `Year: ${stuYr}` : 'Year: --';
 
             const classElem = document.getElementById('studentClass');
             if (classElem) classElem.textContent = `Class: ${info.class || localStorage.getItem('userClass') || 'IT'}`;
@@ -229,10 +240,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                         tr.className = 'hover:bg-gray-50 transition-colors';
                         tr.innerHTML = `
                             <td class="px-6 py-3.5 font-medium text-gray-900">
-                                <div>${sub.subject_name}</div>
-                                <div class="text-xs font-mono text-gray-500">${sub.course_code}</div>
+                                <div>${escapeHtml(sub.subject_name)}</div>
+                                <div class="text-xs font-mono text-gray-500">${escapeHtml(sub.course_code)}</div>
                             </td>
-                            <td class="px-6 py-3.5 text-xs text-gray-600">${sub.faculty_name || 'N/A'}</td>
+                            <td class="px-6 py-3.5 text-xs text-gray-600">${escapeHtml(sub.faculty_name || 'N/A')}</td>
                             <td class="px-6 py-3.5 text-xs text-gray-700">${subAttended} / ${subTotal}</td>
                             <td class="px-6 py-3.5 text-right font-bold text-black">${subPercent}%</td>
                         `;
@@ -289,7 +300,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             dates.forEach(d => {
                 const dateObj = new Date(d);
                 const formattedDate = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-                headerHTML += `<th class="px-3 py-3 text-center min-w-[65px]" style="border-color: var(--table-border);" title="${d}">${formattedDate}</th>`;
+                headerHTML += `<th class="px-3 py-3 text-center min-w-[65px]" style="border-color: var(--table-border);" title="${escapeHtml(d)}">${escapeHtml(formattedDate)}</th>`;
             });
         }
 
@@ -316,10 +327,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             let rowHTML = `
                 <td class="px-4 py-3 font-semibold sticky left-0 z-10" style="background: var(--bg-surface); border-color: var(--table-border); color: var(--text-primary);">
-                    <div>${sub.subject_name}</div>
-                    <div class="text-xs font-mono text-muted font-normal">${sub.course_code}</div>
+                    <div>${escapeHtml(sub.subject_name)}</div>
+                    <div class="text-xs font-mono text-muted font-normal">${escapeHtml(sub.course_code)}</div>
                 </td>
-                <td class="px-4 py-3 text-xs sticky left-[200px] z-10" style="background: var(--bg-surface); border-color: var(--table-border); color: var(--text-secondary);">${sub.faculty_name || 'Not assigned'}</td>
+                <td class="px-4 py-3 text-xs sticky left-[200px] z-10" style="background: var(--bg-surface); border-color: var(--table-border); color: var(--text-secondary);">${escapeHtml(sub.faculty_name || 'Not assigned')}</td>
             `;
 
             if (dates.length === 0) {
@@ -411,9 +422,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                 }
 
                 tr.innerHTML = `
-                    <td class="font-mono text-xs font-semibold text-contrast" style="border-color: var(--table-border);">${sub.course_code}</td>
-                    <td class="text-sm font-medium text-contrast" style="border-color: var(--table-border);">${sub.subject_name}</td>
-                    <td class="text-xs text-muted" style="border-color: var(--table-border);">${sub.faculty_name || 'Not assigned'}</td>
+                    <td class="font-mono text-xs font-semibold text-contrast" style="border-color: var(--table-border);">${escapeHtml(sub.course_code)}</td>
+                    <td class="text-sm font-medium text-contrast" style="border-color: var(--table-border);">${escapeHtml(sub.subject_name)}</td>
+                    <td class="text-xs text-muted" style="border-color: var(--table-border);">${escapeHtml(sub.faculty_name || 'Not assigned')}</td>
                     <td class="text-center" style="border-color: var(--table-border);">${ct1Badge}</td>
                     <td class="text-center" style="border-color: var(--table-border);">${ct2Badge}</td>
                     <td class="text-center" style="border-color: var(--table-border);">${taBadge}</td>
@@ -424,7 +435,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             });
         } catch (err) {
             console.error(err);
-            tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-secondary">Unable to load marks: ${err.message}</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-secondary">Unable to load marks: ${escapeHtml(err.message)}</td></tr>`;
         }
     }
 
@@ -484,32 +495,33 @@ document.addEventListener('DOMContentLoaded', async () => {
                 } else if (a.submission_status === 'Late') {
                     statusBadge = `<span class="badge badge-warning">Submitted late</span>`;
                 } else if (a.isOverdue) {
-                    statusBadge = `<span class="badge badge-danger">${a.timeMessage}</span>`;
+                    statusBadge = `<span class="badge badge-danger">${escapeHtml(a.timeMessage)}</span>`;
                 } else {
-                    statusBadge = `<span class="badge badge-neutral">${a.timeMessage}</span>`;
+                    statusBadge = `<span class="badge badge-neutral">${escapeHtml(a.timeMessage)}</span>`;
                 }
 
                 let downloadBtn = '';
                 if (a.file_url) {
+                    const safeDownload = escapeHtml(a.file_name || 'Assignment_Questions.pdf');
                     downloadBtn = `
-                        <a href="${a.file_url}" download="${a.file_name || 'Assignment_Questions.pdf'}" 
-                            class="btn btn-secondary btn-sm flex items-center gap-1.5 whitespace-nowrap">
+                        <button type="button" data-download-name="${safeDownload}"
+                            class="btn btn-secondary btn-sm flex items-center gap-1.5 whitespace-nowrap auth-asgn-download-btn">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                             <span>Download question paper</span>
-                        </a>
+                        </button>
                     `;
                 }
 
                 item.innerHTML = `
                     <div class="space-y-1.5 flex-1 min-w-[240px]">
                         <div class="flex flex-wrap items-center gap-2">
-                            <span class="badge badge-neutral">${a.course_code}</span>
-                            <span class="text-xs text-muted font-medium">${a.subject_name} &bull; Faculty: <strong class="text-contrast">${a.faculty_name || 'In-Charge'}</strong></span>
+                            <span class="badge badge-neutral">${escapeHtml(a.course_code)}</span>
+                            <span class="text-xs text-muted font-medium">${escapeHtml(a.subject_name)} &bull; Faculty: <strong class="text-contrast">${escapeHtml(a.faculty_name || 'In-Charge')}</strong></span>
                         </div>
-                        <h4 class="text-base font-bold text-contrast">${a.title}</h4>
-                        ${a.description ? `<p class="text-xs text-muted leading-relaxed">${a.description}</p>` : ''}
+                        <h4 class="text-base font-bold text-contrast">${escapeHtml(a.title)}</h4>
+                        ${a.description ? `<p class="text-xs text-muted leading-relaxed">${escapeHtml(a.description)}</p>` : ''}
                         <div class="flex flex-wrap items-center gap-3 pt-1 text-xs text-muted">
-                            <span>Deadline: <strong class="text-contrast">${a.due_date}</strong></span>
+                            <span>Deadline: <strong class="text-contrast">${escapeHtml(a.due_date)}</strong></span>
                         </div>
                     </div>
                     <div class="flex flex-col sm:items-end gap-2.5 shrink-0 w-full sm:w-auto">
@@ -518,13 +530,170 @@ document.addEventListener('DOMContentLoaded', async () => {
                     </div>
                 `;
 
+                const dlBtn = item.querySelector('.auth-asgn-download-btn');
+                if (dlBtn) {
+                    dlBtn.addEventListener('click', async () => {
+                        dlBtn.disabled = true;
+                        try {
+                            await downloadAuthenticatedFile(a.file_url, a.file_name || 'Assignment_Questions.pdf');
+                        } catch (err) {
+                            alert('Error downloading attachment: ' + err.message);
+                        } finally {
+                            dlBtn.disabled = false;
+                        }
+                    });
+                }
+
                 listElem.appendChild(item);
             });
 
         } catch (err) {
             console.error('Error loading assignments:', err);
-            listElem.innerHTML = `<div class="p-6 text-center text-secondary text-xs">Unable to load assignments: ${err.message}</div>`;
+            listElem.innerHTML = `<div class="p-6 text-center text-secondary text-xs">Unable to load assignments: ${escapeHtml(err.message)}</div>`;
         }
+    }
+
+    // ==========================================
+    // 4b. Load & Save Personal Information
+    // ==========================================
+    let cachedProfileData = null;
+
+    function setProfileEditMode(isEditing) {
+        const displayGrid = document.getElementById('profileDisplayGrid');
+        const form = document.getElementById('studentProfileForm');
+        const pencilBtn = document.getElementById('editProfilePencilBtn');
+        const cancelBtn = document.getElementById('cancelEditProfileBtn');
+        const statusEl = document.getElementById('profSaveStatus');
+
+        if (!displayGrid || !form) return;
+
+        if (isEditing) {
+            displayGrid.classList.add('hidden');
+            form.classList.remove('hidden');
+            if (pencilBtn) pencilBtn.classList.add('hidden');
+            if (cancelBtn) {
+                const hasAnySaved = cachedProfileData && (
+                    cachedProfileData.phone || cachedProfileData.date_of_birth ||
+                    cachedProfileData.blood_group || cachedProfileData.parent_name ||
+                    cachedProfileData.parent_phone || cachedProfileData.address
+                );
+                cancelBtn.classList.toggle('hidden', !hasAnySaved);
+            }
+            if (statusEl) statusEl.classList.add('hidden');
+        } else {
+            displayGrid.classList.remove('hidden');
+            form.classList.add('hidden');
+            if (pencilBtn) pencilBtn.classList.remove('hidden');
+            if (cancelBtn) cancelBtn.classList.add('hidden');
+        }
+    }
+
+    function populateProfileFields(p) {
+        cachedProfileData = p;
+
+        document.getElementById('profReadName').textContent = p.name || '--';
+        document.getElementById('profReadRoll').textContent = p.roll_number || '--';
+        document.getElementById('profReadEmail').textContent = p.email || '--';
+        document.getElementById('profReadDept').textContent = p.department || 'IT';
+        document.getElementById('profReadClass').textContent = p.class || '--';
+        document.getElementById('profReadSemester').textContent = p.semester || '--';
+
+        document.getElementById('viewProfPhone').textContent = p.phone || 'Not provided';
+        document.getElementById('viewProfDob').textContent = p.date_of_birth || 'Not provided';
+        document.getElementById('viewProfBloodGroup').textContent = p.blood_group || 'Not provided';
+        document.getElementById('viewProfParentName').textContent = p.parent_name || 'Not provided';
+        document.getElementById('viewProfParentPhone').textContent = p.parent_phone || 'Not provided';
+        document.getElementById('viewProfUpdatedAt').textContent = p.updated_at || 'Not saved yet';
+        document.getElementById('viewProfAddress').textContent = p.address || 'Not provided';
+
+        document.getElementById('profPhone').value = p.phone || '';
+        document.getElementById('profDob').value = p.date_of_birth || '';
+        document.getElementById('profBloodGroup').value = p.blood_group || '';
+        document.getElementById('profParentName').value = p.parent_name || '';
+        document.getElementById('profParentPhone').value = p.parent_phone || '';
+        document.getElementById('profAddress').value = p.address || '';
+    }
+
+    async function loadStudentProfile() {
+        try {
+            const res = await fetchWithAuth('/api/student/profile');
+            if (!res.ok) throw new Error('Unable to load profile');
+            const p = await res.json();
+            studentProfileLoaded = true;
+            populateProfileFields(p);
+
+            const hasAnySaved = Boolean(
+                p.phone || p.date_of_birth || p.blood_group || p.parent_name || p.parent_phone || p.address
+            );
+            setProfileEditMode(!hasAnySaved);
+        } catch (err) {
+            console.error('Error loading personal info:', err);
+        }
+    }
+
+    const editProfilePencilBtn = document.getElementById('editProfilePencilBtn');
+    if (editProfilePencilBtn) {
+        editProfilePencilBtn.addEventListener('click', () => {
+            const banner = document.getElementById('profGlobalBanner');
+            if (banner) banner.classList.add('hidden');
+            if (cachedProfileData) populateProfileFields(cachedProfileData);
+            setProfileEditMode(true);
+        });
+    }
+
+    const cancelEditProfileBtn = document.getElementById('cancelEditProfileBtn');
+    if (cancelEditProfileBtn) {
+        cancelEditProfileBtn.addEventListener('click', () => {
+            if (cachedProfileData) populateProfileFields(cachedProfileData);
+            setProfileEditMode(false);
+        });
+    }
+
+    const studentProfileForm = document.getElementById('studentProfileForm');
+    if (studentProfileForm) {
+        studentProfileForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('saveProfileBtn');
+            const statusEl = document.getElementById('profSaveStatus');
+            const banner = document.getElementById('profGlobalBanner');
+            statusEl.classList.add('hidden');
+            if (banner) banner.classList.add('hidden');
+            btn.disabled = true;
+            btn.textContent = 'Saving...';
+
+            try {
+                const res = await fetchWithAuth('/api/student/profile', {
+                    method: 'PUT',
+                    body: JSON.stringify({
+                        phone: document.getElementById('profPhone').value.trim(),
+                        date_of_birth: document.getElementById('profDob').value,
+                        blood_group: document.getElementById('profBloodGroup').value,
+                        parent_name: document.getElementById('profParentName').value.trim(),
+                        parent_phone: document.getElementById('profParentPhone').value.trim(),
+                        address: document.getElementById('profAddress').value.trim()
+                    })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    await loadStudentProfile();
+                    if (banner) {
+                        banner.textContent = data.message || 'Personal information saved successfully!';
+                        banner.classList.remove('hidden');
+                    }
+                } else {
+                    statusEl.textContent = data.message || 'Unable to save.';
+                    statusEl.style.color = '#f43f5e';
+                    statusEl.classList.remove('hidden');
+                }
+            } catch (err) {
+                statusEl.textContent = 'Server error saving personal information.';
+                statusEl.style.color = '#f43f5e';
+                statusEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Save personal information';
+            }
+        });
     }
 
     // ==========================================

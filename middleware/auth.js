@@ -1,5 +1,7 @@
 const jwt = require('jsonwebtoken');
-const JWT_SECRET = process.env.JWT_SECRET || 'supersecretkey123';
+const db = require('../config/db');
+const { JWT_SECRET, JWT_VERIFY_OPTIONS } = require('../config/jwt');
+const { getUserTokenVersion } = require('../utils/tokenVersionCache');
 
 exports.verifyToken = (req, res, next) => {
     const token = req.headers['authorization'];
@@ -8,12 +10,21 @@ exports.verifyToken = (req, res, next) => {
     }
     const tokenStr = token.split(' ')[1] || token;
 
-    jwt.verify(tokenStr, JWT_SECRET, (err, decoded) => {
+    jwt.verify(tokenStr, JWT_SECRET, JWT_VERIFY_OPTIONS, async (err, decoded) => {
         if (err) {
             return res.status(401).json({ message: 'Unauthorized access' });
         }
-        req.user = decoded;
-        next();
+        try {
+            const currentVersion = await getUserTokenVersion(decoded.user_id, db);
+            if (currentVersion === null || Number(decoded.token_version || 1) !== currentVersion) {
+                return res.status(401).json({ message: 'Session expired. Please sign in again.' });
+            }
+            req.user = decoded;
+            next();
+        } catch (dbErr) {
+            console.error('Token version verification error:', dbErr.message);
+            return res.status(500).json({ message: 'Server error verifying session' });
+        }
     });
 };
 

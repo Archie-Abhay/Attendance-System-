@@ -84,9 +84,9 @@
                     <div class="flex items-center gap-2 mt-1">
                         <span class="px-3 py-2 rounded text-sm font-mono text-muted" style="border: 1px solid var(--border-color); background: var(--hover-surface);">+91</span>
                         <input type="text" id="parentPhoneInput" class="form-control font-mono font-semibold text-sm" 
-                            placeholder="Enter 10-digit mobile number" value="9876543210" maxlength="12">
+                            placeholder="Enter 10-digit parent mobile number" value="" maxlength="15">
                     </div>
-                    <p class="text-xs text-muted mt-1">Directly routes through WhatsApp Web or Mobile app to this parent contact number.</p>
+                    <p id="parentPhoneHint" class="text-xs text-muted mt-1">Directly routes through WhatsApp Web or Mobile app to this parent contact number.</p>
                 </div>
 
                 <!-- Pre-composed WhatsApp Message -->
@@ -117,41 +117,81 @@
         </div>
     </main>
 
+    <script src="/js/utils.js"></script>
     <script src="/js/theme.js"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!checkAuth('hod')) return;
+
             const urlParams = new URLSearchParams(window.location.search);
-            const roll = urlParams.get('roll') || 'N/A';
-            const name = decodeURIComponent(urlParams.get('name') || 'Student');
-            const subject = decodeURIComponent(urlParams.get('subject') || 'All Subjects');
-            const pct = urlParams.get('pct') || '0';
+            const studentId = urlParams.get('student_id');
+            const subjectId = urlParams.get('subject_id');
 
-            document.getElementById('displayStudentName').textContent = name;
-            document.getElementById('displayRollNumber').textContent = roll;
-            document.getElementById('displaySubjectName').textContent = subject;
-            document.getElementById('displayPercentage').textContent = `${pct}% (Defaulter)`;
+            if (!studentId) {
+                document.getElementById('displayStudentName').textContent = 'Invalid student link';
+                document.getElementById('whatsappMessageText').value = 'Please open Parent Notification from the HOD Dashboard defaulter list.';
+                return;
+            }
 
-            const defaultMessage = 
-`Dear Parent,
+            try {
+                const query = new URLSearchParams({ student_id: studentId });
+                if (subjectId) query.set('subject_id', subjectId);
+
+                const res = await fetchWithAuth(`/api/hod/parent-alert?${query.toString()}`);
+                const data = await res.json();
+                if (!res.ok) {
+                    throw new Error(data.message || 'Unable to load student notification details');
+                }
+
+                const name = data.name || 'Student';
+                const roll = data.roll_number || 'N/A';
+                const subject = data.subject_name || 'All Subjects';
+                const pct = data.percentage ?? 0;
+                const dept = data.department || 'Academic';
+
+                document.getElementById('displayStudentName').textContent = name;
+                document.getElementById('displayRollNumber').textContent = roll;
+                document.getElementById('displaySubjectName').textContent = subject;
+                document.getElementById('displayPercentage').textContent = `${pct}% (${data.attended_classes}/${data.total_classes})`;
+
+                const phoneInput = document.getElementById('parentPhoneInput');
+                const phoneHint = document.getElementById('parentPhoneHint');
+                if (data.parent_phone) {
+                    phoneInput.value = data.parent_phone;
+                    if (phoneHint) {
+                        const guardian = data.parent_name ? ` (${data.parent_name})` : '';
+                        phoneHint.textContent = `Auto-filled from student personal profile${guardian}. Verify before sending.`;
+                    }
+                } else if (phoneHint) {
+                    phoneHint.textContent = 'Parent mobile number is not filled in Student Profile yet. Enter a 10-digit number manually.';
+                }
+
+                const defaultMessage =
+`Dear ${data.parent_name ? data.parent_name : 'Parent'},
 
 This is an official academic notification from CampusX Academic Cell.
 
-Your ward ${name} (Roll Number: ${roll}) currently has an attendance of only ${pct}% in ${subject}, falling below the mandatory university threshold of 75%.
+Your ward ${name} (Roll Number: ${roll}) currently has an attendance of ${pct}% (${data.attended_classes}/${data.total_classes} classes) in ${subject}, falling below the mandatory university threshold of 75%.
 
 Kindly advise your ward to attend upcoming lectures regularly to prevent academic debarment from the semester university examinations.
 
 Regards,
 Head of Department (HOD)
-Department of Information Technology`;
+Department of ${dept}`;
 
-            document.getElementById('whatsappMessageText').value = defaultMessage;
+                document.getElementById('whatsappMessageText').value = defaultMessage;
+            } catch (err) {
+                console.error(err);
+                document.getElementById('displayStudentName').textContent = 'Access denied or not found';
+                document.getElementById('whatsappMessageText').value = err.message || 'Failed to load student details.';
+            }
 
             document.getElementById('sendWhatsAppBtn').addEventListener('click', () => {
                 let phone = document.getElementById('parentPhoneInput').value.trim().replace(/[^0-9]/g, '');
                 const msg = document.getElementById('whatsappMessageText').value;
 
-                if (!phone) {
-                    alert('Please enter parent WhatsApp phone number.');
+                if (!phone || phone.length < 10) {
+                    alert('Please enter a valid 10-digit parent WhatsApp phone number.');
                     return;
                 }
 

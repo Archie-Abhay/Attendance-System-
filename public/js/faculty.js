@@ -6,20 +6,26 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     let currentStudents = [];
     let registerData = null;
+    let selectedFacultyThreshold = 75;
+    let currentRegStartDate = '';
+    let currentRegEndDate = '';
 
     // Tab Navigation & Back Button Router
     const tabMark = document.getElementById('tabMarkAttendance');
     const tabReg = document.getElementById('tabRegisterView');
+    const tabDefaulters = document.getElementById('tabDefaultersView');
     const tabMarks = document.getElementById('tabMarksView');
     const tabAsgn = document.getElementById('tabAssignmentsView');
     const secMark = document.getElementById('markAttendanceSection');
     const secReg = document.getElementById('registerViewSection');
+    const secDefaulters = document.getElementById('defaultersSection');
     const secMarks = document.getElementById('marksSection');
     const secAsgn = document.getElementById('assignmentSection');
 
     const tabConfig = {
         'mark': { tab: tabMark, sec: secMark },
         'register': { tab: tabReg, sec: secReg },
+        'defaulters': { tab: tabDefaulters, sec: secDefaulters },
         'marks': { tab: tabMarks, sec: secMarks },
         'assignments': { tab: tabAsgn, sec: secAsgn }
     };
@@ -29,10 +35,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (!tabConfig[tabName]) tabName = 'mark';
         currentTabName = tabName;
 
-        [tabMark, tabReg, tabMarks, tabAsgn].forEach(t => {
+        [tabMark, tabReg, tabDefaulters, tabMarks, tabAsgn].forEach(t => {
             if (t) t.classList.remove('active');
         });
-        [secMark, secReg, secMarks, secAsgn].forEach(s => {
+        [secMark, secReg, secDefaulters, secMarks, secAsgn].forEach(s => {
             if (s) s.classList.add('hidden');
         });
 
@@ -40,7 +46,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (target.tab) target.tab.classList.add('active');
         if (target.sec) target.sec.classList.remove('hidden');
 
-        if (tabName === 'assignments') {
+        if (tabName === 'defaulters') {
+            const defSel = document.getElementById('defClassSelect');
+            const regSel = document.getElementById('regClassSelect');
+            if (defSel && !defSel.value && regSel && regSel.value) {
+                defSel.value = regSel.value;
+            }
+            if (registerData) renderFacultyDefaulters();
+        } else if (tabName === 'assignments') {
             loadFacultyAssignments();
         }
 
@@ -51,6 +64,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (tabMark) tabMark.addEventListener('click', () => navigateToTab('mark', true));
     if (tabReg) tabReg.addEventListener('click', () => navigateToTab('register', true));
+    if (tabDefaulters) tabDefaulters.addEventListener('click', () => navigateToTab('defaulters', true));
     if (tabMarks) tabMarks.addEventListener('click', () => navigateToTab('marks', true));
     if (tabAsgn) tabAsgn.addEventListener('click', () => navigateToTab('assignments', true));
 
@@ -104,7 +118,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     try {
         history.replaceState({ isExitGuard: true }, '', location.pathname);
         const initialHash = (location.hash || '').replace('#', '');
-        const validTabs = ['mark', 'register', 'marks', 'assignments'];
+        const validTabs = ['mark', 'register', 'defaulters', 'marks', 'assignments'];
         const startTab = validTabs.includes(initialHash) ? initialHash : 'mark';
         history.pushState({ tab: startTab, isPortal: true }, '', '#' + startTab);
         navigateToTab(startTab, false);
@@ -139,42 +153,66 @@ document.addEventListener('DOMContentLoaded', async () => {
         console.warn('History API warning:', err);
     }
 
+    let allAssignedClasses = [];
+    let selectedFacultyYear = '';
+
+    function populateFacultySubjectDropdowns(yearFilter = '') {
+        const filtered = yearFilter
+            ? allAssignedClasses.filter(c => String(c.academic_year || '') === String(yearFilter))
+            : allAssignedClasses;
+
+        const dropdownIds = ['classSelect', 'regClassSelect', 'defClassSelect', 'marksClassSelect', 'asgnSubjectSelect'];
+        dropdownIds.forEach(id => {
+            const sel = document.getElementById(id);
+            if (!sel) return;
+            const prevVal = sel.value;
+            const placeholderText = sel.options[0] ? sel.options[0].textContent : 'Select subject';
+            sel.innerHTML = `<option value="">${escapeHtml(placeholderText)}</option>`;
+
+            if (filtered.length === 0) {
+                const emptyOpt = document.createElement('option');
+                emptyOpt.value = '';
+                emptyOpt.disabled = true;
+                emptyOpt.textContent = yearFilter ? `No subjects assigned in Year ${yearFilter}` : 'No subjects assigned';
+                sel.appendChild(emptyOpt);
+                return;
+            }
+
+            filtered.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c.subject_id;
+                const yrPrefix = c.academic_year ? `Yr ${c.academic_year} • ` : '';
+                opt.textContent = `${yrPrefix}${c.course_code} - ${c.subject_name}`;
+                sel.appendChild(opt);
+            });
+
+            if (prevVal && filtered.some(c => String(c.subject_id) === String(prevVal))) {
+                sel.value = prevVal;
+            }
+        });
+    }
+
+    document.querySelectorAll('.fac-year-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            selectedFacultyYear = btn.dataset.year || '';
+            document.querySelectorAll('.fac-year-btn').forEach(b => {
+                b.className = (b.dataset.year || '') === selectedFacultyYear
+                    ? 'btn btn-primary btn-sm fac-year-btn'
+                    : 'btn btn-secondary btn-sm fac-year-btn';
+            });
+            populateFacultySubjectDropdowns(selectedFacultyYear);
+            if (currentTabName === 'assignments') {
+                loadFacultyAssignments();
+            }
+        });
+    });
+
     // Load assigned classes
     try {
         const res = await fetchWithAuth('/api/faculty/classes');
         const classes = await res.json();
-        const select = document.getElementById('classSelect');
-        const regSelect = document.getElementById('regClassSelect');
-        const marksSelect = document.getElementById('marksClassSelect');
-        const asgnSelect = document.getElementById('asgnSubjectSelect');
-
-        classes.forEach(c => {
-            const opt1 = document.createElement('option');
-            opt1.value = c.subject_id;
-            opt1.textContent = `${c.course_code} - ${c.subject_name}`;
-            select.appendChild(opt1);
-
-            if (regSelect) {
-                const opt2 = document.createElement('option');
-                opt2.value = c.subject_id;
-                opt2.textContent = `${c.course_code} - ${c.subject_name}`;
-                regSelect.appendChild(opt2);
-            }
-
-            if (marksSelect) {
-                const opt3 = document.createElement('option');
-                opt3.value = c.subject_id;
-                opt3.textContent = `${c.course_code} - ${c.subject_name}`;
-                marksSelect.appendChild(opt3);
-            }
-
-            if (asgnSelect) {
-                const opt4 = document.createElement('option');
-                opt4.value = c.subject_id;
-                opt4.textContent = `${c.course_code} - ${c.subject_name}`;
-                asgnSelect.appendChild(opt4);
-            }
-        });
+        allAssignedClasses = Array.isArray(classes) ? classes : [];
+        populateFacultySubjectDropdowns(selectedFacultyYear);
     } catch (err) {
         console.error(err);
         alert('Error loading assigned classes');
@@ -183,10 +221,30 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('loadStudentsBtn').addEventListener('click', loadClassStudents);
 
     const loadRegBtn = document.getElementById('loadRegisterBtn');
-    if (loadRegBtn) loadRegBtn.addEventListener('click', loadSubjectRegister);
+    if (loadRegBtn) loadRegBtn.addEventListener('click', () => loadSubjectRegister('register'));
 
     const regClassSelect = document.getElementById('regClassSelect');
-    if (regClassSelect) regClassSelect.addEventListener('change', loadSubjectRegister);
+    if (regClassSelect) regClassSelect.addEventListener('change', () => {
+        if (regClassSelect.value) loadSubjectRegister('register');
+    });
+
+    const defClassSelect = document.getElementById('defClassSelect');
+    if (defClassSelect) defClassSelect.addEventListener('change', () => {
+        if (defClassSelect.value) loadSubjectRegister('defaulters');
+    });
+
+    const clearRegDatesBtn = document.getElementById('clearRegDatesBtn');
+    if (clearRegDatesBtn) {
+        clearRegDatesBtn.addEventListener('click', () => {
+            const sInp = document.getElementById('regStartDate');
+            const eInp = document.getElementById('regEndDate');
+            if (sInp) sInp.value = '';
+            if (eInp) eInp.value = '';
+            if (regClassSelect && regClassSelect.value) {
+                loadSubjectRegister('register');
+            }
+        });
+    }
 
     document.getElementById('markAll').addEventListener('change', (e) => {
         const isChecked = e.target.checked;
@@ -260,6 +318,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
 
         let allPresent = true;
+        const activeSubjectId = document.getElementById('classSelect').value;
 
         currentStudents.forEach(student => {
             const isPresent = student.attendance_status ? (student.attendance_status.toLowerCase() === 'present') : true;
@@ -268,44 +327,230 @@ document.addEventListener('DOMContentLoaded', async () => {
             const tr = document.createElement('tr');
             tr.className = 'hover:bg-gray-50 transition-colors';
             tr.innerHTML = `
-                <td class="px-6 py-3.5 font-mono text-gray-700 text-xs">${student.roll_number || 'N/A'}</td>
-                <td class="px-6 py-3.5 font-medium text-gray-900">${student.name}</td>
-                <td class="px-6 py-3.5 text-xs text-gray-500">${student.class || 'IT'}</td>
+                <td class="px-6 py-3.5 font-mono text-gray-700 text-xs">${escapeHtml(student.roll_number || 'N/A')}</td>
+                <td class="px-6 py-3.5 font-medium text-gray-900">
+                    <button type="button" class="student-card-trigger text-left font-medium hover:underline cursor-pointer" style="background:none;border:none;padding:0;color:inherit;" title="View student card in this subject">${escapeHtml(student.name)}</button>
+                </td>
+                <td class="px-6 py-3.5 text-xs text-gray-500">${escapeHtml(student.class || 'IT')}</td>
                 <td class="px-6 py-3.5 text-right">
                     <label class="inline-flex items-center space-x-2 cursor-pointer bg-gray-50 px-2.5 py-1 rounded border border-gray-300">
-                        <input type="checkbox" id="student_${student.user_id}" ${isPresent ? 'checked' : ''} class="attendance-check w-4 h-4 text-black border-gray-400 focus:ring-black">
+                        <input type="checkbox" id="student_${Number(student.user_id)}" ${isPresent ? 'checked' : ''} class="attendance-check w-4 h-4 text-black border-gray-400 focus:ring-black">
                         <span class="text-xs font-semibold ${isPresent ? 'text-black' : 'text-gray-500'}">Present</span>
                     </label>
                 </td>
             `;
+            tr.querySelector('.student-card-trigger').addEventListener('click', () => openStudentCard(activeSubjectId, student.user_id));
             tbody.appendChild(tr);
         });
 
         document.getElementById('markAll').checked = allPresent && currentStudents.length > 0;
     }
 
-    async function loadSubjectRegister() {
-        const subject_id = document.getElementById('regClassSelect').value;
+    async function loadSubjectRegister(source = 'register') {
+        const isDefSource = source === 'defaulters';
+        const subject_id = isDefSource
+            ? (document.getElementById('defClassSelect')?.value || document.getElementById('regClassSelect')?.value || '')
+            : document.getElementById('regClassSelect').value;
         if (!subject_id) return alert('Please select a subject');
 
+        const startDate = (isDefSource
+            ? (document.getElementById('defStartDate')?.value || '')
+            : (document.getElementById('regStartDate')?.value || '')).trim();
+        const endDate = (isDefSource
+            ? (document.getElementById('defEndDate')?.value || '')
+            : (document.getElementById('regEndDate')?.value || '')).trim();
+        if (startDate && endDate && startDate > endDate) {
+            alert('From date cannot be after To date.');
+            return;
+        }
+
+        // Keep Register and Defaulters selectors and dates in sync
+        const regSel = document.getElementById('regClassSelect');
+        const defSel = document.getElementById('defClassSelect');
+        if (regSel && regSel.value !== subject_id) regSel.value = subject_id;
+        if (defSel && defSel.value !== subject_id) defSel.value = subject_id;
+        const regStart = document.getElementById('regStartDate');
+        const regEnd = document.getElementById('regEndDate');
+        const defStart = document.getElementById('defStartDate');
+        const defEnd = document.getElementById('defEndDate');
+        if (regStart && defStart) {
+            if (isDefSource) regStart.value = startDate; else defStart.value = startDate;
+        }
+        if (regEnd && defEnd) {
+            if (isDefSource) regEnd.value = endDate; else defEnd.value = endDate;
+        }
+
+        const queryParams = new URLSearchParams();
+        if (startDate) queryParams.set('start_date', startDate);
+        if (endDate) queryParams.set('end_date', endDate);
+        const queryString = queryParams.toString();
+
         try {
-            const res = await fetchWithAuth(`/api/faculty/classes/${subject_id}/register`);
-            if (!res.ok) throw new Error('Failed to fetch register');
-            registerData = await res.json();
+            const url = queryString
+                ? `/api/faculty/classes/${subject_id}/register?${queryString}`
+                : `/api/faculty/classes/${subject_id}/register`;
+            const res = await fetchWithAuth(url);
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.message || 'Failed to fetch register');
+            registerData = data;
+            currentRegStartDate = startDate;
+            currentRegEndDate = endDate;
+
+            const rangeLabel = (startDate || endDate)
+                ? ` | Range: ${startDate || 'Start'} to ${endDate || 'Today'}`
+                : ' | Full semester';
 
             // Populate header stats
             document.getElementById('regSubjectTitle').textContent = `${registerData.subject.course_code} - ${registerData.subject.subject_name}`;
-            document.getElementById('regFacultySubtitle').textContent = `Faculty: ${registerData.subject.faculty_name || 'N/A'}`;
+            document.getElementById('regFacultySubtitle').textContent = `Faculty: ${registerData.subject.faculty_name || 'N/A'}${rangeLabel}`;
             document.getElementById('regTotalStudents').textContent = registerData.summary.total_students;
             document.getElementById('regTotalClasses').textContent = registerData.summary.total_dates;
             document.getElementById('regOverallAvg').textContent = `${registerData.summary.overall_percentage}%`;
 
             renderRegisterTable();
+            renderFacultyDefaulters();
             document.getElementById('registerArea').classList.remove('hidden');
         } catch (err) {
             console.error(err);
-            alert('Error loading subject register matrix');
+            alert('Error loading subject register matrix: ' + err.message);
         }
+    }
+
+    function getFilteredFacultyDefaulters() {
+        if (!registerData || !Array.isArray(registerData.students)) return [];
+        const datesCount = (registerData.dates || []).length;
+        if (datesCount === 0) return [];
+        return registerData.students
+            .filter(s => s.percentage < selectedFacultyThreshold)
+            .sort((a, b) => a.percentage - b.percentage || String(a.roll_number || '').localeCompare(String(b.roll_number || '')));
+    }
+
+    function renderFacultyDefaulters() {
+        const card = document.getElementById('facultyDefaultersCard');
+        const tbody = document.getElementById('facDefaulterTableBody');
+        const headingEl = document.getElementById('facDefaulterHeading');
+        const badgeEl = document.getElementById('facDefaulterCountBadge');
+        const subEl = document.getElementById('facDefaulterSub');
+        if (!card || !tbody || !registerData) return;
+
+        if (headingEl) headingEl.textContent = String(selectedFacultyThreshold);
+        const datesCount = (registerData.dates || []).length;
+        const defaulters = getFilteredFacultyDefaulters();
+
+        if (badgeEl) {
+            badgeEl.textContent = `${defaulters.length} defaulter${defaulters.length === 1 ? '' : 's'}`;
+        }
+        const sideBadgeEl = document.getElementById('facSidebarDefaulterBadge');
+        if (sideBadgeEl) {
+            sideBadgeEl.textContent = String(defaulters.length);
+        }
+        if (subEl) {
+            const rangeNote = (currentRegStartDate || currentRegEndDate)
+                ? `Range: ${currentRegStartDate || 'Start'} to ${currentRegEndDate || 'Today'}`
+                : 'All recorded classes';
+            subEl.textContent = `${registerData.subject.course_code} - ${registerData.subject.subject_name} (${rangeNote})`;
+        }
+
+        tbody.innerHTML = '';
+        if (datesCount === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-xs text-muted">No classes recorded in the selected date range yet.</td></tr>';
+            return;
+        }
+        if (defaulters.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-xs text-muted">Great news! No students below ${escapeHtml(selectedFacultyThreshold)}% attendance.</td></tr>`;
+            return;
+        }
+
+        const subjectId = registerData.subject ? registerData.subject.subject_id : document.getElementById('regClassSelect').value;
+        defaulters.forEach(s => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td class="font-mono text-xs text-primary">${escapeHtml(s.roll_number || 'N/A')}</td>
+                <td class="font-medium text-primary">
+                    <button type="button" class="student-card-trigger text-left font-medium hover:underline cursor-pointer" style="background:none;border:none;padding:0;color:inherit;">${escapeHtml(s.name)}</button>
+                </td>
+                <td class="text-xs text-secondary">${escapeHtml(s.class || 'IT')}</td>
+                <td class="text-xs text-secondary">${s.attended_classes} / ${s.total_classes}</td>
+                <td class="text-right font-bold" style="color: #f43f5e;">${s.percentage}%</td>
+                <td class="text-center"><span class="badge badge-danger">Below ${escapeHtml(selectedFacultyThreshold)}%</span></td>
+            `;
+            tr.querySelector('.student-card-trigger').addEventListener('click', () => openStudentCard(subjectId, s.user_id));
+            tbody.appendChild(tr);
+        });
+    }
+
+    const facThresholdInput = document.getElementById('facDefaulterThreshold');
+    const facThresholdDecBtn = document.getElementById('facThresholdDecBtn');
+    const facThresholdIncBtn = document.getElementById('facThresholdIncBtn');
+    const applyFacThresholdBtn = document.getElementById('applyFacThresholdBtn');
+    const loadDefaultersBtn = document.getElementById('loadDefaultersBtn');
+
+    function setFacultyThreshold(rawVal, syncInputText = true) {
+        const clamped = Math.min(100, Math.max(0, Math.round(Number(rawVal))));
+        if (!Number.isFinite(clamped)) return;
+        selectedFacultyThreshold = clamped;
+        if (syncInputText && facThresholdInput) facThresholdInput.value = String(clamped);
+        if (registerData) {
+            renderRegisterTable();
+            renderFacultyDefaulters();
+        } else {
+            const headingEl = document.getElementById('facDefaulterHeading');
+            if (headingEl) headingEl.textContent = String(selectedFacultyThreshold);
+        }
+    }
+
+    function applyFacultyThresholdChange() {
+        if (!facThresholdInput) return;
+        const raw = facThresholdInput.value.trim();
+        const val = Number(raw);
+        if (raw === '' || !Number.isFinite(val) || val < 0 || val > 100) {
+            alert('Please enter a valid percentage between 0 and 100.');
+            facThresholdInput.value = String(selectedFacultyThreshold);
+            return;
+        }
+        setFacultyThreshold(val, true);
+    }
+
+    if (facThresholdDecBtn) {
+        facThresholdDecBtn.addEventListener('click', () => setFacultyThreshold(selectedFacultyThreshold - 1, true));
+    }
+    if (facThresholdIncBtn) {
+        facThresholdIncBtn.addEventListener('click', () => setFacultyThreshold(selectedFacultyThreshold + 1, true));
+    }
+    if (facThresholdInput) {
+        facThresholdInput.addEventListener('input', () => {
+            const raw = facThresholdInput.value.trim();
+            if (raw === '') return;
+            const val = Number(raw);
+            if (!Number.isFinite(val)) return;
+            if (val > 100) {
+                setFacultyThreshold(100, true);
+            } else if (val < 0) {
+                setFacultyThreshold(0, true);
+            } else {
+                setFacultyThreshold(val, false);
+            }
+        });
+        facThresholdInput.addEventListener('blur', () => {
+            if (facThresholdInput.value.trim() === '') {
+                facThresholdInput.value = String(selectedFacultyThreshold);
+            } else {
+                setFacultyThreshold(facThresholdInput.value, true);
+            }
+        });
+        facThresholdInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                applyFacultyThresholdChange();
+            }
+        });
+    }
+    if (applyFacThresholdBtn) applyFacThresholdBtn.addEventListener('click', applyFacultyThresholdChange);
+    if (loadDefaultersBtn) {
+        loadDefaultersBtn.addEventListener('click', () => {
+            applyFacultyThresholdChange();
+            loadSubjectRegister('defaulters');
+        });
     }
 
     function renderRegisterTable() {
@@ -330,7 +575,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             dates.forEach(d => {
                 const dateObj = new Date(d);
                 const formattedDate = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-                headerHTML += `<th class="px-3 py-3 text-center min-w-[65px] border-r border-gray-200" title="${d}">${formattedDate}</th>`;
+                headerHTML += `<th class="px-3 py-3 text-center min-w-[65px] border-r border-gray-200" title="${escapeHtml(d)}">${escapeHtml(formattedDate)}</th>`;
             });
         }
 
@@ -348,13 +593,17 @@ document.addEventListener('DOMContentLoaded', async () => {
             return;
         }
 
+        const registerSubjectId = registerData.subject ? registerData.subject.subject_id : document.getElementById('regClassSelect').value;
+
         students.forEach(student => {
             const tr = document.createElement('tr');
             tr.className = 'hover:bg-gray-50 transition-colors border-b border-gray-200';
 
             let rowHTML = `
-                <td class="px-4 py-3 font-mono font-medium text-gray-800 sticky left-0 bg-white z-10 border-r border-gray-200">${student.roll_number || 'N/A'}</td>
-                <td class="px-4 py-3 font-sans font-semibold text-gray-900 sticky left-[120px] bg-white z-10 border-r border-gray-200">${student.name}</td>
+                <td class="px-4 py-3 font-mono font-medium text-gray-800 sticky left-0 bg-white z-10 border-r border-gray-200">${escapeHtml(student.roll_number || 'N/A')}</td>
+                <td class="px-4 py-3 font-sans font-semibold text-gray-900 sticky left-[120px] bg-white z-10 border-r border-gray-200">
+                    <button type="button" class="student-card-trigger text-left font-semibold hover:underline cursor-pointer" style="background:none;border:none;padding:0;color:inherit;" title="View student card in this subject">${escapeHtml(student.name)}</button>
+                </td>
             `;
 
             if (dates.length === 0) {
@@ -372,7 +621,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 });
             }
 
-            const pctStyle = student.percentage >= 75 ? 'text-black font-extrabold' : 'text-rose-500 font-bold';
+            const pctStyle = student.percentage >= selectedFacultyThreshold ? 'text-black font-extrabold' : 'text-rose-500 font-bold';
 
             rowHTML += `
                 <td class="px-4 py-3 text-center font-sans border-l border-gray-300 bg-gray-50 text-gray-800">${student.attended_classes} / ${student.total_classes}</td>
@@ -380,6 +629,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             `;
 
             tr.innerHTML = rowHTML;
+            tr.querySelector('.student-card-trigger').addEventListener('click', () => openStudentCard(registerSubjectId, student.user_id));
             tbody.appendChild(tr);
         });
     }
@@ -553,25 +803,27 @@ document.addEventListener('DOMContentLoaded', async () => {
 
                         tr.innerHTML = `
                             <td class="text-center font-mono text-xs text-gray-500">${idx + 1}</td>
-                            <td class="font-mono text-xs font-semibold text-gray-900">${s.roll_number || 'N/A'}</td>
-                            <td class="text-sm font-medium text-gray-900">${s.name}</td>
+                            <td class="font-mono text-xs font-semibold text-gray-900">${escapeHtml(s.roll_number || 'N/A')}</td>
+                            <td class="text-sm font-medium text-gray-900">
+                                <button type="button" class="student-card-trigger text-left font-medium hover:underline cursor-pointer" style="background:none;border:none;padding:0;color:inherit;" title="View student card in this subject">${escapeHtml(s.name)}</button>
+                            </td>
                             <td class="text-center">
-                                <input type="number" step="0.5" min="0" max="${globalMaxCt1.value}" 
+                                <input type="number" step="0.5" min="0" max="${escapeHtml(globalMaxCt1.value)}" 
                                     class="form-control text-center student-mark-ct1 mx-auto" 
                                     style="max-width: 100px; padding: 4px 8px;"
-                                    placeholder="NA" value="${ct1Val}">
+                                    placeholder="NA" value="${escapeHtml(ct1Val)}">
                             </td>
                             <td class="text-center">
-                                <input type="number" step="0.5" min="0" max="${globalMaxCt2.value}" 
+                                <input type="number" step="0.5" min="0" max="${escapeHtml(globalMaxCt2.value)}" 
                                     class="form-control text-center student-mark-ct2 mx-auto" 
                                     style="max-width: 100px; padding: 4px 8px;"
-                                    placeholder="NA" value="${ct2Val}">
+                                    placeholder="NA" value="${escapeHtml(ct2Val)}">
                             </td>
                             <td class="text-center">
-                                <input type="number" step="0.5" min="0" max="${globalMaxTa.value}" 
+                                <input type="number" step="0.5" min="0" max="${escapeHtml(globalMaxTa.value)}" 
                                     class="form-control text-center student-mark-ta mx-auto" 
                                     style="max-width: 100px; padding: 4px 8px;"
-                                    placeholder="NA" value="${taVal}">
+                                    placeholder="NA" value="${escapeHtml(taVal)}">
                             </td>
                             <td class="text-center">
                                 <span class="student-mark-total font-semibold text-gray-400">NA</span>
@@ -579,6 +831,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                         `;
 
                         tbody.appendChild(tr);
+                        tr.querySelector('.student-card-trigger').addEventListener('click', () => openStudentCard(currentMarksSubjectId, s.user_id));
 
                         const ct1Inp = tr.querySelector('.student-mark-ct1');
                         const ct2Inp = tr.querySelector('.student-mark-ct2');
@@ -762,6 +1015,73 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     }
 
+    // 1.5 Download CT / TA Upload Format Template
+    function downloadMarksUploadTemplate() {
+        const m1 = parseFloat(globalMaxCt1 ? globalMaxCt1.value : 30) || 30;
+        const m2 = parseFloat(globalMaxCt2 ? globalMaxCt2.value : 30) || 30;
+        const mt = parseFloat(globalMaxTa ? globalMaxTa.value : 10) || 10;
+
+        const hasStudents = Array.isArray(currentMarksStudents) && currentMarksStudents.length > 0;
+        const rows = hasStudents
+            ? currentMarksStudents.map((s, idx) => ({
+                'S.No': idx + 1,
+                'Roll Number': s.roll_number || '',
+                'Student Name': s.name || '',
+                [`CT1 (Max ${m1})`]: '',
+                [`CT2 (Max ${m2})`]: '',
+                [`TA (Max ${mt})`]: ''
+            }))
+            : [
+                {
+                    'S.No': 1,
+                    'Roll Number': '2201001',
+                    'Student Name': 'Example Student 1',
+                    [`CT1 (Max ${m1})`]: 24,
+                    [`CT2 (Max ${m2})`]: 26,
+                    [`TA (Max ${mt})`]: 9
+                },
+                {
+                    'S.No': 2,
+                    'Roll Number': '2201002',
+                    'Student Name': 'Example Student 2',
+                    [`CT1 (Max ${m1})`]: '',
+                    [`CT2 (Max ${m2})`]: 21,
+                    [`TA (Max ${mt})`]: 8
+                }
+            ];
+
+        const guideRows = [
+            { Column: 'Roll Number', Requirement: 'Required (must match enrolled student roll number)', Example: '2201001' },
+            { Column: 'Student Name', Requirement: 'Optional (for your reference only)', Example: 'Example Student 1' },
+            { Column: `CT1 (Max ${m1})`, Requirement: `Optional numeric value 0 to ${m1} (leave blank for NA)`, Example: '24' },
+            { Column: `CT2 (Max ${m2})`, Requirement: `Optional numeric value 0 to ${m2} (leave blank for NA)`, Example: '26' },
+            { Column: `TA (Max ${mt})`, Requirement: `Optional numeric value 0 to ${mt} (leave blank for NA)`, Example: '9' }
+        ];
+
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.json_to_sheet(rows);
+        ws['!cols'] = [{ wch: 6 }, { wch: 18 }, { wch: 28 }, { wch: 15 }, { wch: 15 }, { wch: 15 }];
+        XLSX.utils.book_append_sheet(wb, ws, 'Marks_Upload_Template');
+
+        const wsGuide = XLSX.utils.json_to_sheet(guideRows);
+        wsGuide['!cols'] = [{ wch: 20 }, { wch: 52 }, { wch: 22 }];
+        XLSX.utils.book_append_sheet(wb, wsGuide, 'Format_Guide');
+
+        const titleSlug = hasStudents && document.getElementById('marksSubjectTitle')
+            ? document.getElementById('marksSubjectTitle').textContent.replace(/[^a-zA-Z0-9_-]/g, '_')
+            : 'Sample';
+        XLSX.writeFile(wb, `CT_Marks_Upload_Template_${titleSlug}.xlsx`);
+    }
+
+    const downloadMarksTemplateBtn = document.getElementById('downloadMarksTemplateBtn');
+    if (downloadMarksTemplateBtn) {
+        downloadMarksTemplateBtn.addEventListener('click', downloadMarksUploadTemplate);
+    }
+    const downloadMarksAreaTemplateBtn = document.getElementById('downloadMarksAreaTemplateBtn');
+    if (downloadMarksAreaTemplateBtn) {
+        downloadMarksAreaTemplateBtn.addEventListener('click', downloadMarksUploadTemplate);
+    }
+
     // 2. Import Marks from Excel/CSV
     const importMarksExcelBtn = document.getElementById('importMarksExcelBtn');
     const marksFileInput = document.getElementById('marksFileInput');
@@ -826,7 +1146,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
                             if (/ct[\s_-]*1/i.test(key)) ct1Val = num;
                             else if (/ct[\s_-]*2/i.test(key)) ct2Val = num;
-                            else if (/ta/i.test(key)) taVal = num;
+                            else if (/^ta(?:\b|[\s_(])/i.test(key.trim())) taVal = num;
                         }
 
                         const ct1Inp = tr.querySelector('.student-mark-ct1');
@@ -890,7 +1210,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                 item['Classes Attended'] = s.attended_classes;
                 item['Total Classes'] = s.total_classes;
                 item['Attendance %'] = `${s.percentage}%`;
-                item['Status'] = s.percentage >= 75 ? 'Satisfactory' : 'Short Attendance (< 75%)';
+                item['Status'] = s.percentage >= selectedFacultyThreshold
+                    ? 'Satisfactory'
+                    : `Short Attendance (< ${selectedFacultyThreshold}%)`;
 
                 return item;
             });
@@ -898,107 +1220,76 @@ document.addEventListener('DOMContentLoaded', async () => {
             const ws = XLSX.utils.json_to_sheet(rows);
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, "Attendance_Register");
-            const filename = `Attendance_Register_${registerData.subject.course_code}_${Date.now()}.xlsx`;
+            const rangeTag = (currentRegStartDate || currentRegEndDate)
+                ? `_${currentRegStartDate || 'start'}_to_${currentRegEndDate || 'today'}`
+                : '';
+            const filename = `Attendance_Register_${registerData.subject.course_code}${rangeTag}_${Date.now()}.xlsx`;
             XLSX.writeFile(wb, filename);
         });
     }
 
-    // 4. One-Click Subject Defaulter PDF Export
+    // 4. One-Click Subject Defaulter PDF Export (Custom 0-100% Criteria + Non-Blank PDF)
+    function generateFacultyDefaulterPdf(triggerBtn) {
+        if (!registerData || !registerData.students || registerData.students.length === 0) {
+            alert('Please load a subject register first.');
+            return;
+        }
+        if ((registerData.dates || []).length === 0) {
+            alert('No attendance lectures recorded in the selected date range.');
+            return;
+        }
+
+        const defaulters = getFilteredFacultyDefaulters();
+        if (defaulters.length === 0) {
+            alert(`Great news! Is subject me koi bhi student ${selectedFacultyThreshold}% se kam attendance par nahi hai.`);
+            return;
+        }
+
+        const dateStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+        const deptName = registerData.subject.department || localStorage.getItem('userDept') || 'Information Technology';
+        const rangeText = (currentRegStartDate || currentRegEndDate)
+            ? ` | Period: <strong>${escapeHtml(currentRegStartDate || 'Start')} to ${escapeHtml(currentRegEndDate || 'Today')}</strong>`
+            : '';
+
+        exportDefaulterNoticePdf({
+            department: deptName === 'IT' ? 'Information Technology' : deptName,
+            heading: `OFFICIAL ATTENDANCE DEFAULTER NOTICE (< ${selectedFacultyThreshold}%)`,
+            metaHtml: `Subject: <strong>${escapeHtml(registerData.subject.course_code)} - ${escapeHtml(registerData.subject.subject_name)}</strong> | Faculty: <strong>${escapeHtml(registerData.subject.faculty_name || 'N/A')}</strong>${rangeText} | Date: <strong>${escapeHtml(dateStr)}</strong>`,
+            introText: `The following students have attendance below ${selectedFacultyThreshold}% in ${registerData.subject.course_code} (${registerData.subject.subject_name}). They are strictly advised to meet the undersigned faculty immediately and attend upcoming classes regularly.`,
+            headers: [
+                { label: '#', align: 'center', width: '28px' },
+                { label: 'Roll Number', align: 'left', width: '104px' },
+                { label: 'Student Name', align: 'left' },
+                { label: 'Class', align: 'center', width: '68px' },
+                { label: 'Attended', align: 'center', width: '72px' },
+                { label: 'Pct (%)', align: 'right', width: '62px' },
+                { label: 'Status', align: 'center', width: '76px' }
+            ],
+            rows: defaulters.map((s, idx) => [
+                { text: idx + 1 },
+                { text: s.roll_number || 'N/A', style: 'font-family:monospace; font-weight:700;' },
+                { text: s.name, style: 'font-weight:600;' },
+                { text: s.class || 'IT' },
+                { text: `${s.attended_classes} / ${s.total_classes}` },
+                { text: `${s.percentage}%`, style: 'font-weight:700; color:#dc2626;' },
+                { text: 'DEFAULTER', style: 'font-size:10px; font-weight:700; color:#dc2626;' }
+            ]),
+            signLeftTitle: 'Subject Faculty Signature',
+            signLeftSub: registerData.subject.faculty_name || 'Faculty In-Charge',
+            signRightTitle: 'Head of Department (HOD)',
+            signRightSub: `Dept. of ${deptName}, REC Bijnor`,
+            filename: `Defaulter_Notice_${registerData.subject.course_code}_${selectedFacultyThreshold}pct.pdf`,
+            triggerBtn
+        });
+    }
+
     const exportSubjectDefaulterPdfBtn = document.getElementById('exportSubjectDefaulterPdfBtn');
     if (exportSubjectDefaulterPdfBtn) {
-        exportSubjectDefaulterPdfBtn.addEventListener('click', () => {
-            if (!registerData || !registerData.students || registerData.students.length === 0) {
-                alert('Please load a subject register first.');
-                return;
-            }
-
-            const defaulters = registerData.students.filter(s => s.percentage < 75);
-            if (defaulters.length === 0) {
-                alert('Great news! Is subject me koi bhi student 75% se kam attendance par nahi hai.');
-                return;
-            }
-
-            const dateStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-
-            const container = document.createElement('div');
-            container.style.padding = '24px';
-            container.style.fontFamily = 'Arial, sans-serif';
-            container.style.color = '#111';
-
-            container.innerHTML = `
-                <div style="text-align: center; border-bottom: 2px solid #000; padding-bottom: 12px; margin-bottom: 16px;">
-                    <h1 style="margin: 0 0 4px 0; font-size: 20px; text-transform: uppercase; font-weight: 800; letter-spacing: 0.5px; color: #1e3a8a;">REC BIJNOR</h1>
-                    <h2 style="margin: 0; font-size: 14px; text-transform: uppercase; font-weight: bold; letter-spacing: 0.5px; color: #374151;">DEPARTMENT OF INFORMATION TECHNOLOGY</h2>
-                    <h3 style="margin: 6px 0; font-size: 15px; font-weight: bold; color: #dc2626;">OFFICIAL ATTENDANCE DEFAULTER NOTICE (&lt; 75%)</h3>
-                    <p style="margin: 0; font-size: 12px; color: #4b5563;">
-                        Subject: <strong>${registerData.subject.course_code} - ${registerData.subject.subject_name}</strong> | Faculty: <strong>${registerData.subject.faculty_name || 'N/A'}</strong> | Date: <strong>${dateStr}</strong>
-                    </p>
-                </div>
-                
-                <p style="font-size: 11px; color: #374151; margin-bottom: 12px;">
-                    The following students have failed to maintain the mandatory 75% minimum attendance requirement in this course. They are strictly advised to meet the undersigned faculty immediately.
-                </p>
-
-                <table style="width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 30px;">
-                    <thead>
-                        <tr style="background-color: #f3f4f6; border-bottom: 2px solid #000;">
-                            <th style="padding: 6px 8px; border: 1px solid #d1d5db; text-align: center; width: 35px;">#</th>
-                            <th style="padding: 6px 8px; border: 1px solid #d1d5db; text-align: left; width: 130px;">Roll Number</th>
-                            <th style="padding: 6px 8px; border: 1px solid #d1d5db; text-align: left;">Student Name</th>
-                            <th style="padding: 6px 8px; border: 1px solid #d1d5db; text-align: center; width: 90px;">Class / Dept</th>
-                            <th style="padding: 6px 8px; border: 1px solid #d1d5db; text-align: center; width: 100px;">Attended / Total</th>
-                            <th style="padding: 6px 8px; border: 1px solid #d1d5db; text-align: right; width: 90px;">Attendance %</th>
-                            <th style="padding: 6px 8px; border: 1px solid #d1d5db; text-align: center; width: 90px;">Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${defaulters.map((s, idx) => `
-                            <tr style="background-color: ${idx % 2 === 0 ? '#ffffff' : '#fafafa'};">
-                                <td style="padding: 6px 8px; border: 1px solid #e5e7eb; text-align: center;">${idx + 1}</td>
-                                <td style="padding: 6px 8px; border: 1px solid #e5e7eb; font-family: monospace; font-weight: bold;">${s.roll_number || 'N/A'}</td>
-                                <td style="padding: 6px 8px; border: 1px solid #e5e7eb; font-weight: 500;">${s.name}</td>
-                                <td style="padding: 6px 8px; border: 1px solid #e5e7eb; text-align: center;">${s.class || 'IT - 3'}</td>
-                                <td style="padding: 6px 8px; border: 1px solid #e5e7eb; text-align: center;">${s.attended_classes} / ${s.total_classes}</td>
-                                <td style="padding: 6px 8px; border: 1px solid #e5e7eb; text-align: right; font-weight: bold; color: #dc2626;">${s.percentage}%</td>
-                                <td style="padding: 6px 8px; border: 1px solid #e5e7eb; text-align: center; font-size: 10px; font-weight: bold; color: #dc2626;">DEFAULTER</td>
-                            </tr>
-                        `).join('')}
-                    </tbody>
-                </table>
-
-                <div style="margin-top: 50px; display: flex; justify-content: space-between; font-size: 12px; padding: 0 20px;">
-                    <div style="text-align: center;">
-                        <div style="border-top: 1px solid #000; width: 180px; padding-top: 6px; font-weight: bold;">Subject Faculty Signature</div>
-                        <div style="font-size: 11px; color: #6b7280; margin-top: 2px;">(${registerData.subject.faculty_name || 'Faculty In-Charge'})</div>
-                    </div>
-                    <div style="text-align: center;">
-                        <div style="border-top: 1px solid #000; width: 180px; padding-top: 6px; font-weight: bold;">Head of Department (HOD)</div>
-                        <div style="font-size: 11px; color: #6b7280; margin-top: 2px;">Dept. of Information Technology, REC Bijnor</div>
-                    </div>
-                </div>
-            `;
-
-            const opt = {
-                margin: 10,
-                filename: `Defaulter_Notice_${registerData.subject.course_code}.pdf`,
-                image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { scale: 2 },
-                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-            };
-
-            exportSubjectDefaulterPdfBtn.textContent = 'Generating PDF...';
-            exportSubjectDefaulterPdfBtn.disabled = true;
-
-            html2pdf().set(opt).from(container).save().then(() => {
-                exportSubjectDefaulterPdfBtn.textContent = 'Defaulter notice (PDF)';
-                exportSubjectDefaulterPdfBtn.disabled = false;
-            }).catch(err => {
-                console.error(err);
-                alert('Unable to generate PDF notice: ' + err.message);
-                exportSubjectDefaulterPdfBtn.textContent = 'Defaulter notice (PDF)';
-                exportSubjectDefaulterPdfBtn.disabled = false;
-            });
-        });
+        exportSubjectDefaulterPdfBtn.addEventListener('click', () => generateFacultyDefaulterPdf(exportSubjectDefaulterPdfBtn));
+    }
+    const downloadFacDefaultersCardPdfBtn = document.getElementById('downloadFacDefaultersCardPdfBtn');
+    if (downloadFacDefaultersCardPdfBtn) {
+        downloadFacDefaultersCardPdfBtn.addEventListener('click', () => generateFacultyDefaulterPdf(downloadFacDefaultersCardPdfBtn));
     }
 
     // ==========================================
@@ -1106,50 +1397,73 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (!res.ok) throw new Error('Failed to load assignments');
             const data = await res.json();
 
+            const filteredData = selectedFacultyYear
+                ? (Array.isArray(data) ? data.filter(a => String(a.academic_year || '') === String(selectedFacultyYear)) : [])
+                : (Array.isArray(data) ? data : []);
+
             tbody.innerHTML = '';
-            if (!data || data.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-gray-500">No assignments created yet. Use the form above to publish your first assignment!</td></tr>';
+            if (filteredData.length === 0) {
+                const emptyText = selectedFacultyYear
+                    ? `No assignments created for Year ${selectedFacultyYear} yet.`
+                    : 'No assignments created yet. Use the form above to publish your first assignment!';
+                tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-gray-500">${escapeHtml(emptyText)}</td></tr>`;
                 return;
             }
 
-            data.forEach(a => {
+            filteredData.forEach(a => {
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-gray-50 transition-colors';
 
                 const enrolled = a.total_students || 0;
                 const submitted = a.submitted_count || 0;
                 const pending = a.pending_count || 0;
+                const yrLabel = a.academic_year ? `Yr ${a.academic_year} • ` : '';
 
                 tr.innerHTML = `
                     <td class="font-medium text-contrast">
-                        <div>${a.course_code}</div>
-                        <div class="text-xs text-muted">${a.subject_name}</div>
+                        <div>${escapeHtml(yrLabel + a.course_code)}</div>
+                        <div class="text-xs text-muted">${escapeHtml(a.subject_name)}</div>
                     </td>
                     <td class="font-bold text-contrast">
-                        <div>${a.title}</div>
-                        ${a.file_url ? `<a href="${a.file_url}" download class="text-xs text-secondary hover:underline flex items-center gap-1 mt-1"><span>Download questions (PDF)</span></a>` : ''}
+                        <div>${escapeHtml(a.title)}</div>
+                        ${a.file_url ? `<button type="button" class="text-xs text-secondary hover:underline flex items-center gap-1 mt-1 auth-asgn-download-btn" style="background:none;border:none;padding:0;cursor:pointer;"><span>Download questions (PDF)</span></button>` : ''}
                     </td>
-                    <td class="text-xs text-muted font-mono">${a.due_date}</td>
+                    <td class="text-xs text-muted font-mono">${escapeHtml(a.due_date)}</td>
                     <td class="text-center font-bold text-contrast">${enrolled}</td>
                     <td class="text-center"><span class="badge badge-success">${submitted}</span></td>
                     <td class="text-center"><span class="badge badge-warning">${pending}</span></td>
                     <td class="text-center">
-                        <button onclick="openSubmissionsReview(${a.assignment_id}, '${escape(a.title)}', '${escape(a.course_code)}')" 
-                            class="btn btn-secondary btn-sm whitespace-nowrap font-semibold">
+                        <button type="button" class="btn btn-secondary btn-sm whitespace-nowrap font-semibold review-submissions-btn">
                             Review submissions
                         </button>
                     </td>
                 `;
+                const facDlBtn = tr.querySelector('.auth-asgn-download-btn');
+                if (facDlBtn) {
+                    facDlBtn.addEventListener('click', async () => {
+                        facDlBtn.disabled = true;
+                        try {
+                            await downloadAuthenticatedFile(a.file_url, a.file_name || 'Assignment_Questions.pdf');
+                        } catch (err) {
+                            alert('Error downloading attachment: ' + err.message);
+                        } finally {
+                            facDlBtn.disabled = false;
+                        }
+                    });
+                }
+                tr.querySelector('.review-submissions-btn').addEventListener('click', () => {
+                    openSubmissionsReview(a.assignment_id, a.title, a.course_code);
+                });
                 tbody.appendChild(tr);
             });
 
         } catch (err) {
             console.error(err);
-            tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-secondary">Unable to load assignments: ${err.message}</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-secondary">Unable to load assignments: ${escapeHtml(err.message)}</td></tr>`;
         }
     }
 
-    window.openSubmissionsReview = async function (assignment_id, titleEncoded, codeEncoded) {
+    window.openSubmissionsReview = async function (assignment_id, titleText, codeText) {
         history.pushState({ tab: 'assignments', review: true, isPortal: true }, '', '#assignments-review');
         currentReviewAssignmentId = assignment_id;
         const card = document.getElementById('submissionsReviewCard');
@@ -1157,8 +1471,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         const subTitleElem = document.getElementById('reviewAssignmentSubtitle');
         const tbody = document.getElementById('assignmentStudentsTableBody');
 
-        if (titleElem) titleElem.textContent = `Review: ${unescape(titleEncoded)}`;
-        if (subTitleElem) subTitleElem.textContent = `Subject: ${unescape(codeEncoded)} | Track student submissions below`;
+        if (titleElem) titleElem.textContent = `Review: ${titleText || ''}`;
+        if (subTitleElem) subTitleElem.textContent = `Subject: ${codeText || ''} | Track student submissions below`;
         if (card) card.classList.remove('hidden');
 
         tbody.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-secondary">Loading student submission records...</td></tr>';
@@ -1171,6 +1485,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             tbody.innerHTML = '';
             const students = data.students || [];
+            const assignmentSubjectId = data.assignment ? data.assignment.subject_id : null;
 
             if (students.length === 0) {
                 tbody.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-secondary">No students enrolled in this subject.</td></tr>';
@@ -1192,28 +1507,33 @@ document.addEventListener('DOMContentLoaded', async () => {
 
                 tr.innerHTML = `
                     <td class="text-center font-mono text-xs text-muted">${idx + 1}</td>
-                    <td class="font-mono text-xs font-bold text-contrast">${s.roll_number || 'N/A'}</td>
-                    <td class="text-sm font-medium text-contrast">${s.name}</td>
-                    <td class="text-xs text-muted">${s.class || 'IT - 3'}</td>
+                    <td class="font-mono text-xs font-bold text-contrast">${escapeHtml(s.roll_number || 'N/A')}</td>
+                    <td class="text-sm font-medium text-contrast">
+                        <button type="button" class="student-card-trigger text-left font-medium hover:underline cursor-pointer" style="background:none;border:none;padding:0;color:inherit;" title="View student card in this subject">${escapeHtml(s.name)}</button>
+                    </td>
+                    <td class="text-xs text-muted">${escapeHtml(s.class || 'IT - 3')}</td>
                     <td class="text-center status-col">${statusBadge}</td>
-                    <td class="text-xs text-muted font-mono">${s.submission_date || '-'}</td>
+                    <td class="text-xs text-muted font-mono">${escapeHtml(s.submission_date || '-')}</td>
                     <td class="text-center space-x-1">
-                        <button onclick="updateSubmissionStatus(${assignment_id}, ${s.user_id}, 'Submitted')" 
-                            class="btn btn-primary btn-sm" style="font-size:12px; padding:3px 8px;">
+                        <button type="button" class="btn btn-primary btn-sm mark-submitted-btn" style="font-size:12px; padding:3px 8px;">
                             Mark submitted
                         </button>
-                        <button onclick="updateSubmissionStatus(${assignment_id}, ${s.user_id}, 'Pending')" 
-                            class="btn btn-secondary btn-sm" style="font-size:12px; padding:3px 8px;">
+                        <button type="button" class="btn btn-secondary btn-sm mark-pending-btn" style="font-size:12px; padding:3px 8px;">
                             Mark pending
                         </button>
                     </td>
                 `;
+                tr.querySelector('.student-card-trigger').addEventListener('click', () => {
+                    if (assignmentSubjectId) openStudentCard(assignmentSubjectId, s.user_id);
+                });
+                tr.querySelector('.mark-submitted-btn').addEventListener('click', () => updateSubmissionStatus(assignment_id, s.user_id, 'Submitted'));
+                tr.querySelector('.mark-pending-btn').addEventListener('click', () => updateSubmissionStatus(assignment_id, s.user_id, 'Pending'));
                 tbody.appendChild(tr);
             });
 
         } catch (err) {
             console.error(err);
-            tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-secondary">Unable to load submissions: ${err.message}</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-secondary">Unable to load submissions: ${escapeHtml(err.message)}</td></tr>`;
         }
     };
 
@@ -1255,15 +1575,258 @@ document.addEventListener('DOMContentLoaded', async () => {
                 return;
             }
 
-            const rows = document.querySelectorAll('#assignmentStudentsTableBody tr');
-            for (const r of rows) {
-                const studentId = r.id.replace('asgn-student-row-', '');
-                if (studentId) {
-                    await window.updateSubmissionStatus(currentReviewAssignmentId, parseInt(studentId, 10), 'Submitted');
-                }
+            try {
+                markAllSubmittedBtn.disabled = true;
+                const res = await fetchWithAuth(`/api/faculty/assignments/${currentReviewAssignmentId}/mark-all`, {
+                    method: 'POST'
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.message || 'Failed to mark all submitted');
+
+                document.querySelectorAll('#assignmentStudentsTableBody tr .status-col').forEach(col => {
+                    col.innerHTML = `<span class="badge badge-success">Submitted</span>`;
+                });
+                loadFacultyAssignments();
+                alert('All enrolled students have been marked as submitted.');
+            } catch (err) {
+                console.error(err);
+                alert('Error updating statuses: ' + err.message);
+            } finally {
+                markAllSubmittedBtn.disabled = false;
             }
-            alert('All enrolled students have been marked as submitted.');
         });
+    }
+
+    // ==========================================
+    // 6. STUDENT SUBJECT CARD MODAL
+    // ==========================================
+    const studentCardModal = document.getElementById('studentCardModal');
+    const closeStudentCardBtn = document.getElementById('closeStudentCardBtn');
+
+    function closeStudentCardModal() {
+        if (studentCardModal) {
+            studentCardModal.style.display = 'none';
+            studentCardModal.classList.add('hidden');
+        }
+    }
+
+    if (closeStudentCardBtn) {
+        closeStudentCardBtn.addEventListener('click', closeStudentCardModal);
+    }
+    if (studentCardModal) {
+        studentCardModal.addEventListener('click', (e) => {
+            if (e.target === studentCardModal) closeStudentCardModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && studentCardModal.style.display === 'flex') {
+                closeStudentCardModal();
+            }
+        });
+    }
+
+    async function openStudentCard(subjectId, studentId) {
+        if (!subjectId || !studentId || !studentCardModal) return;
+
+        const nameEl = document.getElementById('scStudentName');
+        const badgeEl = document.getElementById('scSubjectBadge');
+        const metaEl = document.getElementById('scStudentMeta');
+        const bodyEl = document.getElementById('studentCardBody');
+
+        nameEl.textContent = 'Loading student card...';
+        badgeEl.textContent = '...';
+        metaEl.textContent = '';
+        bodyEl.innerHTML = '<p class="text-sm text-secondary">Fetching attendance, marks, and assignment records...</p>';
+        studentCardModal.classList.remove('hidden');
+        studentCardModal.style.display = 'flex';
+
+        try {
+            const res = await fetchWithAuth(`/api/faculty/classes/${subjectId}/students/${studentId}/card`);
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.message || 'Unable to load student card');
+
+            const stu = data.student || {};
+            const sub = data.subject || {};
+            const att = data.attendance || { total_classes: 0, attended_classes: 0, percentage: 0, logs: [] };
+            const mrk = data.marks || {};
+            const asgns = data.assignments || [];
+
+            nameEl.textContent = stu.name || 'Student';
+            badgeEl.textContent = `${sub.course_code || ''} - ${sub.subject_name || ''}`;
+            metaEl.textContent = `Roll: ${stu.roll_number || 'N/A'} | ${stu.class || 'IT'} | ${stu.semester || ''} | ${stu.email || ''}`;
+
+            const max1 = parseFloat(sub.max_ct1) || 30;
+            const max2 = parseFloat(sub.max_ct2) || 30;
+            const maxT = parseFloat(sub.max_ta) || 10;
+            const maxTotal = max1 + max2 + maxT;
+            const ct1Val = mrk.ct1 !== null && mrk.ct1 !== undefined ? parseFloat(mrk.ct1) : null;
+            const ct2Val = mrk.ct2 !== null && mrk.ct2 !== undefined ? parseFloat(mrk.ct2) : null;
+            const taVal = mrk.ta !== null && mrk.ta !== undefined ? parseFloat(mrk.ta) : null;
+            const hasAnyMark = ct1Val !== null || ct2Val !== null || taVal !== null;
+            const totalObt = hasAnyMark ? ((ct1Val || 0) + (ct2Val || 0) + (taVal || 0)) : null;
+
+            const submittedCount = asgns.filter(a => a.submission_status === 'Submitted' || a.submission_status === 'Late').length;
+            const coolGreenStyle = 'background: rgba(16, 185, 129, 0.14); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.45);';
+            const coolRedStyle = 'background: rgba(244, 63, 94, 0.14); color: #f43f5e; border: 1px solid rgba(244, 63, 94, 0.45);';
+            const neutralCardStyle = 'border: 1px solid var(--border-main); background: var(--bg-surface-elevated);';
+
+            const attCardStyle = att.total_classes === 0 ? neutralCardStyle : (att.percentage >= 75 ? coolGreenStyle : coolRedStyle);
+            const marksPct = (totalObt !== null && maxTotal > 0) ? (totalObt / maxTotal) * 100 : null;
+            const marksCardStyle = marksPct === null ? neutralCardStyle : (marksPct >= 40 ? coolGreenStyle : coolRedStyle);
+            const asgnAllDone = asgns.length > 0 && submittedCount === asgns.length;
+            const asgnCardStyle = asgns.length === 0 ? neutralCardStyle : (asgnAllDone ? coolGreenStyle : coolRedStyle);
+
+            const asgnRows = asgns.length === 0
+                ? '<tr><td colspan="5" class="text-center text-xs text-muted p-4">No assignments posted for this subject.</td></tr>'
+                : asgns.map(a => {
+                    let pillStyle = coolRedStyle;
+                    if (a.submission_status === 'Submitted') {
+                        pillStyle = coolGreenStyle;
+                    } else if (a.submission_status === 'Late') {
+                        pillStyle = 'background: rgba(245, 158, 11, 0.14); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.45);';
+                    }
+                    const isSub = a.submission_status === 'Submitted';
+                    const isLate = a.submission_status === 'Late';
+                    const isPend = a.submission_status === 'Pending';
+                    return `
+                        <tr>
+                            <td class="text-xs font-semibold text-primary">${escapeHtml(a.title)}</td>
+                            <td class="text-xs font-mono text-muted">${escapeHtml(a.due_date || '-')}</td>
+                            <td class="text-center"><span class="badge" style="${pillStyle}">${escapeHtml(a.submission_status)}</span></td>
+                            <td class="text-xs font-mono text-muted">${escapeHtml(a.submission_date || '-')}</td>
+                            <td class="text-center">
+                                <div class="flex items-center justify-center gap-1 flex-wrap">
+                                    <button type="button" class="btn btn-sm card-asgn-status-btn" data-asgn-id="${Number(a.assignment_id)}" data-status="Submitted" ${isSub ? 'disabled' : ''} style="font-size:11px; padding:3px 7px; ${isSub ? 'opacity:0.5; cursor:default;' : coolGreenStyle}">Submitted</button>
+                                    <button type="button" class="btn btn-sm card-asgn-status-btn" data-asgn-id="${Number(a.assignment_id)}" data-status="Late" ${isLate ? 'disabled' : ''} style="font-size:11px; padding:3px 7px;">Late</button>
+                                    <button type="button" class="btn btn-sm card-asgn-status-btn" data-asgn-id="${Number(a.assignment_id)}" data-status="Pending" ${isPend ? 'disabled' : ''} style="font-size:11px; padding:3px 7px; ${isPend ? 'opacity:0.5; cursor:default;' : coolRedStyle}">Pending</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+            const attRows = att.logs.length === 0
+                ? '<p class="text-xs text-muted">No attendance recorded yet in this subject.</p>'
+                : `<div class="flex flex-wrap gap-2">${att.logs.slice(0, 30).map(l => {
+                    const chipStyle = l.status === 'Present' ? coolGreenStyle : coolRedStyle;
+                    return `<span class="badge font-mono" style="${chipStyle}">${escapeHtml(l.date)}: ${escapeHtml(l.status === 'Present' ? 'P' : 'A')}</span>`;
+                }).join('')}</div>`;
+
+            bodyEl.innerHTML = `
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem;">
+                    <div style="padding: 1rem; border-radius: var(--radius-md); display: flex; flex-direction: column; justify-content: space-between; gap: 0.45rem; ${attCardStyle}">
+                        <div class="text-xs uppercase font-semibold tracking-wider" style="opacity: 0.85;">Subject attendance</div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-2xl font-bold" style="line-height: 1.1;">${att.percentage}%</span>
+                            <span class="badge" style="${att.total_classes === 0 ? '' : (att.percentage >= 75 ? coolGreenStyle : coolRedStyle)}">${att.attended_classes} / ${att.total_classes}</span>
+                        </div>
+                    </div>
+                    <div style="padding: 1rem; border-radius: var(--radius-md); display: flex; flex-direction: column; justify-content: space-between; gap: 0.35rem; ${marksCardStyle}">
+                        <div class="text-xs uppercase font-semibold tracking-wider" style="opacity: 0.85;">Internal marks</div>
+                        <div class="text-xl font-bold" style="line-height: 1.2;">
+                            ${totalObt !== null ? `${totalObt} / ${maxTotal}` : 'NA'}
+                        </div>
+                        <div class="text-xs" style="opacity: 0.85;">
+                            CT1: ${ct1Val !== null ? ct1Val : 'NA'}/${max1} &bull; CT2: ${ct2Val !== null ? ct2Val : 'NA'}/${max2} &bull; TA: ${taVal !== null ? taVal : 'NA'}/${maxT}
+                        </div>
+                    </div>
+                    <div style="padding: 1rem; border-radius: var(--radius-md); display: flex; flex-direction: column; justify-content: space-between; gap: 0.35rem; ${asgnCardStyle}">
+                        <div class="text-xs uppercase font-semibold tracking-wider" style="opacity: 0.85;">Assignments</div>
+                        <div class="text-2xl font-bold" style="line-height: 1.1;">${submittedCount} / ${asgns.length}</div>
+                        <div class="text-xs" style="opacity: 0.85;">Submitted in this subject</div>
+                    </div>
+                </div>
+
+                <div style="padding: 1rem 1.15rem; border-radius: var(--radius-md); border: 1px solid var(--border-main); background: var(--bg-surface-elevated);">
+                    <h4 class="text-xs font-bold text-primary uppercase tracking-wider mb-3">Personal &amp; Guardian Details</h4>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.85rem 1.25rem;">
+                        <div>
+                            <span class="text-xs text-muted uppercase block" style="font-size: 0.7rem; letter-spacing: 0.04em; margin-bottom: 2px;">Student Phone</span>
+                            <strong class="text-sm font-mono text-primary">${escapeHtml(stu.phone || 'Not filled')}</strong>
+                        </div>
+                        <div>
+                            <span class="text-xs text-muted uppercase block" style="font-size: 0.7rem; letter-spacing: 0.04em; margin-bottom: 2px;">Date of Birth</span>
+                            <strong class="text-sm font-mono text-primary">${escapeHtml(stu.date_of_birth || 'Not filled')}</strong>
+                        </div>
+                        <div>
+                            <span class="text-xs text-muted uppercase block" style="font-size: 0.7rem; letter-spacing: 0.04em; margin-bottom: 2px;">Blood Group</span>
+                            <strong class="text-sm text-primary">${escapeHtml(stu.blood_group || 'Not filled')}</strong>
+                        </div>
+                        <div>
+                            <span class="text-xs text-muted uppercase block" style="font-size: 0.7rem; letter-spacing: 0.04em; margin-bottom: 2px;">Parent / Guardian</span>
+                            <strong class="text-sm text-primary">${escapeHtml(stu.parent_name || 'Not filled')}</strong>
+                        </div>
+                        <div>
+                            <span class="text-xs text-muted uppercase block" style="font-size: 0.7rem; letter-spacing: 0.04em; margin-bottom: 2px;">Parent Phone</span>
+                            <strong class="text-sm font-mono text-primary">${escapeHtml(stu.parent_phone || 'Not filled')}</strong>
+                        </div>
+                        <div style="grid-column: 1 / -1;">
+                            <span class="text-xs text-muted uppercase block" style="font-size: 0.7rem; letter-spacing: 0.04em; margin-bottom: 2px;">Residential Address</span>
+                            <strong class="text-sm text-primary" style="word-break: break-word;">${escapeHtml(stu.address || 'Not filled')}</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-sm font-bold text-primary mb-2">Assignment submissions</h4>
+                    <div class="table-wrapper" style="max-height: 220px;">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Due date</th>
+                                    <th class="text-center">Status</th>
+                                    <th>Submitted at</th>
+                                    <th class="text-center">Update</th>
+                                </tr>
+                            </thead>
+                            <tbody>${asgnRows}</tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-sm font-bold text-primary mb-2">Recent attendance log (latest 30)</h4>
+                    ${attRows}
+                </div>
+            `;
+
+            bodyEl.querySelectorAll('.card-asgn-status-btn').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const assignmentId = Number(btn.getAttribute('data-asgn-id'));
+                    const nextStatus = btn.getAttribute('data-status');
+                    if (!assignmentId || !nextStatus) return;
+                    btn.disabled = true;
+                    try {
+                        const res = await fetchWithAuth(`/api/faculty/assignments/${assignmentId}/status`, {
+                            method: 'POST',
+                            body: JSON.stringify({ student_id: Number(studentId), status: nextStatus })
+                        });
+                        const result = await res.json();
+                        if (!res.ok) throw new Error(result.message || 'Failed to update status');
+
+                        const bgRow = document.getElementById(`asgn-student-row-${studentId}`);
+                        if (bgRow && Number(currentReviewAssignmentId) === assignmentId) {
+                            const statusCol = bgRow.querySelector('.status-col');
+                            if (statusCol) {
+                                if (nextStatus === 'Submitted') statusCol.innerHTML = `<span class="badge badge-success">Submitted</span>`;
+                                else if (nextStatus === 'Late') statusCol.innerHTML = `<span class="badge badge-warning">Submitted late</span>`;
+                                else statusCol.innerHTML = `<span class="badge badge-danger">Pending</span>`;
+                            }
+                        }
+                        loadFacultyAssignments();
+                        await openStudentCard(subjectId, studentId);
+                    } catch (err) {
+                        console.error(err);
+                        alert('Error updating assignment status: ' + err.message);
+                        btn.disabled = false;
+                    }
+                });
+            });
+        } catch (err) {
+            console.error(err);
+            nameEl.textContent = 'Unable to load student card';
+            bodyEl.innerHTML = `<p class="text-sm text-secondary">${escapeHtml(err.message)}</p>`;
+        }
     }
 });
 

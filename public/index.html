@@ -49,7 +49,7 @@
             </div>
 
             <div class="text-center mb-6">
-                <span class="badge badge-neutral mb-2">Department of Information Technology</span>
+                <span id="deptContextBadge" class="badge badge-neutral mb-2">Department of Information Technology</span>
                 <h1 class="text-2xl font-bold text-primary tracking-tight mb-1">CampusX</h1>
                 <p class="text-xs text-secondary font-medium">Academic Portal and Enterprise Records</p>
             </div>
@@ -61,6 +61,17 @@
                         <option value="student">Student</option>
                         <option value="faculty">Faculty member</option>
                         <option value="hod">Head of Department (HOD)</option>
+                    </select>
+                </div>
+
+                <div id="yearGroup" class="form-group">
+                    <label id="yearSelectLabel" class="form-label" for="academicYear">Academic year</label>
+                    <select id="academicYear" class="form-control" required>
+                        <option id="yearDefaultOption" value="">Select academic year</option>
+                        <option value="1">1st Year (Sem 1 &amp; 2)</option>
+                        <option value="2">2nd Year (Sem 3 &amp; 4)</option>
+                        <option value="3">3rd Year (Sem 5 &amp; 6)</option>
+                        <option value="4">4th Year (Sem 7 &amp; 8)</option>
                     </select>
                 </div>
 
@@ -90,6 +101,12 @@
                 <button type="submit" class="btn btn-primary w-full mt-2">
                     Sign in
                 </button>
+
+                <div id="requestResetWrapper" style="margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border-main); text-align: center;">
+                    <button type="button" id="requestResetBtn" class="btn btn-secondary btn-sm w-full">
+                        Forgot password? Request password reset
+                    </button>
+                </div>
 
                 <div class="mt-4">
                     <p id="errorMsg" class="alert alert-error hidden" role="alert"></p>

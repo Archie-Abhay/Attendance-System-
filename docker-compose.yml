@@ -1,0 +1,47 @@
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      MYSQL_DATABASE: ${DB_NAME:-attendance_db}
+    volumes:
+      - campusx_mysql_data:/var/lib/mysql
+      - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      DB_NAME: ${DB_NAME:-attendance_db}
+      DB_POOL_LIMIT: ${DB_POOL_LIMIT:-25}
+      DB_QUEUE_LIMIT: ${DB_QUEUE_LIMIT:-500}
+      JWT_SECRET: ${JWT_SECRET:?Set a 32+ char JWT_SECRET in .env}
+      ALLOWED_ORIGIN: ${ALLOWED_ORIGIN:-http://localhost:3000}
+      AUTO_INIT_DB: "false"
+      AUTO_BACKUP_ON_BOOT: "false"
+      UPLOAD_DIR: /data/uploads/assignments
+    volumes:
+      - campusx_uploads:/data/uploads/assignments
+      - campusx_backups:/app/backups
+
+volumes:
+  campusx_mysql_data:
+  campusx_uploads:
+  campusx_backups:

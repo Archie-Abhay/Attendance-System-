@@ -23,6 +23,13 @@
     <nav class="navbar">
         <div class="navbar-content">
             <div class="navbar-brand">
+                <button id="sidebarToggleBtn" type="button" class="sidebar-toggle-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="portalSidebar">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
                 <span>CampusX</span>
                 <span class="badge badge-neutral ml-2">Department command center</span>
             </div>
@@ -40,20 +47,67 @@
         </div>
     </nav>
 
-    <!-- Main Content -->
-    <main class="main-container max-w-7xl">
+    <!-- Portal Shell: Left Sidebar + Focused Main Content -->
+    <div class="portal-shell">
+        <div id="sidebarBackdrop" class="portal-sidebar-backdrop"></div>
+        <aside id="portalSidebar" class="portal-sidebar" aria-label="HOD Navigation">
+            <div>
+                <div class="sidebar-section-label">Department Menu</div>
+                <nav class="sidebar-nav">
+                    <button type="button" id="tabAnalyticsBtn" class="sidebar-item active">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                        <span>Overview &amp; charts</span>
+                    </button>
+                    <button type="button" id="tabDefaultersBtn" class="sidebar-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                        <span>Defaulters &amp; PDF</span>
+                        <span id="sidebarDefaulterBadge" class="sidebar-badge">0</span>
+                    </button>
+                    <button type="button" id="tabFacultyBtn" class="sidebar-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                        <span>Faculty activity</span>
+                    </button>
+                    <button type="button" id="tabReportsBtn" class="sidebar-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                        <span>Attendance reports</span>
+                    </button>
+                    <button type="button" id="tabResetsBtn" class="sidebar-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                        <span>Password resets</span>
+                    </button>
+                    <button type="button" id="tabSetupBtn" class="sidebar-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+                        <span>Year setup &amp; Excel</span>
+                    </button>
+                </nav>
+            </div>
+            <div class="sidebar-footer">
+                <button type="button" id="sidebarFeedbackBtn" class="sidebar-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                    <span>Send feedback</span>
+                </button>
+            </div>
+        </aside>
 
-        <!-- Navigation Tabs -->
-        <div class="tabs-container">
-            <button id="tabAnalyticsBtn" class="tab-btn active">
-                Department analytics
-            </button>
-            <button id="tabReportsBtn" class="tab-btn">
-                Attendance reports and registers
-            </button>
+    <!-- Main Content -->
+    <main class="main-container portal-main max-w-7xl">
+
+        <!-- Shared Year Filter Bar (Overview, Defaulters, Faculty, Reports) -->
+        <div id="hodYearFilterCard" class="card card-body mb-6" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;">
+            <div>
+                <div class="text-sm font-bold text-primary">Academic year filter</div>
+                <div class="text-xs text-secondary">View metrics, defaulters, and faculty activity across all 4 years or a single year</div>
+            </div>
+            <div id="hodYearFilterBar" style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                <button type="button" class="btn btn-primary btn-sm hod-year-btn" data-year="">All Years</button>
+                <button type="button" class="btn btn-secondary btn-sm hod-year-btn" data-year="1">1st Year</button>
+                <button type="button" class="btn btn-secondary btn-sm hod-year-btn" data-year="2">2nd Year</button>
+                <button type="button" class="btn btn-secondary btn-sm hod-year-btn" data-year="3">3rd Year</button>
+                <button type="button" class="btn btn-secondary btn-sm hod-year-btn" data-year="4">4th Year</button>
+            </div>
         </div>
 
-        <!-- TAB 1: ANALYTICS -->
+        <!-- TAB 1: OVERVIEW & CHARTS -->
         <div id="analyticsTab" class="grid gap-6">
             <!-- Metrics Row -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -105,15 +159,23 @@
                     </div>
                 </div>
             </div>
+        </div>
 
-            <!-- Defaulters Table (<75%) -->
+        <!-- TAB 2: DEFAULTERS & NOTICE -->
+        <div id="defaultersTab" class="hidden grid gap-6">
+            <!-- Defaulters Table -->
             <div class="card">
                 <div class="card-header flex flex-wrap justify-between items-center gap-3">
                     <div>
-                        <h3 class="card-header-title">Attendance defaulters (below 75%)</h3>
-                        <p class="card-header-subtitle">Students falling below the mandatory attendance threshold</p>
+                        <h3 class="card-header-title">Attendance defaulters (below <span id="hodThresholdHeading">75</span>%)</h3>
+                        <p class="card-header-subtitle">Set custom percentage criteria (0-100%) to identify students and download notice</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
+                        <div style="display: inline-flex; align-items: center; gap: 0.4rem;">
+                            <label for="hodDefaulterThreshold" class="text-xs font-semibold text-secondary" style="white-space: nowrap;">Criteria (%):</label>
+                            <input type="number" id="hodDefaulterThreshold" min="0" max="100" step="1" value="75" class="form-control" style="width: 78px; padding: 4px 8px; font-size: 12px;">
+                            <button type="button" id="applyHodThresholdBtn" class="btn btn-secondary btn-sm">Apply</button>
+                        </div>
                         <button id="exportBackupBtn" class="btn btn-secondary btn-sm flex items-center gap-1.5" title="Download encrypted academic snapshot (JSON)">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                             <span>Export system backup</span>
@@ -144,7 +206,10 @@
                     </table>
                 </div>
             </div>
+        </div>
 
+        <!-- TAB 3: FACULTY ACTIVITY -->
+        <div id="facultyTab" class="hidden grid gap-6">
             <!-- Faculty Summary Table -->
             <div class="card">
                 <div class="card-header">
@@ -169,7 +234,77 @@
             </div>
         </div>
 
-        <!-- TAB 2: REPORTS & EDIT MODE -->
+        <!-- TAB 5: USER PASSWORD RESETS -->
+        <div id="resetsTab" class="hidden grid gap-6">
+            <!-- User Password Reset Card (HOD Support) -->
+            <div class="card">
+                <div class="card-header" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem;">
+                    <div>
+                        <h3 class="card-header-title">Reset student or faculty password</h3>
+                        <p class="card-header-subtitle">Only users with an active Reset Request (last 24h) can be reset</p>
+                    </div>
+                    <button type="button" id="refreshResetRequestsBtn" class="btn btn-secondary btn-sm">Refresh requests</button>
+                </div>
+                <div class="card-body">
+                    <div id="pendingResetRequestsBox" style="margin-bottom: 1.25rem;">
+                        <div class="text-xs font-bold text-primary uppercase tracking-wider mb-2">Pending reset requests (<span id="pendingResetCount">0</span>)</div>
+                        <div class="table-wrapper" style="max-height: 220px;">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Role</th>
+                                        <th>Roll no / Account email</th>
+                                        <th>Receive password on</th>
+                                        <th>Requested at</th>
+                                        <th class="text-center">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pendingResetRequestsBody">
+                                    <tr><td colspan="6" class="p-4 text-center text-xs text-muted">Loading requests...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <form id="hodResetUserPwdForm" class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+                        <div>
+                            <label class="form-label" for="resetTargetIdentifier">Roll number or email</label>
+                            <input type="text" id="resetTargetIdentifier" required placeholder="Select a request above or enter Roll / Email" class="form-control">
+                        </div>
+                        <div>
+                            <label class="form-label" for="resetTempPassword">Temporary password (min 8 chars)</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="resetTempPassword" required minlength="8" placeholder="Enter temporary password" class="form-control font-mono">
+                                <button type="button" id="generateTempPwdBtn" class="btn btn-secondary btn-sm whitespace-nowrap">Generate</button>
+                            </div>
+                        </div>
+                        <div>
+                            <button type="submit" id="hodResetPwdSubmitBtn" class="btn btn-primary w-full">Reset user password</button>
+                        </div>
+                    </form>
+                    <p id="hodResetPwdStatus" class="text-xs mt-3 hidden"></p>
+                    <div id="hodResetEmailActionBox" class="hidden" style="margin-top: 0.9rem; padding: 0.9rem; border: 1px solid rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.08); border-radius: var(--radius-md); display: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;">
+                        <div id="hodResetEmailSummary" class="text-xs font-semibold text-primary"></div>
+                        <div style="display: inline-flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;">
+                            <a id="hodSendResetGmailLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 0.45rem; text-decoration: none; white-space: nowrap;">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                                    <polyline points="22,6 12,13 2,6"></polyline>
+                                </svg>
+                                <span>Send via Gmail</span>
+                            </a>
+                            <a id="hodSendResetMailLink" href="#" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 0.45rem; text-decoration: none; white-space: nowrap;">
+                                <span>Open Mail App (Outlook)</span>
+                            </a>
+                            <button type="button" id="hodCopyResetCredsBtn" class="btn btn-secondary btn-sm" style="white-space: nowrap;">Copy details</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: REPORTS & EDIT MODE -->
         <div id="reportsTab" class="hidden grid gap-6">
             <!-- Filter Box -->
             <div class="card card-body">
@@ -228,12 +363,139 @@
             </div>
         </div>
 
+        <!-- TAB 3: YEAR SETUP & EXCEL IMPORT -->
+        <div id="setupTab" class="hidden grid gap-6">
+            <!-- Year Selector Card -->
+            <div class="card card-body" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;">
+                <div>
+                    <h3 class="text-base font-bold text-primary">Year-wise academic setup and Excel import</h3>
+                    <p class="text-xs text-secondary mt-1">Select a target year (1st to 4th) to upload student lists, assign teachers &amp; subjects, and download new login credentials.</p>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <label class="form-label" for="setupYearSelect" style="margin: 0; white-space: nowrap;">Target year:</label>
+                    <select id="setupYearSelect" class="form-control" style="min-width: 190px;">
+                        <option value="1">1st Year (Sem 1 &amp; 2)</option>
+                        <option value="2">2nd Year (Sem 3 &amp; 4)</option>
+                        <option value="3" selected>3rd Year (Sem 5 &amp; 6)</option>
+                        <option value="4">4th Year (Sem 7 &amp; 8)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Two Excel Upload Cards -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem;">
+                <!-- Card 1: Students Excel Import -->
+                <div class="card">
+                    <div class="card-header" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem;">
+                        <div>
+                            <h3 class="card-header-title">1. Upload students Excel</h3>
+                            <p class="card-header-subtitle">Populate students &amp; auto-enroll into selected year subjects</p>
+                        </div>
+                        <button type="button" id="downloadStudentTemplateBtn" class="btn btn-secondary btn-sm">Download template (.xlsx)</button>
+                    </div>
+                    <div class="card-body" style="display: grid; gap: 0.9rem;">
+                        <p class="text-xs text-secondary">
+                            Required columns: <span class="font-mono text-primary">roll_number, name, email</span>.
+                            Optional: <span class="font-mono">class, semester, phone, parent_name, parent_phone</span>.
+                        </p>
+                        <input type="file" id="studentExcelInput" accept=".xlsx,.xls,.csv" class="form-control">
+                        <div id="studentPreviewBox" class="hidden" style="border: 1px solid var(--border-main); border-radius: var(--radius-md); padding: 0.75rem; background: var(--bg-hover);">
+                            <div id="studentPreviewMeta" class="text-xs font-semibold text-primary mb-2"></div>
+                            <div class="table-wrapper" style="max-height: 180px;">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Roll</th>
+                                            <th>Name</th>
+                                            <th>Email</th>
+                                            <th>Class</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="studentPreviewBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;">
+                            <span id="studentImportStatus" class="text-xs text-secondary"></span>
+                            <button type="button" id="importStudentsBtn" class="btn btn-primary btn-sm" disabled>Import students</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Faculty & Subjects Excel Import -->
+                <div class="card">
+                    <div class="card-header" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem;">
+                        <div>
+                            <h3 class="card-header-title">2. Upload teachers &amp; subjects Excel</h3>
+                            <p class="card-header-subtitle">Assign multiple subjects to teachers for selected year</p>
+                        </div>
+                        <button type="button" id="downloadFacultyTemplateBtn" class="btn btn-secondary btn-sm">Download template (.xlsx)</button>
+                    </div>
+                    <div class="card-body" style="display: grid; gap: 0.9rem;">
+                        <p class="text-xs text-secondary">
+                            Required columns: <span class="font-mono text-primary">course_code, subject_name, faculty_name, faculty_email</span>.
+                            Optional: <span class="font-mono">semester</span>. (Same teacher email can appear on multiple rows.)
+                        </p>
+                        <input type="file" id="facultyExcelInput" accept=".xlsx,.xls,.csv" class="form-control">
+                        <div id="facultyPreviewBox" class="hidden" style="border: 1px solid var(--border-main); border-radius: var(--radius-md); padding: 0.75rem; background: var(--bg-hover);">
+                            <div id="facultyPreviewMeta" class="text-xs font-semibold text-primary mb-2"></div>
+                            <div class="table-wrapper" style="max-height: 180px;">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Code</th>
+                                            <th>Subject</th>
+                                            <th>Teacher</th>
+                                            <th>Email</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="facultyPreviewBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;">
+                            <span id="facultyImportStatus" class="text-xs text-secondary"></span>
+                            <button type="button" id="importFacultySubjectsBtn" class="btn btn-primary btn-sm" disabled>Import &amp; assign</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Year Subjects & Teachers Management Table -->
+            <div class="card">
+                <div class="card-header" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem;">
+                    <div>
+                        <h3 class="card-header-title">Year <span id="setupSubjectsYearLabel">3</span> subjects &amp; assigned teachers</h3>
+                        <p class="card-header-subtitle">One teacher can be assigned to multiple subjects across any year</p>
+                    </div>
+                    <button type="button" id="refreshSetupSubjectsBtn" class="btn btn-secondary btn-sm">Refresh list</button>
+                </div>
+                <div class="table-wrapper">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Course code</th>
+                                <th>Subject name</th>
+                                <th>Semester</th>
+                                <th>Assigned teachers</th>
+                                <th style="min-width: 260px;">Assign additional teacher</th>
+                            </tr>
+                        </thead>
+                        <tbody id="setupSubjectsTableBody">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
     </main>
+    </div>
 
     <!-- External Libraries: Chart.js, SheetJS (Excel) & html2pdf (PDF export) -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" integrity="sha384-vsrfeLOOY6KuIYKDlmVH5UiBmgIdB1oEf7p01YgWHuqmOHfZr374+odEv96n9tNC" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha384-Yv5O+t3uE3hunW8uyrbpPW3iw6/5/Y7HitWJBLgqfMoA36NogMmy+8wWZMpn3HWc" crossorigin="anonymous"></script>
     <script src="/js/utils.js"></script>
     <script src="/js/theme.js"></script>
     <script src="/js/hod.js"></script>

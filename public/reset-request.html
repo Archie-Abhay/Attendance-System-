@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Request Password Reset - CampusX</title>
+    <!-- Prevent theme flash before first paint -->
+    <script>
+        (function() {
+            const saved = localStorage.getItem('campusx_theme');
+            const systemPrefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const theme = saved || (systemPrefersDark ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/theme.js"></script>
+</head>
+
+<body>
+    <div class="login-container">
+        <div
+            style="max-width: 27rem; width: 100%; margin: 0 auto 12px auto; display: flex; justify-content: space-between; align-items: center;">
+            <a id="backToLoginLink" href="/login" class="btn-ghost"
+                style="font-size: var(--font-size-xs); font-weight: 600; display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: var(--radius-sm); text-decoration: none;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                <span>Return to sign in</span>
+            </a>
+
+            <button id="themeToggleBtn" type="button" class="theme-toggle-btn" aria-label="Toggle visual theme"
+                title="Toggle theme"></button>
+        </div>
+
+        <div class="login-card">
+            <div class="text-center mb-6">
+                <span id="resetDeptBadge" class="badge badge-neutral mb-2">Department of Information Technology</span>
+                <h1 class="text-2xl font-bold text-primary tracking-tight mb-1">Request Password Reset</h1>
+                <p class="text-xs text-secondary font-medium">
+                    Submit your account details and the email where you want the HOD to send your new temporary password
+                </p>
+            </div>
+
+            <form id="resetRequestForm">
+                <div class="form-group">
+                    <label class="form-label" for="reqRole">Role</label>
+                    <select id="reqRole" class="form-control" required>
+                        <option value="student">Student</option>
+                        <option value="faculty">Faculty member</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="reqIdentifier">Roll number or registered college email</label>
+                    <input type="text" id="reqIdentifier" required placeholder="Enter roll number or college email"
+                        class="form-control" autocomplete="username">
+                </div>
+
+                <div class="form-group mb-4">
+                    <label class="form-label" for="reqDeliveryEmail">Email to receive new password</label>
+                    <input type="email" id="reqDeliveryEmail" required
+                        placeholder="e.g. yourname@gmail.com"
+                        class="form-control" autocomplete="email">
+                    <p class="text-xs text-muted mt-1">
+                        HOD will share your temporary password on this email address after approval.
+                    </p>
+                </div>
+
+                <button type="submit" id="submitResetRequestBtn" class="btn btn-primary w-full mt-2">
+                    Submit reset request to HOD
+                </button>
+
+                <div class="mt-4">
+                    <div id="reqSuccessBox" class="alert alert-success hidden" role="status"></div>
+                    <p id="reqErrorBox" class="alert alert-error hidden" role="alert"></p>
+                </div>
+
+                <div style="margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid var(--border-main); text-align: center;">
+                    <a id="bottomBackToLoginBtn" href="/login" class="btn btn-secondary btn-sm w-full" style="display: inline-block; text-decoration: none;">
+                        Back to sign in page
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/js/reset-request.js"></script>
+</body>
+
+</html>

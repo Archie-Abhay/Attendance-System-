@@ -641,69 +641,6 @@ input[type="checkbox"], input[type="radio"] {
 }
 
 /* ======================================================== */
-/* TABS NAVIGATION                                          */
-/* ======================================================== */
-.tabs-container {
-  display: flex;
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-main);
-  border-radius: var(--radius-lg);
-  padding: 0.3rem;
-  margin-bottom: 1.5rem;
-  gap: 0.35rem;
-  overflow-x: auto;
-}
-
-.tab-btn {
-  flex: 1;
-  padding: 0.65rem 1rem;
-  text-align: center;
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  border-radius: var(--radius-md);
-  color: var(--text-secondary);
-  transition: var(--transition-theme);
-  white-space: nowrap;
-}
-
-.tab-btn:hover {
-  color: var(--text-primary);
-  background-color: var(--bg-hover);
-}
-
-.tab-btn.active {
-  background-color: var(--btn-primary-bg);
-  color: var(--btn-primary-text);
-}
-
-.tabs-simple {
-  display: flex;
-  border-bottom: 1px solid var(--border-main);
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-  overflow-x: auto;
-}
-
-.tab-simple-btn {
-  padding: 0.65rem 1rem;
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  color: var(--text-secondary);
-  border-bottom: 2px solid transparent;
-  transition: var(--transition-theme);
-  white-space: nowrap;
-}
-
-.tab-simple-btn:hover {
-  color: var(--text-primary);
-}
-
-.tab-simple-btn.active {
-  color: var(--text-primary);
-  border-bottom-color: var(--text-primary);
-}
-
-/* ======================================================== */
 /* TABLES                                                   */
 /* ======================================================== */
 .table-wrapper {
@@ -865,14 +802,10 @@ input[type="checkbox"], input[type="radio"] {
 }
 
 /* ======================================================== */
-/* PLAYING CARDS DECK (Student Dashboard Hub)               */
-/* ======================================================== */
-/* ======================================================== */
 /* Student Dashboard Module Cards                           */
 /* Clean, aligned cards with subtle hover pop-out           */
 /* ======================================================== */
-.module-cards-grid,
-.playing-cards-deck {
+.module-cards-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.25rem;
@@ -882,15 +815,13 @@ input[type="checkbox"], input[type="radio"] {
 }
 
 @media (max-width: 860px) {
-  .module-cards-grid,
-  .playing-cards-deck {
+  .module-cards-grid {
     grid-template-columns: 1fr;
     gap: 1rem;
   }
 }
 
-.module-card,
-.playing-card {
+.module-card {
   background: var(--bg-surface);
   border-radius: var(--radius-lg);
   border: 1px solid var(--border-main);
@@ -904,22 +835,19 @@ input[type="checkbox"], input[type="radio"] {
   padding: 1.5rem;
   user-select: none;
   overflow: hidden;
-  /* Fixed, upright, no rotation */
   transform: none;
   transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
 }
 
 /* Subtle, soft hover pop-out (no spinning, no heavy jump) */
-.module-card:hover,
-.playing-card:hover {
+.module-card:hover {
   transform: translateY(-3px);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
   border-color: var(--text-primary);
   z-index: 2;
 }
 
-[data-theme="light"] .module-card:hover,
-[data-theme="light"] .playing-card:hover {
+[data-theme="light"] .module-card:hover {
   box-shadow: 0 8px 24px rgba(65, 45, 21, 0.12);
 }
 
@@ -995,30 +923,8 @@ input[type="checkbox"], input[type="radio"] {
   color: var(--text-secondary);
 }
 
-.module-card:hover .module-card-arrow,
-.playing-card:hover .module-card-arrow {
+.module-card:hover .module-card-arrow {
   transform: translateX(4px);
-  color: var(--text-primary);
-}
-
-/* Fallback & compatibility styles for legacy classes */
-.card-left, .card-center, .card-right {
-  transform: none !important;
-}
-.card-inner-frame {
-  display: contents;
-}
-.card-corner {
-  display: none !important;
-}
-.card-action-bar {
-  border-top: 1px solid var(--border-subtle);
-  padding-top: 0.75rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: var(--font-size-xs);
-  font-weight: 600;
   color: var(--text-primary);
 }
 
@@ -1039,20 +945,6 @@ input[type="checkbox"], input[type="radio"] {
   .navbar-content {
     padding: 0 var(--space-3);
   }
-  .tabs-container {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-  .tabs-container::-webkit-scrollbar {
-    display: none;
-  }
-  .tab-btn {
-    white-space: nowrap;
-    padding: var(--space-2) var(--space-3);
-    font-size: var(--font-size-xs);
-    flex-shrink: 0;
-  }
   .card-header {
     padding: var(--space-3) var(--space-4);
   }
@@ -1062,5 +954,181 @@ input[type="checkbox"], input[type="radio"] {
   .table th, .table td {
     padding: 0.65rem 0.75rem;
     font-size: var(--font-size-xs);
+  }
+}
+
+/* ======================================================== */
+/* Portal Sidebar Shell & Navigation                        */
+/* ======================================================== */
+.sidebar-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-main);
+  background-color: var(--bg-hover);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: var(--transition-theme);
+  flex-shrink: 0;
+}
+.sidebar-toggle-btn:hover {
+  background-color: var(--btn-secondary-hover);
+}
+
+.portal-shell {
+  width: 100%;
+  max-width: 88rem;
+  margin: 0 auto;
+}
+
+.portal-sidebar {
+  position: fixed;
+  top: 4.25rem;
+  left: 0;
+  bottom: 0;
+  width: 260px;
+  z-index: 45;
+  background-color: var(--bg-surface);
+  border-right: 1px solid var(--border-main);
+  padding: 1rem 0.85rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  transform: translateX(-100%);
+  transition: transform 200ms ease, var(--transition-theme);
+}
+.portal-sidebar.open {
+  transform: translateX(0);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.portal-sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 4.25rem 0 0 0;
+  background: rgba(0, 0, 0, 0.52);
+  z-index: 40;
+}
+.portal-sidebar-backdrop.open {
+  display: block;
+}
+
+.sidebar-section-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  padding: 0 0.6rem;
+  margin-bottom: 0.25rem;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.sidebar-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.62rem 0.78rem;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+.sidebar-item svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+.sidebar-item:hover {
+  background-color: var(--bg-hover);
+  color: var(--text-primary);
+}
+.sidebar-item.active {
+  background-color: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+.sidebar-item.active svg {
+  opacity: 1;
+}
+
+.sidebar-badge {
+  margin-left: auto;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-main);
+  background: var(--bg-surface-elevated);
+  color: var(--text-primary);
+}
+.sidebar-item.active .sidebar-badge {
+  background: rgba(0, 0, 0, 0.15);
+  border-color: transparent;
+  color: var(--btn-primary-text);
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.portal-main {
+  min-width: 0;
+  width: 100%;
+}
+
+@media (min-width: 960px) {
+  .sidebar-toggle-btn {
+    display: none;
+  }
+  .portal-shell {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.5rem;
+    padding: 1.75rem 1.5rem 2.5rem;
+  }
+  .portal-sidebar {
+    position: sticky;
+    top: 5.5rem;
+    bottom: auto;
+    width: 248px;
+    flex-shrink: 0;
+    max-height: calc(100vh - 6.75rem);
+    border: 1px solid var(--border-main);
+    border-radius: var(--radius-lg);
+    transform: none !important;
+    box-shadow: var(--shadow-sm);
+    z-index: 20;
+  }
+  .portal-sidebar-backdrop {
+    display: none !important;
+  }
+  .portal-main {
+    flex: 1;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 }

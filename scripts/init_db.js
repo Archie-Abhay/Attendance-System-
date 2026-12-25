@@ -6,6 +6,100 @@ const fs = require('fs');
 const path = require('path');
 const db = require('../config/db');
 
+async function ensureColumn(table, column, alterSql) {
+    const [cols] = await db.query(
+        `SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ? LIMIT 1`,
+        [table, column]
+    );
+    if (cols.length > 0) return false;
+    await db.query(alterSql);
+    console.log(`[Migrate] Added ${table}.${column}`);
+    return true;
+}
+
+async function ensureIndex(table, indexName, colsSql) {
+    const [rows] = await db.query(`SHOW INDEX FROM \`${table}\` WHERE Key_name = ?`, [indexName]);
+    if (rows.length > 0) return false;
+    await db.query(`CREATE INDEX \`${indexName}\` ON \`${table}\` ${colsSql}`);
+    console.log(`[Migrate] Created ${table}.${indexName}`);
+    return true;
+}
+
+async function ensureTablesFromSchema() {
+    const schemaPath = path.join(__dirname, '..', 'schema.sql');
+    if (!fs.existsSync(schemaPath)) return false;
+    const schemaSql = fs.readFileSync(schemaPath, 'utf8');
+    const cleanSql = schemaSql
+        .split('\n')
+        .filter(line => !line.trim().startsWith('--'))
+        .join('\n');
+    const statements = cleanSql
+        .split(';')
+        .map(s => s.trim())
+        .filter(s => s.length > 0 && !s.toLowerCase().startsWith('create database') && !s.toLowerCase().startsWith('use '));
+
+    for (const statement of statements) {
+        try {
+            await db.query(statement);
+        } catch (err) {
+            console.warn('[Init] Table statement notice:', err.message);
+        }
+    }
+    return true;
+}
+
+async function ensureSchemaMigrations() {
+    try {
+        await db.query('SELECT 1');
+    } catch (connErr) {
+        console.warn('[Migrate] Database not reachable during migration check:', connErr.message);
+        return false;
+    }
+
+    await ensureTablesFromSchema();
+
+    try {
+        await ensureColumn('Users', 'must_change_password', 'ALTER TABLE Users ADD COLUMN must_change_password TINYINT(1) NOT NULL DEFAULT 0 AFTER semester');
+        await ensureColumn('Users', 'token_version', 'ALTER TABLE Users ADD COLUMN token_version INT NOT NULL DEFAULT 1 AFTER must_change_password');
+        const addedUserYear = await ensureColumn('Users', 'academic_year', 'ALTER TABLE Users ADD COLUMN academic_year TINYINT NULL AFTER semester');
+        if (addedUserYear) {
+            await db.query("UPDATE Users SET academic_year = 3 WHERE role = 'student' AND academic_year IS NULL");
+        }
+
+        const addedSubDept = await ensureColumn('Subjects', 'department', "ALTER TABLE Subjects ADD COLUMN department VARCHAR(50) NOT NULL DEFAULT 'IT' AFTER faculty_id");
+        if (addedSubDept) {
+            await db.query("UPDATE Users SET department = 'IT' WHERE department IS NULL OR department = ''");
+        }
+
+        const addedSubYear = await ensureColumn('Subjects', 'academic_year', 'ALTER TABLE Subjects ADD COLUMN academic_year TINYINT NOT NULL DEFAULT 1 AFTER department');
+        await ensureColumn('Subjects', 'semester', 'ALTER TABLE Subjects ADD COLUMN semester VARCHAR(20) DEFAULT NULL AFTER academic_year');
+        if (addedSubYear) {
+            await db.query("UPDATE Subjects SET academic_year = 3, semester = COALESCE(semester, '5th Sem') WHERE academic_year = 1");
+        }
+
+        await ensureColumn('Password_Reset_Requests', 'delivery_email', 'ALTER TABLE Password_Reset_Requests ADD COLUMN delivery_email VARCHAR(255) DEFAULT NULL AFTER department');
+
+        const indexes = [
+            ['Subjects', 'idx_subjects_dept', '(department)'],
+            ['Subjects', 'idx_subjects_dept_year', '(department, academic_year)'],
+            ['Users', 'idx_users_role_dept_roll', '(role, department, roll_number)'],
+            ['Users', 'idx_users_role_dept_year_roll', '(role, department, academic_year, roll_number)'],
+            ['Users', 'idx_users_roll', '(roll_number)'],
+            ['Attendance_Records', 'idx_att_subject_date_student', '(subject_id, date, student_id, status)'],
+            ['Assignments', 'idx_asgn_status_due', '(status, due_date)'],
+            ['Assignments', 'idx_asgn_faculty_created', '(faculty_id, created_at)']
+        ];
+        for (const [tbl, name, cols] of indexes) {
+            await ensureIndex(tbl, name, cols);
+        }
+        return true;
+    } catch (migErr) {
+        console.warn('[Migrate] Schema upgrade notice:', migErr.message);
+        return false;
+    }
+}
+
 async function runInit() {
     // Test connection first
     try {
@@ -16,30 +110,7 @@ async function runInit() {
         return false;
     }
 
-    // 1. Create Tables
-    const schemaPath = path.join(__dirname, '..', 'schema.sql');
-    if (!fs.existsSync(schemaPath)) return false;
-    const schemaSql = fs.readFileSync(schemaPath, 'utf8');
-
-    // Strip SQL comments first so statements aren't incorrectly filtered
-    const cleanSql = schemaSql
-        .split('\n')
-        .filter(line => !line.trim().startsWith('--'))
-        .join('\n');
-
-    const statements = cleanSql
-        .split(';')
-        .map(s => s.trim())
-        .filter(s => s.length > 0 && !s.toLowerCase().startsWith('create database') && !s.toLowerCase().startsWith('use '));
-
-    console.log(`[Init] Creating/verifying ${statements.length} tables in database...`);
-    for (const statement of statements) {
-        try {
-            await db.query(statement);
-        } catch (err) {
-            console.warn('[Init] Table statement notice:', err.message);
-        }
-    }
+    await ensureSchemaMigrations();
 
     // 2. Check if Users exist
     let userCount = 0;
@@ -162,4 +233,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { autoInitDatabase };
+module.exports = { autoInitDatabase, ensureSchemaMigrations };
