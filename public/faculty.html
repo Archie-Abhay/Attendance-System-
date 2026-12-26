@@ -32,6 +32,16 @@
                 <span class="badge badge-neutral ml-2">Faculty portal</span>
             </div>
             <div class="navbar-actions">
+                <div style="display: inline-flex; align-items: center; gap: 0.45rem;">
+                    <label for="facultyGlobalYearSelect" class="text-xs font-semibold text-secondary hidden md:inline" style="margin: 0; white-space: nowrap;">Active Year:</label>
+                    <select id="facultyGlobalYearSelect" class="form-control" style="padding: 4px 10px; font-size: 12px; font-weight: 600; min-width: 145px;" aria-label="Select active academic year">
+                        <option value="">-- Select Year --</option>
+                        <option value="1">1st Year</option>
+                        <option value="2">2nd Year</option>
+                        <option value="3">3rd Year</option>
+                        <option value="4">4th Year</option>
+                    </select>
+                </div>
                 <span id="welcomeName" class="welcome-text hidden sm:block"></span>
                 <button id="themeToggleBtn" class="theme-toggle-btn" type="button" aria-label="Toggle visual theme" title="Toggle theme">
                     <!-- Injected by theme.js -->
@@ -82,14 +92,13 @@
     <!-- Main Content -->
     <main class="main-container portal-main">
         
-        <!-- Academic Year Filter Bar -->
+        <!-- Academic Year Selector Bar (Mandatory before unlocking workspace) -->
         <div class="card card-body mb-4" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;">
             <div>
                 <div class="text-sm font-bold text-primary">Select academic year</div>
-                <div class="text-xs text-secondary">Filter your assigned subjects across 1st to 4th Year</div>
+                <div id="facultyAssignedYearsHint" class="text-xs text-secondary">Choose 1st to 4th Year (here or in the top-right corner) to load its subjects, students, and records</div>
             </div>
             <div id="facultyYearFilterBar" style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
-                <button type="button" class="btn btn-primary btn-sm fac-year-btn" data-year="">All Years</button>
                 <button type="button" class="btn btn-secondary btn-sm fac-year-btn" data-year="1">1st Year</button>
                 <button type="button" class="btn btn-secondary btn-sm fac-year-btn" data-year="2">2nd Year</button>
                 <button type="button" class="btn btn-secondary btn-sm fac-year-btn" data-year="3">3rd Year</button>
@@ -97,17 +106,39 @@
             </div>
         </div>
 
+        <!-- Lock Notice Until Year Is Chosen -->
+        <div id="facultyYearLockCard" class="card card-body text-center" style="padding: 2.5rem 1.5rem; margin-bottom: 1.5rem;">
+            <h2 class="text-lg font-bold text-primary mb-1">Academic Year Selection Required</h2>
+            <p class="text-xs text-secondary" style="max-width: 520px; margin: 0 auto;">
+                Select 1st, 2nd, 3rd, or 4th Year from the top-right Active Year selector (or the buttons above) to unlock Mark Attendance, Subject Register, Defaulters, Internal Marks, and Assignments. Switching year updates all portal data immediately.
+            </p>
+        </div>
+
+        <!-- Locked Workspace Wrapper (Unlocks once Year 1-4 is chosen) -->
+        <div id="facultyWorkspaceContent" class="hidden grid gap-6">
+
         <!-- Section 1: Mark Daily Attendance -->
         <div id="markAttendanceSection" class="grid gap-6">
             <!-- Controls Card -->
             <div class="card">
                 <div class="card-body">
-                    <h2 class="text-base font-semibold text-contrast mb-4">Select subject and date</h2>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                    <h2 class="text-base font-semibold text-contrast mb-1">1. Select year, subject, and date</h2>
+                    <p id="markYearHint" class="text-xs text-secondary mb-4">Select an academic year (1st to 4th Year) first to unlock assigned subjects and load students.</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+                        <div>
+                            <label class="form-label" for="markYearSelect">Academic year (Required)</label>
+                            <select id="markYearSelect" class="form-control">
+                                <option value="">-- Select Year First --</option>
+                                <option value="1">1st Year</option>
+                                <option value="2">2nd Year</option>
+                                <option value="3">3rd Year</option>
+                                <option value="4">4th Year</option>
+                            </select>
+                        </div>
                         <div>
                             <label class="form-label" for="classSelect">Subject or class</label>
-                            <select id="classSelect" class="form-control">
-                                <option value="">Select subject</option>
+                            <select id="classSelect" class="form-control" disabled>
+                                <option value="">Select year first</option>
                             </select>
                         </div>
                         <div>
@@ -115,7 +146,7 @@
                             <input type="date" id="attendanceDate" class="form-control">
                         </div>
                     </div>
-                    <button id="loadStudentsBtn" class="btn btn-primary w-full">
+                    <button id="loadStudentsBtn" class="btn btn-primary w-full" disabled>
                         Load students and register
                     </button>
                 </div>
@@ -582,6 +613,8 @@
                 </div>
             </div>
         </div>
+
+        </div> <!-- /#facultyWorkspaceContent -->
 
     </main>
     </div>

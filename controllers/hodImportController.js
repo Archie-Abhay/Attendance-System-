@@ -1,14 +1,7 @@
-const crypto = require('crypto');
 const bcrypt = require('bcrypt');
 const db = require('../config/db');
 const { logAuditEvent } = require('../utils/auditLogger');
 const { invalidateUserTokenVersion } = require('../utils/tokenVersionCache');
-
-function generateTempPassword() {
-    const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
-    const bytes = crypto.randomBytes(10);
-    return Array.from(bytes, b => alphabet[b % alphabet.length]).join('');
-}
 
 function parseStrictYear(raw) {
     const yr = Number(raw);
@@ -94,7 +87,7 @@ exports.importStudents = async (req, res) => {
         const ePh = emails.map(() => '?').join(',');
 
         const [existingUsers] = await connection.query(
-            `SELECT user_id, roll_number, email, role, department
+            `SELECT user_id, roll_number, email, role, department, academic_year
              FROM Users
              WHERE roll_number IN (${rPh}) OR email IN (${ePh})`,
             [...rolls, ...emails]
@@ -140,6 +133,12 @@ exports.importStudents = async (req, res) => {
                         message: `Student "${stu.roll_number}" belongs to department "${existing.department}".`
                     });
                 }
+                if (existing.academic_year && Number(existing.academic_year) !== academicYear) {
+                    await connection.rollback();
+                    return res.status(409).json({
+                        message: `Student "${stu.roll_number}" (${stu.email}) already belongs to Year ${existing.academic_year}. Year Setup entries are separated by year; edit or remove them from Year ${existing.academic_year} first.`
+                    });
+                }
 
                 await connection.execute(
                     `UPDATE Users
@@ -165,7 +164,7 @@ exports.importStudents = async (req, res) => {
                     status: 'Updated'
                 });
             } else {
-                const tempPwd = generateTempPassword();
+                const tempPwd = 'student123';
                 const hash = await bcrypt.hash(tempPwd, 10);
                 const [ins] = await connection.execute(
                     `INSERT INTO Users (name, email, password_hash, role, roll_number, department, class, semester, academic_year, must_change_password, token_version)
@@ -257,10 +256,121 @@ exports.importStudents = async (req, res) => {
 };
 
 /**
+ * POST /api/hod/import/faculty
+ * Bulk creates/updates department faculty accounts from Excel (department-wide, not year-bound).
+ * Default initial password is 'faculty123' (unless custom 8+ char password is supplied in Excel);
+ * must_change_password = 1 forces personal password change on first login.
+ */
+exports.importFacultyBatch = async (req, res) => {
+    const dept = req.user.department || 'IT';
+    const rows = req.body.faculty;
+
+    if (!Array.isArray(rows) || rows.length === 0) {
+        return res.status(400).json({ message: 'Faculty array is required and cannot be empty.' });
+    }
+    if (rows.length > 500) {
+        return res.status(400).json({ message: 'Maximum 500 faculty rows allowed per upload.' });
+    }
+
+    const cleanRows = [];
+    const seenEmails = new Set();
+    for (let i = 0; i < rows.length; i++) {
+        const r = rows[i] || {};
+        const name = String(r.name || r.faculty_name || '').trim();
+        const email = String(r.email || r.faculty_email || '').trim().toLowerCase();
+        const customPwd = typeof r.password === 'string' ? r.password.trim() : '';
+
+        if (!name || !email) {
+            return res.status(400).json({ message: `Row ${i + 1}: name and email are required.` });
+        }
+        if (name.length > 255 || email.length > 255 || !isValidEmail(email)) {
+            return res.status(400).json({ message: `Row ${i + 1}: invalid faculty name or email "${email}".` });
+        }
+        if (seenEmails.has(email)) {
+            return res.status(400).json({ message: `Row ${i + 1}: duplicate email "${email}" in spreadsheet.` });
+        }
+        if (customPwd && (customPwd.length < 8 || customPwd.length > 128)) {
+            return res.status(400).json({ message: `Row ${i + 1}: optional password for "${email}" must be 8 to 128 characters.` });
+        }
+        seenEmails.add(email);
+        cleanRows.push({ name, email, customPwd });
+    }
+
+    const connection = await db.getConnection();
+    await connection.beginTransaction();
+
+    try {
+        const emails = cleanRows.map(r => r.email);
+        const ph = emails.map(() => '?').join(',');
+        const [existingUsers] = await connection.query(
+            `SELECT user_id, name, email, role, department FROM Users WHERE email IN (${ph})`,
+            emails
+        );
+        const byEmail = new Map(existingUsers.map(u => [String(u.email).toLowerCase(), u]));
+
+        let createdCount = 0;
+        let updatedCount = 0;
+        const credentials = [];
+
+        for (const r of cleanRows) {
+            const existing = byEmail.get(r.email);
+            if (existing) {
+                if (existing.role !== 'faculty' || (existing.department || 'IT') !== dept) {
+                    await connection.rollback();
+                    return res.status(409).json({
+                        message: `Email "${r.email}" is already registered as ${existing.role} in ${existing.department || 'IT'}.`
+                    });
+                }
+                await connection.execute('UPDATE Users SET name = ? WHERE user_id = ?', [r.name, existing.user_id]);
+                updatedCount++;
+                credentials.push({
+                    name: r.name,
+                    email: r.email,
+                    department: dept,
+                    temp_password: '(Existing password kept)',
+                    status: 'Updated'
+                });
+            } else {
+                const tempPwd = r.customPwd || 'faculty123';
+                const hash = await bcrypt.hash(tempPwd, 10);
+                await connection.execute(
+                    `INSERT INTO Users (name, email, password_hash, role, department, academic_year, must_change_password, token_version)
+                     VALUES (?, ?, ?, 'faculty', ?, NULL, 1, 1)`,
+                    [r.name, r.email, hash, dept]
+                );
+                createdCount++;
+                credentials.push({
+                    name: r.name,
+                    email: r.email,
+                    department: dept,
+                    temp_password: tempPwd,
+                    status: 'Created'
+                });
+            }
+        }
+
+        await connection.commit();
+        logAuditEvent('HOD_IMPORT_FACULTY', req, { department: dept, createdCount, updatedCount });
+
+        res.json({
+            message: `Imported ${createdCount} new faculty and updated ${updatedCount} existing faculty in ${dept}.`,
+            createdCount,
+            updatedCount,
+            credentials
+        });
+    } catch (err) {
+        await connection.rollback();
+        console.error('Error importing department faculty:', err);
+        res.status(500).json({ message: 'Server error importing faculty batch' });
+    } finally {
+        connection.release();
+    }
+};
+
+/**
  * POST /api/hod/import/faculty-subjects
- * Bulk creates/reuses faculty accounts (1 teacher -> multiple subjects supported),
- * upserts subjects for a specific academic_year (1-4), links faculty_subjects,
- * and auto-enrolls existing students of that department & year.
+ * Populates/assigns subjects for a specific academic_year (1-4).
+ * Faculty accounts must be managed in Faculty Setup (or matched by existing email if faculty_email is supplied).
  */
 exports.importFacultySubjects = async (req, res) => {
     const dept = req.user.department || 'IT';
@@ -271,7 +381,7 @@ exports.importFacultySubjects = async (req, res) => {
         return res.status(400).json({ message: 'Valid academic_year (1 to 4) is required.' });
     }
     if (!Array.isArray(rows) || rows.length === 0) {
-        return res.status(400).json({ message: 'Mappings array is required and cannot be empty.' });
+        return res.status(400).json({ message: 'Subjects list is required and cannot be empty.' });
     }
     if (rows.length > 500) {
         return res.status(400).json({ message: 'Maximum 500 rows allowed per upload.' });
@@ -282,25 +392,28 @@ exports.importFacultySubjects = async (req, res) => {
         const r = rows[i] || {};
         const courseCode = String(r.course_code || '').trim().toUpperCase();
         const subjectName = String(r.subject_name || '').trim();
-        const facultyName = String(r.faculty_name || '').trim();
         const facultyEmail = String(r.faculty_email || '').trim().toLowerCase();
         const semester = String(r.semester || `${academicYear * 2 - 1}th Sem`).trim().slice(0, 20);
 
-        if (!courseCode || !subjectName || !facultyName || !facultyEmail) {
+        if (!courseCode || !subjectName) {
             return res.status(400).json({
-                message: `Row ${i + 1}: course_code, subject_name, faculty_name, and faculty_email are required.`
+                message: `Row ${i + 1}: course_code and subject_name are required.`
             });
         }
-        if (courseCode.length > 50 || subjectName.length > 255 || facultyName.length > 255 || !isValidEmail(facultyEmail)) {
+        if (courseCode.length > 50 || subjectName.length > 255) {
             return res.status(400).json({
-                message: `Row ${i + 1}: invalid course_code, subject_name, or faculty_email "${facultyEmail}".`
+                message: `Row ${i + 1}: invalid course_code or subject_name.`
+            });
+        }
+        if (facultyEmail && !isValidEmail(facultyEmail)) {
+            return res.status(400).json({
+                message: `Row ${i + 1}: invalid optional faculty_email "${facultyEmail}".`
             });
         }
 
         cleanMappings.push({
             course_code: courseCode,
             subject_name: subjectName,
-            faculty_name: facultyName,
             faculty_email: facultyEmail,
             semester
         });
@@ -310,56 +423,36 @@ exports.importFacultySubjects = async (req, res) => {
     await connection.beginTransaction();
 
     try {
-        const uniqueEmails = [...new Set(cleanMappings.map(m => m.faculty_email))];
-        const ePh = uniqueEmails.map(() => '?').join(',');
-        const [existingUsers] = await connection.query(
-            `SELECT user_id, name, email, role, department FROM Users WHERE email IN (${ePh})`,
-            uniqueEmails
-        );
-
+        const uniqueEmails = [...new Set(cleanMappings.map(m => m.faculty_email).filter(Boolean))];
         const facultyByEmail = new Map();
-        for (const u of existingUsers) {
-            if (u.role !== 'faculty') {
+        if (uniqueEmails.length > 0) {
+            const ePh = uniqueEmails.map(() => '?').join(',');
+            const [existingUsers] = await connection.query(
+                `SELECT user_id, name, email, role, department FROM Users WHERE email IN (${ePh})`,
+                uniqueEmails
+            );
+            for (const u of existingUsers) {
+                if (u.role !== 'faculty' || (u.department || 'IT') !== dept) {
+                    await connection.rollback();
+                    return res.status(400).json({
+                        message: `Email "${u.email}" belongs to a "${u.role}" account in "${u.department || 'IT'}" and cannot be assigned.`
+                    });
+                }
+                facultyByEmail.set(String(u.email).toLowerCase(), u);
+            }
+            const missingEmail = uniqueEmails.find(e => !facultyByEmail.has(e));
+            if (missingEmail) {
                 await connection.rollback();
                 return res.status(400).json({
-                    message: `Email "${u.email}" belongs to a "${u.role}" account and cannot be assigned as faculty.`
+                    message: `Faculty "${missingEmail}" does not exist in Faculty Setup. Add faculty in "Faculty setup" first, or leave faculty_email blank to assign later.`
                 });
             }
-            facultyByEmail.set(String(u.email).toLowerCase(), u);
-        }
-
-        let facultyCreated = 0;
-        let facultyReused = 0;
-        const credentials = [];
-
-        for (const email of uniqueEmails) {
-            if (facultyByEmail.has(email)) {
-                facultyReused++;
-                continue;
-            }
-            const sample = cleanMappings.find(m => m.faculty_email === email);
-            const tempPwd = generateTempPassword();
-            const hash = await bcrypt.hash(tempPwd, 10);
-            const [ins] = await connection.execute(
-                `INSERT INTO Users (name, email, password_hash, role, department, academic_year, must_change_password, token_version)
-                 VALUES (?, ?, ?, 'faculty', ?, NULL, 1, 1)`,
-                [sample.faculty_name, email, hash, dept]
-            );
-            facultyByEmail.set(email, { user_id: ins.insertId, name: sample.faculty_name, email });
-            facultyCreated++;
-            credentials.push({
-                name: sample.faculty_name,
-                email,
-                department: dept,
-                temp_password: tempPwd,
-                status: 'Created'
-            });
         }
 
         const uniqueCodes = [...new Set(cleanMappings.map(m => m.course_code))];
         const cPh = uniqueCodes.map(() => '?').join(',');
         const [existingSubjects] = await connection.query(
-            `SELECT subject_id, course_code, department, faculty_id FROM Subjects WHERE course_code IN (${cPh})`,
+            `SELECT subject_id, course_code, department, academic_year, faculty_id FROM Subjects WHERE course_code IN (${cPh})`,
             uniqueCodes
         );
         const subjectByCode = new Map();
@@ -370,6 +463,12 @@ exports.importFacultySubjects = async (req, res) => {
                     message: `Course code "${s.course_code}" already belongs to department "${s.department}".`
                 });
             }
+            if (s.academic_year && Number(s.academic_year) !== academicYear) {
+                await connection.rollback();
+                return res.status(409).json({
+                    message: `Course code "${s.course_code}" already exists in Year ${s.academic_year}. Each academic year has separate subjects; use a unique course code for Year ${academicYear}.`
+                });
+            }
             subjectByCode.set(String(s.course_code).toUpperCase(), s);
         }
 
@@ -377,7 +476,8 @@ exports.importFacultySubjects = async (req, res) => {
         const linkPairs = [];
 
         for (const m of cleanMappings) {
-            const fac = facultyByEmail.get(m.faculty_email);
+            const fac = m.faculty_email ? facultyByEmail.get(m.faculty_email) : null;
+            const facId = fac ? fac.user_id : null;
             let sub = subjectByCode.get(m.course_code);
 
             if (sub) {
@@ -385,21 +485,23 @@ exports.importFacultySubjects = async (req, res) => {
                     `UPDATE Subjects
                      SET subject_name = ?, academic_year = ?, semester = ?, faculty_id = COALESCE(faculty_id, ?)
                      WHERE subject_id = ?`,
-                    [m.subject_name, academicYear, m.semester, fac.user_id, sub.subject_id]
+                    [m.subject_name, academicYear, m.semester, facId, sub.subject_id]
                 );
-                if (!sub.faculty_id) sub.faculty_id = fac.user_id;
+                if (!sub.faculty_id && facId) sub.faculty_id = facId;
             } else {
                 const [insSub] = await connection.execute(
                     `INSERT INTO Subjects (course_code, subject_name, faculty_id, department, academic_year, semester)
                      VALUES (?, ?, ?, ?, ?, ?)`,
-                    [m.course_code, m.subject_name, fac.user_id, dept, academicYear, m.semester]
+                    [m.course_code, m.subject_name, facId, dept, academicYear, m.semester]
                 );
-                sub = { subject_id: insSub.insertId, course_code: m.course_code, faculty_id: fac.user_id };
+                sub = { subject_id: insSub.insertId, course_code: m.course_code, faculty_id: facId };
                 subjectByCode.set(m.course_code, sub);
             }
 
             touchedSubjectIds.add(sub.subject_id);
-            linkPairs.push([fac.user_id, sub.subject_id]);
+            if (facId) {
+                linkPairs.push([facId, sub.subject_id]);
+            }
         }
 
         if (linkPairs.length > 0) {
@@ -440,23 +542,18 @@ exports.importFacultySubjects = async (req, res) => {
 
         await connection.commit();
 
-        logAuditEvent('HOD_IMPORT_FACULTY_SUBJECTS', req, {
+        logAuditEvent('HOD_IMPORT_SUBJECTS', req, {
             department: dept,
             academicYear,
-            facultyCreated,
-            facultyReused,
             subjectsCount: touchedSubjectIds.size,
             mappingRows: cleanMappings.length
         });
 
         res.json({
-            message: `Processed ${touchedSubjectIds.size} Year ${academicYear} subject(s) across ${uniqueEmails.length} faculty member(s).`,
+            message: `Processed ${touchedSubjectIds.size} Year ${academicYear} subject(s) (${yearStudents.length} Year ${academicYear} student(s) enrolled).`,
             academic_year: academicYear,
-            facultyCreated,
-            facultyReused,
             subjectsProcessed: touchedSubjectIds.size,
-            enrolledStudentsCount: yearStudents.length,
-            credentials
+            enrolledStudentsCount: yearStudents.length
         });
     } catch (err) {
         await connection.rollback();
@@ -633,7 +730,7 @@ exports.createManualFaculty = async (req, res) => {
             });
         }
 
-        const tempPassword = customPassword || generateTempPassword();
+        const tempPassword = customPassword || 'faculty123';
         const hash = await bcrypt.hash(tempPassword, 10);
         const [ins] = await db.execute(
             `INSERT INTO Users (name, email, password_hash, role, department, academic_year, must_change_password, token_version)
@@ -650,6 +747,55 @@ exports.createManualFaculty = async (req, res) => {
     } catch (err) {
         console.error('Error creating manual faculty:', err);
         res.status(500).json({ message: 'Server error creating faculty member' });
+    }
+};
+
+/**
+ * PUT /api/hod/faculty/:faculty_id
+ * Edits a department faculty member's name or email.
+ */
+exports.updateManualFaculty = async (req, res) => {
+    const dept = req.user.department || 'IT';
+    const facultyId = Number(req.params.faculty_id);
+    const name = String(req.body.name || '').trim();
+    const email = String(req.body.email || '').trim().toLowerCase();
+
+    if (!Number.isInteger(facultyId) || facultyId <= 0) {
+        return res.status(400).json({ message: 'Valid faculty_id is required.' });
+    }
+    if (!name || !email || name.length > 255 || email.length > 255 || !isValidEmail(email)) {
+        return res.status(400).json({ message: 'Valid faculty name and email address are required.' });
+    }
+
+    try {
+        const [rows] = await db.execute(
+            "SELECT user_id, role, department FROM Users WHERE user_id = ? LIMIT 1",
+            [facultyId]
+        );
+        if (rows.length === 0 || rows[0].role !== 'faculty') {
+            return res.status(404).json({ message: 'Faculty member not found.' });
+        }
+        if ((rows[0].department || 'IT') !== dept) {
+            return res.status(403).json({ message: 'Forbidden: Faculty belongs to another department.' });
+        }
+
+        const [conflicts] = await db.execute(
+            'SELECT user_id FROM Users WHERE email = ? AND user_id != ? LIMIT 1',
+            [email, facultyId]
+        );
+        if (conflicts.length > 0) {
+            return res.status(409).json({ message: `Email "${email}" is already used by another account.` });
+        }
+
+        await db.execute('UPDATE Users SET name = ?, email = ? WHERE user_id = ?', [name, email, facultyId]);
+        logAuditEvent('HOD_UPDATE_FACULTY', req, { facultyId, department: dept });
+        res.json({
+            message: `Faculty "${name}" updated successfully.`,
+            faculty: { user_id: facultyId, name, email, department: dept }
+        });
+    } catch (err) {
+        console.error('Error updating faculty:', err);
+        res.status(500).json({ message: 'Server error updating faculty' });
     }
 };
 
@@ -681,13 +827,13 @@ exports.createManualSubject = async (req, res) => {
 
     try {
         const [dup] = await connection.execute(
-            'SELECT subject_id, department FROM Subjects WHERE course_code = ? LIMIT 1',
+            'SELECT subject_id, department, academic_year FROM Subjects WHERE course_code = ? LIMIT 1',
             [courseCode]
         );
         if (dup.length > 0) {
             await connection.rollback();
             return res.status(409).json({
-                message: `Course code "${courseCode}" already exists (${dup[0].department || 'IT'}).`
+                message: `Course code "${courseCode}" already exists in Year ${dup[0].academic_year || '?'} (${dup[0].department || 'IT'}). Use a unique course code for Year ${academicYear}.`
             });
         }
 
@@ -840,7 +986,7 @@ exports.createManualStudent = async (req, res) => {
             });
         }
 
-        const tempPwd = generateTempPassword();
+        const tempPwd = 'student123';
         const hash = await bcrypt.hash(tempPwd, 10);
         const [ins] = await connection.execute(
             `INSERT INTO Users (name, email, password_hash, role, roll_number, department, class, semester, academic_year, must_change_password, token_version)

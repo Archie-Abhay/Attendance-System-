@@ -12,6 +12,7 @@ const studentController = require('./controllers/studentController');
 const facultyController = require('./controllers/facultyController');
 const hodController = require('./controllers/hodController');
 const hodImportController = require('./controllers/hodImportController');
+const hodVaultController = require('./controllers/hodVaultController');
 const assignmentController = require('./controllers/assignmentController');
 const backupController = require('./controllers/backupController');
 const { autoInitDatabase, ensureSchemaMigrations } = require('./scripts/init_db');
@@ -195,6 +196,8 @@ app.get('/api/hod/subjects', verifyToken, isHOD, hodController.getSubjects);
 app.post('/api/hod/subjects', verifyToken, isHOD, hodImportController.createManualSubject);
 app.get('/api/hod/faculty', verifyToken, isHOD, hodController.getDepartmentFaculty);
 app.post('/api/hod/faculty', verifyToken, isHOD, hodImportController.createManualFaculty);
+app.put('/api/hod/faculty/:faculty_id', verifyToken, isHOD, hodImportController.updateManualFaculty);
+app.post('/api/hod/import/faculty', verifyToken, isHOD, hodImportController.importFacultyBatch);
 app.get('/api/hod/students', verifyToken, isHOD, hodImportController.getDepartmentStudents);
 app.get('/api/hod/students/bin', verifyToken, isHOD, hodImportController.getStudentBin);
 app.post('/api/hod/students/bin/:bin_id/restore', verifyToken, isHOD, hodImportController.restoreStudentFromBin);
@@ -211,6 +214,13 @@ app.post('/api/hod/import/students', verifyToken, isHOD, hodImportController.imp
 app.post('/api/hod/import/faculty-subjects', verifyToken, isHOD, hodImportController.importFacultySubjects);
 app.post('/api/hod/subjects/:subject_id/faculty', verifyToken, isHOD, hodImportController.assignFacultyToSubject);
 app.delete('/api/hod/subjects/:subject_id/faculty/:faculty_id', verifyToken, isHOD, hodImportController.removeFacultyFromSubject);
+app.get('/api/hod/vault/summary', verifyToken, isHOD, hodVaultController.getVaultSummary);
+app.get('/api/hod/vault/export', verifyToken, isHOD, hodVaultController.exportScopedVault);
+app.post('/api/hod/vault/remove', verifyToken, isHOD, hodVaultController.removeScopedVault);
+app.get('/api/hod/vault/bin/:bin_id/download', verifyToken, isHOD, hodVaultController.downloadVaultBinItem);
+app.post('/api/hod/vault/bin/:bin_id/restore', verifyToken, isHOD, hodVaultController.restoreVaultBinItem);
+app.delete('/api/hod/vault/bin/:bin_id', verifyToken, isHOD, hodVaultController.purgeVaultBinItem);
+app.post('/api/hod/vault/restore-file', verifyToken, isHOD, hodVaultController.restoreFromUploadedFile);
 app.get('/api/backup/export', verifyToken, isHOD, backupController.exportBackup);
 
 

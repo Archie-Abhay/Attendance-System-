@@ -6,6 +6,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     let currentStudents = [];
     let registerData = null;
+    let currentMarksStudents = [];
+    let currentMarksSubjectId = null;
+    let currentReviewAssignmentId = null;
     let selectedFacultyThreshold = 75;
     let currentRegStartDate = '';
     let currentRegEndDate = '';
@@ -155,25 +158,136 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     let allAssignedClasses = [];
     let selectedFacultyYear = '';
+    const facultyGlobalYearSelect = document.getElementById('facultyGlobalYearSelect');
+    const facultyYearLockCard = document.getElementById('facultyYearLockCard');
+    const facultyWorkspaceContent = document.getElementById('facultyWorkspaceContent');
+    const facultyAssignedYearsHint = document.getElementById('facultyAssignedYearsHint');
+    const markYearSelect = document.getElementById('markYearSelect');
+    const markClassSelect = document.getElementById('classSelect');
+    const loadStudentsBtn = document.getElementById('loadStudentsBtn');
+    const markYearHint = document.getElementById('markYearHint');
 
-    function populateFacultySubjectDropdowns(yearFilter = '') {
+    function resetAllSectionsForYearChange() {
+        currentStudents = [];
+        registerData = null;
+        currentMarksStudents = [];
+        currentMarksSubjectId = null;
+        currentReviewAssignmentId = null;
+
+        const attArea = document.getElementById('attendanceArea');
+        const studentsTbody = document.getElementById('studentsList');
+        if (attArea) attArea.classList.add('hidden');
+        if (studentsTbody) studentsTbody.innerHTML = '';
+
+        const regArea = document.getElementById('registerArea');
+        if (regArea) regArea.classList.add('hidden');
+
+        const defBody = document.getElementById('facDefaulterTableBody');
+        if (defBody) {
+            defBody.innerHTML = '<tr><td colspan="6" class="text-center p-6 text-muted">Select a subject and click Load / Refresh Defaulters to view attendance below the criteria.</td></tr>';
+        }
+        const badgeEl = document.getElementById('facDefaulterCountBadge');
+        if (badgeEl) badgeEl.textContent = '0 defaulters';
+        const sideBadgeEl = document.getElementById('facSidebarDefaulterBadge');
+        if (sideBadgeEl) sideBadgeEl.textContent = '0';
+
+        const mArea = document.getElementById('marksArea');
+        if (mArea) mArea.classList.add('hidden');
+
+        const reviewCard = document.getElementById('submissionsReviewCard');
+        if (reviewCard) reviewCard.classList.add('hidden');
+    }
+
+    function populateMarkAttendanceSubjects(yearValue, autoLoadStudents = false) {
+        if (!markClassSelect) return;
+        const yr = String(yearValue || '').trim();
+        currentStudents = [];
+        const attArea = document.getElementById('attendanceArea');
+        const tbody = document.getElementById('studentsList');
+        if (attArea) attArea.classList.add('hidden');
+        if (tbody) tbody.innerHTML = '';
+
+        markClassSelect.innerHTML = '';
+
+        if (!yr) {
+            markClassSelect.disabled = true;
+            if (loadStudentsBtn) loadStudentsBtn.disabled = true;
+            const opt = document.createElement('option');
+            opt.value = '';
+            opt.textContent = 'Select year first';
+            markClassSelect.appendChild(opt);
+            if (markYearHint) {
+                markYearHint.textContent = 'Select an academic year (1st to 4th Year) first to unlock assigned subjects and load students.';
+            }
+            return;
+        }
+
+        const yearSubjects = allAssignedClasses.filter(c => String(c.academic_year || '') === yr);
+        if (yearSubjects.length === 0) {
+            markClassSelect.disabled = true;
+            if (loadStudentsBtn) loadStudentsBtn.disabled = true;
+            const opt = document.createElement('option');
+            opt.value = '';
+            opt.textContent = `No subjects assigned in Year ${yr}`;
+            markClassSelect.appendChild(opt);
+            if (markYearHint) {
+                markYearHint.textContent = `No subjects are assigned to you in Year ${yr}. Select another year or contact HOD.`;
+            }
+            return;
+        }
+
+        markClassSelect.disabled = false;
+        if (loadStudentsBtn) loadStudentsBtn.disabled = false;
+        const defaultOpt = document.createElement('option');
+        defaultOpt.value = '';
+        defaultOpt.textContent = `Select Year ${yr} subject`;
+        markClassSelect.appendChild(defaultOpt);
+
+        yearSubjects.forEach(c => {
+            const opt = document.createElement('option');
+            opt.value = c.subject_id;
+            opt.textContent = `Yr ${c.academic_year} • ${c.course_code} - ${c.subject_name}`;
+            markClassSelect.appendChild(opt);
+        });
+
+        markClassSelect.value = String(yearSubjects[0].subject_id);
+        if (markYearHint) {
+            markYearHint.textContent = `Year ${yr} active (${yearSubjects.length} subject${yearSubjects.length === 1 ? '' : 's'}). Switching year updates all dashboard data immediately.`;
+        }
+        if (autoLoadStudents && dateInput && dateInput.value) {
+            loadClassStudents();
+        }
+    }
+
+    function populateFacultySubjectDropdowns(yearFilter = '', autoLoadMarkStudents = false) {
         const filtered = yearFilter
             ? allAssignedClasses.filter(c => String(c.academic_year || '') === String(yearFilter))
-            : allAssignedClasses;
+            : [];
 
-        const dropdownIds = ['classSelect', 'regClassSelect', 'defClassSelect', 'marksClassSelect', 'asgnSubjectSelect'];
+        const activeMarkYear = yearFilter || '';
+        populateMarkAttendanceSubjects(activeMarkYear, autoLoadMarkStudents);
+
+        const dropdownIds = ['regClassSelect', 'defClassSelect', 'marksClassSelect', 'asgnSubjectSelect'];
         dropdownIds.forEach(id => {
             const sel = document.getElementById(id);
             if (!sel) return;
-            const prevVal = sel.value;
             const placeholderText = sel.options[0] ? sel.options[0].textContent : 'Select subject';
             sel.innerHTML = `<option value="">${escapeHtml(placeholderText)}</option>`;
+
+            if (!yearFilter) {
+                const emptyOpt = document.createElement('option');
+                emptyOpt.value = '';
+                emptyOpt.disabled = true;
+                emptyOpt.textContent = 'Select academic year first';
+                sel.appendChild(emptyOpt);
+                return;
+            }
 
             if (filtered.length === 0) {
                 const emptyOpt = document.createElement('option');
                 emptyOpt.value = '';
                 emptyOpt.disabled = true;
-                emptyOpt.textContent = yearFilter ? `No subjects assigned in Year ${yearFilter}` : 'No subjects assigned';
+                emptyOpt.textContent = `No subjects assigned in Year ${yearFilter}`;
                 sel.appendChild(emptyOpt);
                 return;
             }
@@ -185,63 +299,111 @@ document.addEventListener('DOMContentLoaded', async () => {
                 opt.textContent = `${yrPrefix}${c.course_code} - ${c.subject_name}`;
                 sel.appendChild(opt);
             });
+        });
+    }
 
-            if (prevVal && filtered.some(c => String(c.subject_id) === String(prevVal))) {
-                sel.value = prevVal;
-            } else if (prevVal) {
-                if (id === 'classSelect') {
-                    currentStudents = [];
-                    const attArea = document.getElementById('attendanceArea');
-                    if (attArea) attArea.classList.add('hidden');
-                } else if (id === 'regClassSelect' || id === 'defClassSelect') {
-                    registerData = null;
-                    const regArea = document.getElementById('registerArea');
-                    if (regArea) regArea.classList.add('hidden');
-                    const defBody = document.getElementById('facDefaulterTableBody');
-                    if (defBody) {
-                        defBody.innerHTML = '<tr><td colspan="6" class="text-center p-6 text-muted">Select a subject and click Load / Refresh Defaulters to view attendance below the criteria.</td></tr>';
-                    }
-                    const badgeEl = document.getElementById('facDefaulterCountBadge');
-                    if (badgeEl) badgeEl.textContent = '0 defaulters';
-                    const sideBadgeEl = document.getElementById('facSidebarDefaulterBadge');
-                    if (sideBadgeEl) sideBadgeEl.textContent = '0';
-                } else if (id === 'marksClassSelect') {
-                    currentMarksStudents = [];
-                    currentMarksSubjectId = null;
-                    const mArea = document.getElementById('marksArea');
-                    if (mArea) mArea.classList.add('hidden');
-                }
+    function setActiveFacultyYear(rawYear) {
+        const yr = ['1', '2', '3', '4'].includes(String(rawYear || '').trim()) ? String(rawYear).trim() : '';
+        selectedFacultyYear = yr;
+
+        if (facultyGlobalYearSelect && facultyGlobalYearSelect.value !== yr) {
+            facultyGlobalYearSelect.value = yr;
+        }
+        if (markYearSelect && markYearSelect.value !== yr) {
+            markYearSelect.value = yr;
+        }
+        document.querySelectorAll('.fac-year-btn').forEach(b => {
+            b.className = (b.dataset.year || '') === yr && yr !== ''
+                ? 'btn btn-primary btn-sm fac-year-btn'
+                : 'btn btn-secondary btn-sm fac-year-btn';
+        });
+
+        resetAllSectionsForYearChange();
+
+        if (!yr) {
+            if (facultyYearLockCard) facultyYearLockCard.classList.remove('hidden');
+            if (facultyWorkspaceContent) facultyWorkspaceContent.classList.add('hidden');
+            populateFacultySubjectDropdowns('', false);
+            return;
+        }
+
+        if (facultyYearLockCard) facultyYearLockCard.classList.add('hidden');
+        if (facultyWorkspaceContent) facultyWorkspaceContent.classList.remove('hidden');
+
+        populateFacultySubjectDropdowns(yr, true);
+
+        const yearSubjects = allAssignedClasses.filter(c => String(c.academic_year || '') === yr);
+        if (currentTabName === 'register' && yearSubjects.length > 0) {
+            const regSel = document.getElementById('regClassSelect');
+            if (regSel) {
+                regSel.value = String(yearSubjects[0].subject_id);
+                loadSubjectRegister('register');
+            }
+        } else if (currentTabName === 'defaulters' && yearSubjects.length > 0) {
+            const defSel = document.getElementById('defClassSelect');
+            if (defSel) {
+                defSel.value = String(yearSubjects[0].subject_id);
+                loadSubjectRegister('defaulters');
+            }
+        } else if (currentTabName === 'assignments') {
+            loadFacultyAssignments();
+        }
+    }
+
+    document.querySelectorAll('.fac-year-btn').forEach(btn => {
+        btn.addEventListener('click', () => setActiveFacultyYear(btn.dataset.year || ''));
+    });
+
+    if (facultyGlobalYearSelect) {
+        facultyGlobalYearSelect.addEventListener('change', () => setActiveFacultyYear(facultyGlobalYearSelect.value));
+    }
+
+    if (markYearSelect) {
+        markYearSelect.addEventListener('change', () => setActiveFacultyYear(markYearSelect.value));
+    }
+
+    if (markClassSelect) {
+        markClassSelect.addEventListener('change', () => {
+            if (!selectedFacultyYear || !markClassSelect.value) {
+                currentStudents = [];
+                const attArea = document.getElementById('attendanceArea');
+                if (attArea) attArea.classList.add('hidden');
+                if (loadStudentsBtn) loadStudentsBtn.disabled = !markClassSelect.value;
+                return;
+            }
+            if (loadStudentsBtn) loadStudentsBtn.disabled = false;
+            if (dateInput && dateInput.value) {
+                loadClassStudents();
             }
         });
     }
 
-    document.querySelectorAll('.fac-year-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            selectedFacultyYear = btn.dataset.year || '';
-            document.querySelectorAll('.fac-year-btn').forEach(b => {
-                b.className = (b.dataset.year || '') === selectedFacultyYear
-                    ? 'btn btn-primary btn-sm fac-year-btn'
-                    : 'btn btn-secondary btn-sm fac-year-btn';
-            });
-            populateFacultySubjectDropdowns(selectedFacultyYear);
-            if (currentTabName === 'assignments') {
-                loadFacultyAssignments();
+    if (dateInput) {
+        dateInput.addEventListener('change', () => {
+            if (selectedFacultyYear && markClassSelect && markClassSelect.value && dateInput.value) {
+                loadClassStudents();
             }
         });
-    });
+    }
 
-    // Load assigned classes
+    // Load assigned classes and show available assigned years hint (keep workspace locked until Year selected)
     try {
         const res = await fetchWithAuth('/api/faculty/classes');
         const classes = await res.json();
         allAssignedClasses = Array.isArray(classes) ? classes : [];
-        populateFacultySubjectDropdowns(selectedFacultyYear);
+        const assignedYears = [...new Set(allAssignedClasses.map(c => Number(c.academic_year)).filter(y => y >= 1 && y <= 4))].sort();
+        if (facultyAssignedYearsHint) {
+            facultyAssignedYearsHint.textContent = assignedYears.length > 0
+                ? `Select 1st to 4th Year first to unlock dashboard (Your assigned years: ${assignedYears.map(y => `Year ${y}`).join(', ')})`
+                : 'No subjects assigned yet. Select any year or contact your HOD.';
+        }
+        setActiveFacultyYear('');
     } catch (err) {
         console.error(err);
         alert('Error loading assigned classes');
     }
 
-    document.getElementById('loadStudentsBtn').addEventListener('click', loadClassStudents);
+    if (loadStudentsBtn) loadStudentsBtn.addEventListener('click', loadClassStudents);
 
     const loadRegBtn = document.getElementById('loadRegisterBtn');
     if (loadRegBtn) loadRegBtn.addEventListener('click', () => loadSubjectRegister('register'));
@@ -309,15 +471,23 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
     async function loadClassStudents() {
+        const yr = markYearSelect ? markYearSelect.value : '';
         const subject_id = document.getElementById('classSelect').value;
         const date = document.getElementById('attendanceDate').value;
 
-        if (!subject_id) return alert('Please select a class');
+        if (!yr) {
+            const attArea = document.getElementById('attendanceArea');
+            if (attArea) attArea.classList.add('hidden');
+            return alert('Please select an academic year (1st to 4th Year) first.');
+        }
+        if (!subject_id) return alert('Please select a subject for Year ' + yr);
         if (!date) return alert('Please select a date');
 
         try {
             const res = await fetchWithAuth(`/api/faculty/classes/${subject_id}/students?date=${date}`);
-            currentStudents = await res.json();
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.message || 'Failed to load class roster');
+            currentStudents = Array.isArray(data) ? data : [];
 
             const classSelect = document.getElementById('classSelect');
             const selectedText = classSelect.options[classSelect.selectedIndex].text;
@@ -327,7 +497,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             document.getElementById('attendanceArea').classList.remove('hidden');
         } catch (err) {
             console.error(err);
-            alert('Failed to load class roster');
+            alert('Failed to load class roster: ' + err.message);
         }
     }
 
@@ -660,9 +830,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     // ==========================================
     // Internal Marks Management (CT & TA)
     // ==========================================
-    let currentMarksStudents = [];
-    let currentMarksSubjectId = null;
-
     const loadMarksBtn = document.getElementById('loadMarksBtn');
     const marksClassSelect = document.getElementById('marksClassSelect');
     const marksArea = document.getElementById('marksArea');
@@ -1406,8 +1573,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (refreshAssignmentsBtn) {
         refreshAssignmentsBtn.addEventListener('click', loadFacultyAssignments);
     }
-
-    let currentReviewAssignmentId = null;
 
     async function loadFacultyAssignments() {
         const tbody = document.getElementById('facultyAssignmentsTableBody');

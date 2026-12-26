@@ -75,9 +75,18 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                         <span>Password resets</span>
                     </button>
+                    <button type="button" id="tabFacSetupBtn" class="sidebar-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="19" y1="8" x2="19" y2="14"></line><line x1="22" y1="11" x2="16" y2="11"></line></svg>
+                        <span>Faculty setup &amp; Excel</span>
+                    </button>
                     <button type="button" id="tabSetupBtn" class="sidebar-item">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
                         <span>Year setup &amp; Excel</span>
+                    </button>
+                    <button type="button" id="tabVaultBtn" class="sidebar-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+                        <span>Data vault &amp; archive</span>
+                        <span id="sidebarVaultBadge" class="sidebar-badge">0</span>
                     </button>
                 </nav>
             </div>
@@ -363,40 +372,210 @@
             </div>
         </div>
 
-        <!-- TAB 3: YEAR SETUP & EXCEL IMPORT -->
-        <div id="setupTab" class="hidden grid gap-6">
-            <!-- Year Selector Card -->
-            <div class="card card-body" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;">
-                <div>
-                    <h3 class="text-base font-bold text-primary">Year-wise academic setup and Excel import</h3>
-                    <p class="text-xs text-secondary mt-1">Select a target year (1st to 4th) to upload student lists, assign teachers &amp; subjects, and download new login credentials.</p>
+        <!-- TAB: DEPARTMENT FACULTY SETUP & DIRECTORY (NOT YEAR-BOUND) -->
+        <div id="facSetupTab" class="hidden grid gap-6">
+            <div class="hod-workspace-banner">
+                <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;">
+                    <div>
+                        <h3 class="text-lg font-bold text-primary">Department Faculty Setup &amp; Directory</h3>
+                        <p class="text-xs text-secondary mt-1">Manage all teachers in your department via Excel or manually. Assign any teacher here to subjects across Years 1&ndash;4 inside Year Setup.</p>
+                    </div>
+                    <button type="button" id="refreshFacDirectoryBtn" class="btn btn-secondary btn-sm">Refresh faculty list</button>
                 </div>
-                <div style="display: flex; align-items: center; gap: 0.75rem;">
-                    <label class="form-label" for="setupYearSelect" style="margin: 0; white-space: nowrap;">Target year:</label>
-                    <select id="setupYearSelect" class="form-control" style="min-width: 190px;">
-                        <option value="1">1st Year (Sem 1 &amp; 2)</option>
-                        <option value="2">2nd Year (Sem 3 &amp; 4)</option>
-                        <option value="3" selected>3rd Year (Sem 5 &amp; 6)</option>
-                        <option value="4">4th Year (Sem 7 &amp; 8)</option>
-                    </select>
+                <div class="hod-info-bar">
+                    <span class="hod-stat-chip">Total faculty: <strong id="facDirectoryCountBadge">0</strong></span>
+                    <span class="hod-stat-chip">Default initial password: <strong class="font-mono">faculty123</strong></span>
+                    <span class="text-xs text-muted">Teachers must change their default password on first login</span>
                 </div>
             </div>
 
-            <!-- Two Excel Upload Cards -->
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem;">
+            <div class="hod-section-kicker">
+                <span>1. Add Department Faculty (Excel or Manual)</span>
+                <span>Department-wide teacher pool</span>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 1.25rem;">
+                <!-- Card: Faculty Excel Upload -->
+                <div class="card">
+                    <div class="card-header" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem;">
+                        <div>
+                            <h3 class="card-header-title">Upload faculty Excel</h3>
+                            <p class="card-header-subtitle">Bulk create faculty accounts with default or custom passwords</p>
+                        </div>
+                        <button type="button" id="downloadFacDirTemplateBtn" class="btn btn-secondary btn-sm">Template (.xlsx)</button>
+                    </div>
+                    <div class="card-body" style="display: grid; gap: 0.9rem;">
+                        <p class="text-xs text-secondary">
+                            Required: <span class="font-mono text-primary">name, email</span> &bull;
+                            Optional: <span class="font-mono">password</span> (blank sets <span class="font-mono">faculty123</span>)
+                        </p>
+                        <input type="file" id="facDirExcelInput" accept=".xlsx,.xls,.csv" class="form-control">
+                        <div id="facDirPreviewBox" class="hidden" style="border: 1px solid var(--border-main); border-radius: var(--radius-md); padding: 0.75rem; background: var(--bg-hover);">
+                            <div id="facDirPreviewMeta" class="text-xs font-semibold text-primary mb-2"></div>
+                            <div class="table-wrapper" style="max-height: 180px;">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Email</th>
+                                            <th>Initial pass</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="facDirPreviewBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;">
+                            <span id="facDirImportStatus" class="text-xs text-secondary"></span>
+                            <button type="button" id="facDirImportBtn" class="btn btn-primary btn-sm" disabled>Import faculty</button>
+                        </div>
+                        <div id="facDirExcelCredBox" class="hidden hod-cred-alert"></div>
+                    </div>
+                </div>
+
+                <!-- Card: Manual Add Faculty -->
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-header-title">Add faculty manually</h3>
+                            <p class="card-header-subtitle">Create a department teacher account (default pass: faculty123)</p>
+                        </div>
+                    </div>
+                    <form id="manualAddFacultyForm" autocomplete="off" class="card-body" style="display: grid; gap: 0.85rem;">
+                        <div>
+                            <label class="form-label" for="manualFacName">Faculty full name</label>
+                            <input type="text" id="manualFacName" name="manual_fac_name" autocomplete="off" required maxlength="255" placeholder="e.g. Prof. Rajesh Kumar" class="form-control">
+                        </div>
+                        <div>
+                            <label class="form-label" for="manualFacEmail">College email</label>
+                            <input type="email" id="manualFacEmail" name="manual_fac_email" autocomplete="off" required maxlength="255" placeholder="e.g. rajesh.kumar@college.edu" class="form-control">
+                        </div>
+                        <div>
+                            <label class="form-label" for="manualFacPassword">Initial password (optional, min 8 chars)</label>
+                            <input type="text" id="manualFacPassword" name="manual_fac_temp_pwd" autocomplete="new-password" minlength="8" maxlength="128" placeholder="Leave blank for default password: faculty123" class="form-control font-mono">
+                        </div>
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;">
+                            <span id="manualFacStatus" class="text-xs text-secondary"></span>
+                            <button type="submit" id="manualAddFacBtn" class="btn btn-primary btn-sm">Add faculty</button>
+                        </div>
+                        <div id="manualFacCredBox" class="hidden hod-cred-alert"></div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="hod-section-kicker">
+                <span>2. Department Faculty Directory</span>
+                <span>Edit or archive faculty safely to Data Vault Bin</span>
+            </div>
+            <div class="card">
+                <div class="card-header" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;">
+                    <div>
+                        <h3 class="card-header-title">Registered department faculty</h3>
+                        <p class="card-header-subtitle">Removed faculty move to Data Vault Bin with all links &amp; assignments preserved for recovery</p>
+                    </div>
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;">
+                        <input type="search" id="facDirectorySearchInput" name="fac_dir_search" autocomplete="off" spellcheck="false" placeholder="Search name, email, or subject..." class="form-control" style="min-width: 210px; padding: 5px 10px; font-size: 12px;">
+                        <button type="button" id="toggleFacBinBtn" class="btn btn-secondary btn-sm">Faculty recycle bin (<span id="facBinCountBadge">0</span>)</button>
+                    </div>
+                </div>
+                <div class="table-wrapper" style="max-height: 440px;">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>College email</th>
+                                <th>Assigned subjects (All years)</th>
+                                <th class="text-center" style="width: 170px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="facDirectoryTableBody">
+                            <tr><td colspan="4" class="p-4 text-center text-xs text-muted">Loading department faculty...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Faculty Recycle Bin Card -->
+            <div id="facSetupBinCard" class="hidden card">
+                <div class="card-header" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;">
+                    <div>
+                        <h3 class="card-header-title">Faculty recycle bin</h3>
+                        <p class="card-header-subtitle">Restore removed teachers along with their subject links, passwords, and assignments</p>
+                    </div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                        <button type="button" id="refreshFacBinBtn" class="btn btn-secondary btn-sm">Refresh bin</button>
+                        <button type="button" id="closeFacBinBtn" class="btn btn-secondary btn-sm">Hide bin</button>
+                    </div>
+                </div>
+                <div id="facBinStatus" class="hidden hod-cred-alert" style="margin: 0.85rem 1.25rem 0;"></div>
+                <div class="table-wrapper" style="max-height: 360px;">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Faculty details</th>
+                                <th>Saved data</th>
+                                <th>Deleted at</th>
+                                <th class="text-center" style="width: 240px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="facSetupBinTableBody">
+                            <tr><td colspan="4" class="p-6 text-center text-xs text-muted">Faculty recycle bin is empty.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: YEAR SETUP & EXCEL IMPORT (STUDENTS & SUBJECTS ONLY) -->
+        <div id="setupTab" class="hidden grid gap-6">
+            <!-- Workspace Header & Quick Year Switcher -->
+            <div class="hod-workspace-banner">
+                <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;">
+                    <div>
+                        <h3 class="text-lg font-bold text-primary">Academic Year Setup &amp; Directory</h3>
+                        <p class="text-xs text-secondary mt-1">Select a year to keep each batch completely separated — manage students, subjects, teachers, and login defaults cleanly.</p>
+                    </div>
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem;">
+                        <div class="hod-pill-group" role="group" aria-label="Select target academic year">
+                            <button type="button" class="hod-pill-btn setup-year-pill" data-year="1">1st Year</button>
+                            <button type="button" class="hod-pill-btn setup-year-pill" data-year="2">2nd Year</button>
+                            <button type="button" class="hod-pill-btn setup-year-pill active" data-year="3">3rd Year</button>
+                            <button type="button" class="hod-pill-btn setup-year-pill" data-year="4">4th Year</button>
+                        </div>
+                        <select id="setupYearSelect" class="form-control" style="min-width: 170px;" aria-label="Target academic year">
+                            <option value="1">1st Year (Sem 1 &amp; 2)</option>
+                            <option value="2">2nd Year (Sem 3 &amp; 4)</option>
+                            <option value="3" selected>3rd Year (Sem 5 &amp; 6)</option>
+                            <option value="4">4th Year (Sem 7 &amp; 8)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="hod-info-bar">
+                    <span class="hod-stat-chip">Active batch: <strong id="setupActiveBatchBadge">Year 3</strong></span>
+                    <span class="hod-stat-chip">Student default pass: <strong class="font-mono">student123</strong></span>
+                    <span class="hod-stat-chip">Faculty default pass: <strong class="font-mono">faculty123</strong></span>
+                    <span class="text-xs text-muted">First login forces personal password update</span>
+                </div>
+            </div>
+
+            <!-- Section 1: Bulk Excel Imports -->
+            <div class="hod-section-kicker">
+                <span>Step 1 &mdash; Bulk Excel Import</span>
+                <span>Auto-enrolls students &amp; links faculty for selected year</span>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 1.25rem;">
                 <!-- Card 1: Students Excel Import -->
                 <div class="card">
                     <div class="card-header" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem;">
                         <div>
-                            <h3 class="card-header-title">1. Upload students Excel</h3>
-                            <p class="card-header-subtitle">Populate students &amp; auto-enroll into selected year subjects</p>
+                            <h3 class="card-header-title">Upload students Excel</h3>
+                            <p class="card-header-subtitle">Enroll batch students into selected year subjects</p>
                         </div>
-                        <button type="button" id="downloadStudentTemplateBtn" class="btn btn-secondary btn-sm">Download template (.xlsx)</button>
+                        <button type="button" id="downloadStudentTemplateBtn" class="btn btn-secondary btn-sm">Template (.xlsx)</button>
                     </div>
                     <div class="card-body" style="display: grid; gap: 0.9rem;">
                         <p class="text-xs text-secondary">
-                            Required columns: <span class="font-mono text-primary">roll_number, name, email</span>.
-                            Optional: <span class="font-mono">class, semester, phone, parent_name, parent_phone</span>.
+                            Required: <span class="font-mono text-primary">roll_number, name, email</span> &bull;
+                            Optional: <span class="font-mono">class, semester, phone, parent_name, parent_phone</span>
                         </p>
                         <input type="file" id="studentExcelInput" accept=".xlsx,.xls,.csv" class="form-control">
                         <div id="studentPreviewBox" class="hidden" style="border: 1px solid var(--border-main); border-radius: var(--radius-md); padding: 0.75rem; background: var(--bg-hover);">
@@ -419,22 +598,23 @@
                             <span id="studentImportStatus" class="text-xs text-secondary"></span>
                             <button type="button" id="importStudentsBtn" class="btn btn-primary btn-sm" disabled>Import students</button>
                         </div>
+                        <div id="studentExcelCredBox" class="hidden hod-cred-alert"></div>
                     </div>
                 </div>
 
-                <!-- Card 2: Faculty & Subjects Excel Import -->
+                <!-- Card 2: Year Subjects Excel Import -->
                 <div class="card">
                     <div class="card-header" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem;">
                         <div>
-                            <h3 class="card-header-title">2. Upload teachers &amp; subjects Excel</h3>
-                            <p class="card-header-subtitle">Assign multiple subjects to teachers for selected year</p>
+                            <h3 class="card-header-title">Upload year subjects Excel</h3>
+                            <p class="card-header-subtitle">Create subjects for selected year &amp; optionally link faculty</p>
                         </div>
-                        <button type="button" id="downloadFacultyTemplateBtn" class="btn btn-secondary btn-sm">Download template (.xlsx)</button>
+                        <button type="button" id="downloadFacultyTemplateBtn" class="btn btn-secondary btn-sm">Template (.xlsx)</button>
                     </div>
                     <div class="card-body" style="display: grid; gap: 0.9rem;">
                         <p class="text-xs text-secondary">
-                            Required columns: <span class="font-mono text-primary">course_code, subject_name, faculty_name, faculty_email</span>.
-                            Optional: <span class="font-mono">semester</span>. (Same teacher email can appear on multiple rows.)
+                            Required: <span class="font-mono text-primary">course_code, subject_name</span> &bull;
+                            Optional: <span class="font-mono">semester, faculty_email</span> (must exist in Faculty setup)
                         </p>
                         <input type="file" id="facultyExcelInput" accept=".xlsx,.xls,.csv" class="form-control">
                         <div id="facultyPreviewBox" class="hidden" style="border: 1px solid var(--border-main); border-radius: var(--radius-md); padding: 0.75rem; background: var(--bg-hover);">
@@ -445,8 +625,8 @@
                                         <tr>
                                             <th>Code</th>
                                             <th>Subject</th>
-                                            <th>Teacher</th>
-                                            <th>Email</th>
+                                            <th>Semester</th>
+                                            <th>Teacher email (optional)</th>
                                         </tr>
                                     </thead>
                                     <tbody id="facultyPreviewBody"></tbody>
@@ -455,10 +635,57 @@
                         </div>
                         <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;">
                             <span id="facultyImportStatus" class="text-xs text-secondary"></span>
-                            <button type="button" id="importFacultySubjectsBtn" class="btn btn-primary btn-sm" disabled>Import &amp; assign</button>
+                            <button type="button" id="importFacultySubjectsBtn" class="btn btn-primary btn-sm" disabled>Import subjects</button>
                         </div>
                     </div>
                 </div>
+            </div>
+
+            <!-- Section 2: Quick Manual Subject Entry -->
+            <div class="hod-section-kicker">
+                <span>Step 2 &mdash; Add Subject Manually for Selected Year</span>
+                <span>Assign any teacher from Faculty setup</span>
+            </div>
+            <!-- Manual Add Subject Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h3 class="card-header-title">Add subject manually (Year <span id="manualSubYearLabel">3</span>)</h3>
+                        <p class="card-header-subtitle">Add a subject to selected year, auto-enroll its students, and optionally assign a department teacher</p>
+                    </div>
+                </div>
+                <form id="manualAddSubjectForm" class="card-body" style="display: grid; gap: 0.85rem;">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-3" style="align-items: end;">
+                        <div>
+                            <label class="form-label" for="manualSubCode">Course code</label>
+                            <input type="text" id="manualSubCode" required maxlength="50" placeholder="e.g. BCS504" class="form-control font-mono uppercase">
+                        </div>
+                        <div>
+                            <label class="form-label" for="manualSubName">Subject name</label>
+                            <input type="text" id="manualSubName" required maxlength="255" placeholder="e.g. Computer Networks" class="form-control">
+                        </div>
+                        <div>
+                            <label class="form-label" for="manualSubSemester">Semester (optional)</label>
+                            <input type="text" id="manualSubSemester" maxlength="20" placeholder="e.g. 5th Sem" class="form-control">
+                        </div>
+                        <div>
+                            <label class="form-label" for="manualSubFacultySelect">Assign teacher (optional)</label>
+                            <select id="manualSubFacultySelect" class="form-control">
+                                <option value="">Unassigned (assign later)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;">
+                        <span id="manualSubStatus" class="text-xs text-secondary"></span>
+                        <button type="submit" id="manualAddSubBtn" class="btn btn-primary btn-sm">Add subject</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Section 3: Year Directories & Student Recovery -->
+            <div class="hod-section-kicker">
+                <span>Step 3 &mdash; Year Directories &amp; Management</span>
+                <span>Strictly filtered to selected academic year</span>
             </div>
 
             <!-- Year Subjects & Teachers Management Table -->
@@ -485,74 +712,6 @@
                             <!-- Populated by JS -->
                         </tbody>
                     </table>
-                </div>
-            </div>
-
-            <!-- Manual Entry Cards: Add Faculty & Add Subject -->
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem;">
-                <!-- Manual Add Faculty Card -->
-                <div class="card">
-                    <div class="card-header">
-                        <div>
-                            <h3 class="card-header-title">Add faculty manually</h3>
-                            <p class="card-header-subtitle">Create a department teacher account without Excel</p>
-                        </div>
-                    </div>
-                    <form id="manualAddFacultyForm" autocomplete="off" class="card-body" style="display: grid; gap: 0.85rem;">
-                        <div>
-                            <label class="form-label" for="manualFacName">Faculty full name</label>
-                            <input type="text" id="manualFacName" name="manual_fac_name" autocomplete="off" required maxlength="255" placeholder="e.g. Prof. Rajesh Kumar" class="form-control">
-                        </div>
-                        <div>
-                            <label class="form-label" for="manualFacEmail">College email</label>
-                            <input type="email" id="manualFacEmail" name="manual_fac_email" autocomplete="off" required maxlength="255" placeholder="e.g. rajesh.kumar@college.edu" class="form-control">
-                        </div>
-                        <div>
-                            <label class="form-label" for="manualFacPassword">Initial password (optional, min 8 chars)</label>
-                            <input type="text" id="manualFacPassword" name="manual_fac_temp_pwd" autocomplete="new-password" minlength="8" maxlength="128" placeholder="Leave blank to auto-generate temporary password" class="form-control font-mono">
-                        </div>
-                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;">
-                            <span id="manualFacStatus" class="text-xs text-secondary"></span>
-                            <button type="submit" id="manualAddFacBtn" class="btn btn-primary btn-sm">Add faculty</button>
-                        </div>
-                        <div id="manualFacCredBox" class="hidden" style="padding: 0.7rem; border: 1px solid rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.08); border-radius: var(--radius-md); font-size: 12px;"></div>
-                    </form>
-                </div>
-
-                <!-- Manual Add Subject Card -->
-                <div class="card">
-                    <div class="card-header">
-                        <div>
-                            <h3 class="card-header-title">Add subject manually (Year <span id="manualSubYearLabel">3</span>)</h3>
-                            <p class="card-header-subtitle">Add a subject directly to target year &amp; auto-enroll its students</p>
-                        </div>
-                    </div>
-                    <form id="manualAddSubjectForm" class="card-body" style="display: grid; gap: 0.85rem;">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                                <label class="form-label" for="manualSubCode">Course code</label>
-                                <input type="text" id="manualSubCode" required maxlength="50" placeholder="e.g. BCS504" class="form-control font-mono uppercase">
-                            </div>
-                            <div>
-                                <label class="form-label" for="manualSubSemester">Semester (optional)</label>
-                                <input type="text" id="manualSubSemester" maxlength="20" placeholder="e.g. 5th Sem" class="form-control">
-                            </div>
-                        </div>
-                        <div>
-                            <label class="form-label" for="manualSubName">Subject name</label>
-                            <input type="text" id="manualSubName" required maxlength="255" placeholder="e.g. Computer Networks" class="form-control">
-                        </div>
-                        <div>
-                            <label class="form-label" for="manualSubFacultySelect">Assign teacher (optional)</label>
-                            <select id="manualSubFacultySelect" class="form-control">
-                                <option value="">Unassigned (assign later)</option>
-                            </select>
-                        </div>
-                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;">
-                            <span id="manualSubStatus" class="text-xs text-secondary"></span>
-                            <button type="submit" id="manualAddSubBtn" class="btn btn-primary btn-sm">Add subject</button>
-                        </div>
-                    </form>
                 </div>
             </div>
 
@@ -618,6 +777,132 @@
                             <tr><td colspan="6" class="p-4 text-center text-xs text-muted">Recycle bin is empty.</td></tr>
                         </tbody>
                     </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 7: BULK DATA VAULT (REMOVE / DOWNLOAD / RESTORE BY YEAR, FACULTY, OR SUBJECT) -->
+        <div id="vaultTab" class="hidden grid gap-6">
+            <!-- Banner & Scope Pills -->
+            <div class="hod-workspace-banner">
+                <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
+                    <div>
+                        <h3 class="text-lg font-bold text-primary">Department Data Vault &amp; Bulk Recovery</h3>
+                        <p class="text-xs text-secondary mt-1">Export complete backups, safely archive &amp; remove an entire Year, Faculty, or Subject, or restore everything in 1 click.</p>
+                    </div>
+                    <button type="button" id="vaultRefreshBtn" class="btn btn-secondary btn-sm">Refresh summary</button>
+                </div>
+                <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;">
+                    <div class="hod-pill-group" role="group" aria-label="Select data vault scope">
+                        <button type="button" class="hod-pill-btn vault-scope-pill active" data-scope="year">By Academic Year</button>
+                        <button type="button" class="hod-pill-btn vault-scope-pill" data-scope="faculty">By Faculty</button>
+                        <button type="button" class="hod-pill-btn vault-scope-pill" data-scope="subject">By Subject</button>
+                    </div>
+                    <span class="text-xs text-muted">Safe archive &mdash; removed data moves to Vault Bin before deletion</span>
+                </div>
+            </div>
+
+            <!-- Step 1: Select & Act -->
+            <div class="hod-section-kicker">
+                <span>1. Select Target &amp; Bulk Action</span>
+                <span>Year / Faculty / Subject</span>
+            </div>
+            <div class="card card-body" style="display: grid; gap: 1.15rem;">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" style="align-items: end;">
+                    <div>
+                        <label class="form-label" for="vaultScopeSelect">Data scope</label>
+                        <select id="vaultScopeSelect" class="form-control">
+                            <option value="year">Academic Year (All Students, Subjects, Attendance &amp; Marks)</option>
+                            <option value="faculty">Faculty Member (Profile, Subject Links &amp; Assignments)</option>
+                            <option value="subject">Subject (Enrollments, Attendance, Marks &amp; Assignments)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label" for="vaultTargetSelect">Target item</label>
+                        <select id="vaultTargetSelect" class="form-control">
+                            <option value="">Loading targets...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="vaultTargetPreview" class="hod-info-bar">
+                    Select a scope and target to inspect record counts and perform bulk actions.
+                </div>
+
+                <div class="hod-action-grid">
+                    <div class="hod-action-tile">
+                        <div>
+                            <div class="text-sm font-bold text-primary">Restorable Archive (.json)</div>
+                            <p class="text-xs text-secondary mt-1">Download full structured snapshot that can be re-uploaded anytime to restore records.</p>
+                        </div>
+                        <button type="button" id="vaultDownloadJsonBtn" class="btn btn-primary btn-sm" style="width: 100%;">Download JSON archive</button>
+                    </div>
+                    <div class="hod-action-tile">
+                        <div>
+                            <div class="text-sm font-bold text-primary">Spreadsheet Report (.xlsx)</div>
+                            <p class="text-xs text-secondary mt-1">Multi-sheet Excel workbook with students, subjects, attendance, marks, and assignments.</p>
+                        </div>
+                        <button type="button" id="vaultDownloadExcelBtn" class="btn btn-secondary btn-sm" style="width: 100%;">Download Excel (.xlsx)</button>
+                    </div>
+                    <div class="hod-action-tile danger">
+                        <div>
+                            <div class="text-sm font-bold text-primary">Archive &amp; Remove</div>
+                            <p class="text-xs text-secondary mt-1">Moves all data of selected target into Vault Bin below for safe 1-click restoration.</p>
+                        </div>
+                        <button type="button" id="vaultRemoveBtn" class="btn btn-secondary btn-sm hod-btn-danger-outline" style="width: 100%;">Remove all data (Move to Vault Bin)</button>
+                    </div>
+                </div>
+                <p id="vaultActionStatus" class="hidden hod-cred-alert"></p>
+            </div>
+
+            <!-- Step 2: Recovery Center -->
+            <div class="hod-section-kicker">
+                <span>2. Recovery &amp; Restore Center</span>
+                <span>1-Click Bin Restore or Upload JSON File</span>
+            </div>
+
+            <!-- Archived Entities Vault Bin -->
+            <div class="card">
+                <div class="card-header" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;">
+                    <div>
+                        <h3 class="card-header-title">Archived Vault Bin (1-Click Restore)</h3>
+                        <p class="card-header-subtitle">Removed Year, Faculty, or Subject snapshots preserved here with original passwords &amp; history</p>
+                    </div>
+                    <button type="button" id="vaultBinRefreshBtn" class="btn btn-secondary btn-sm">Refresh vault bin</button>
+                </div>
+                <div id="vaultBinStatus" class="hidden hod-cred-alert" style="margin: 0.85rem 1.25rem 0;"></div>
+                <div class="table-wrapper" style="max-height: 420px;">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Scope</th>
+                                <th>Title</th>
+                                <th>Saved records</th>
+                                <th>Archived at</th>
+                                <th class="text-center" style="width: 270px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="vaultBinTableBody">
+                            <tr><td colspan="5" class="p-6 text-center text-xs text-muted">No archived snapshots in the vault bin yet.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Restore from Downloaded JSON Archive -->
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h3 class="card-header-title">Restore from Downloaded Archive (.json)</h3>
+                        <p class="card-header-subtitle">Upload a previously exported CampusX JSON archive to recreate missing users, subjects, attendance, marks, and assignments</p>
+                    </div>
+                </div>
+                <div class="card-body" style="display: grid; gap: 0.85rem;">
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center;">
+                        <input type="file" id="vaultRestoreFileInput" accept=".json,application/json" class="form-control" style="flex: 1; min-width: 240px; max-width: 440px;">
+                        <button type="button" id="vaultRestoreFileBtn" class="btn btn-primary btn-sm">Restore from archive file</button>
+                    </div>
+                    <p id="vaultRestoreFileStatus" class="hidden hod-cred-alert"></p>
                 </div>
             </div>
         </div>
@@ -703,6 +988,35 @@
                 <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
                     <button type="button" id="cancelStuModalBtn" class="btn btn-secondary btn-sm">Cancel</button>
                     <button type="submit" id="saveStuModalBtn" class="btn btn-primary btn-sm">Save student</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- HOD Edit Faculty Modal -->
+    <div id="hodFacultyModal" class="hidden" style="position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); z-index: 1050; display: none; align-items: center; justify-content: center; padding: 1rem;">
+        <div class="card" style="width: 100%; max-width: 480px; background: var(--bg-surface); border: 1px solid var(--border-main); border-radius: var(--radius-lg);">
+            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;">
+                <div>
+                    <h3 class="card-header-title">Edit faculty details</h3>
+                    <p class="card-header-subtitle">Update teacher name or college email</p>
+                </div>
+                <button type="button" id="closeFacModalBtn" class="btn btn-secondary btn-sm">Close</button>
+            </div>
+            <form id="hodFacultyEditForm" class="card-body" style="display: grid; gap: 0.9rem;">
+                <input type="hidden" id="facModalUserId" value="">
+                <div>
+                    <label class="form-label" for="facModalName">Full name</label>
+                    <input type="text" id="facModalName" required maxlength="255" class="form-control">
+                </div>
+                <div>
+                    <label class="form-label" for="facModalEmail">College email</label>
+                    <input type="email" id="facModalEmail" required maxlength="255" class="form-control">
+                </div>
+                <p id="facModalStatus" class="text-xs hidden"></p>
+                <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+                    <button type="button" id="cancelFacModalBtn" class="btn btn-secondary btn-sm">Cancel</button>
+                    <button type="submit" id="saveFacModalBtn" class="btn btn-primary btn-sm">Save faculty</button>
                 </div>
             </form>
         </div>

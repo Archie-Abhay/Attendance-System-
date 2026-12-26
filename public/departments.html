@@ -205,11 +205,11 @@
             <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
                 <div>
                     <h3 id="modalDeptTitle" class="card-header-title">Information Technology</h3>
-                    <p class="card-header-subtitle">Choose HOD direct access or select Academic Year</p>
+                    <p class="card-header-subtitle">Choose HOD or Faculty direct access, or select Student Academic Year</p>
                 </div>
                 <button type="button" id="closeYearModalBtn" class="btn btn-secondary btn-sm">Close</button>
             </div>
-            <div class="card-body" style="display: grid; gap: 1rem;">
+            <div class="card-body" style="display: grid; gap: 0.85rem;">
                 <!-- Direct HOD Access (No Year Needed) -->
                 <a id="hodDirectLoginLink" href="/login?institute=RECB&dept=IT&role=hod"
                    style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.9rem 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-main); background: var(--bg-hover); text-decoration: none;">
@@ -219,8 +219,17 @@
                     </div>
                     <span class="btn btn-primary btn-sm" style="white-space: nowrap;">HOD Login</span>
                 </a>
+                <!-- Direct Faculty Access (Select Year Inside Dashboard) -->
+                <a id="facultyDirectLoginLink" href="/login?institute=RECB&dept=IT&role=faculty"
+                   style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.9rem 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-main); background: var(--bg-hover); text-decoration: none;">
+                    <div>
+                        <div class="text-sm font-bold text-primary">Faculty Member Sign In</div>
+                        <div class="text-xs text-secondary">Direct access &mdash; select academic year inside your dashboard</div>
+                    </div>
+                    <span class="btn btn-primary btn-sm" style="white-space: nowrap;">Faculty Login</span>
+                </a>
                 <div class="text-xs font-semibold text-secondary uppercase tracking-wider text-center">
-                    Or select academic year (Students &amp; Faculty)
+                    Or select academic year (Students)
                 </div>
                 <div id="yearTilesGrid" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem;">
                     <!-- Populated dynamically for 1st-4th Year -->
@@ -241,6 +250,7 @@
             const modal = document.getElementById('yearPortalModal');
             const titleEl = document.getElementById('modalDeptTitle');
             const hodLink = document.getElementById('hodDirectLoginLink');
+            const facultyLink = document.getElementById('facultyDirectLoginLink');
             const tilesGrid = document.getElementById('yearTilesGrid');
             const closeBtn = document.getElementById('closeYearModalBtn');
 
@@ -256,6 +266,9 @@
                 if (titleEl) titleEl.textContent = deptName;
                 if (hodLink) {
                     hodLink.href = `/login?institute=${encodeURIComponent(institute)}&dept=${encodeURIComponent(deptCode)}&role=hod`;
+                }
+                if (facultyLink) {
+                    facultyLink.href = `/login?institute=${encodeURIComponent(institute)}&dept=${encodeURIComponent(deptCode)}&role=faculty`;
                 }
                 if (tilesGrid) {
                     tilesGrid.innerHTML = '';

@@ -216,11 +216,18 @@ exports.getDepartmentFaculty = async (req, res) => {
     const dept = req.user.department || 'IT';
     try {
         const [faculty] = await db.execute(
-            `SELECT user_id, name, email, department
-             FROM Users
-             WHERE role = 'faculty' AND COALESCE(department, 'IT') = ?
-             ORDER BY name ASC`,
-            [dept]
+            `SELECT u.user_id, u.name, u.email, COALESCE(u.department, 'IT') AS department,
+                    COUNT(DISTINCT CASE WHEN COALESCE(s.department, 'IT') = ? THEN s.subject_id END) AS subjects_count,
+                    GROUP_CONCAT(DISTINCT CASE WHEN COALESCE(s.department, 'IT') = ? THEN CONCAT(s.course_code, ' (Yr ', s.academic_year, ')') END ORDER BY s.academic_year ASC, s.course_code ASC SEPARATOR ', ') AS subject_labels
+             FROM Users u
+             LEFT JOIN Subjects s ON (
+                 s.faculty_id = u.user_id
+                 OR EXISTS (SELECT 1 FROM faculty_subjects fs WHERE fs.subject_id = s.subject_id AND fs.faculty_id = u.user_id)
+             )
+             WHERE u.role = 'faculty' AND COALESCE(u.department, 'IT') = ?
+             GROUP BY u.user_id, u.name, u.email, u.department
+             ORDER BY u.name ASC`,
+            [dept, dept, dept]
         );
         res.json(faculty);
     } catch (error) {

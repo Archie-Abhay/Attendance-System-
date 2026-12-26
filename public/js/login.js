@@ -77,17 +77,21 @@ window.addEventListener('DOMContentLoaded', () => {
 
     // Avoid duplicate role choices depending on entry path from departments modal
     if (roleSelect) {
-        if (['1', '2', '3', '4'].includes(urlYear) && urlRole !== 'hod') {
-            const hodOpt = roleSelect.querySelector('option[value="hod"]');
-            if (hodOpt) hodOpt.remove();
-            if (!['student', 'faculty'].includes(roleSelect.value)) {
-                roleSelect.value = 'student';
-            }
-        } else if (urlRole === 'hod') {
+        if (urlRole === 'hod') {
             Array.from(roleSelect.options).forEach(opt => {
                 if (opt.value !== 'hod') opt.remove();
             });
             roleSelect.value = 'hod';
+        } else if (urlRole === 'faculty') {
+            Array.from(roleSelect.options).forEach(opt => {
+                if (opt.value !== 'faculty') opt.remove();
+            });
+            roleSelect.value = 'faculty';
+        } else if (['1', '2', '3', '4'].includes(urlYear)) {
+            Array.from(roleSelect.options).forEach(opt => {
+                if (opt.value !== 'student') opt.remove();
+            });
+            roleSelect.value = 'student';
         }
     }
 

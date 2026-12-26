@@ -164,3 +164,18 @@ CREATE TABLE IF NOT EXISTS Deleted_Students_Bin (
     FOREIGN KEY (deleted_by) REFERENCES Users(user_id) ON DELETE SET NULL,
     INDEX idx_bin_dept_deleted (department, deleted_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 12. Bulk Entity Archive & Recovery Vault (Year / Faculty / Subject)
+CREATE TABLE IF NOT EXISTS Deleted_Entities_Bin (
+    bin_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    scope_type ENUM('year', 'faculty', 'subject') NOT NULL,
+    scope_key VARCHAR(100) NOT NULL,
+    title VARCHAR(255) NOT NULL,
+    department VARCHAR(50) NOT NULL DEFAULT 'IT',
+    summary_json TEXT NOT NULL,
+    snapshot_json LONGTEXT NOT NULL,
+    deleted_by BIGINT NULL DEFAULT NULL,
+    deleted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (deleted_by) REFERENCES Users(user_id) ON DELETE SET NULL,
+    INDEX idx_entity_bin_dept (department, scope_type, deleted_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
