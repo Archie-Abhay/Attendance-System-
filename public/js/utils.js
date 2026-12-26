@@ -85,33 +85,52 @@ document.addEventListener('DOMContentLoaded', () => {
             navActions.appendChild(resetBtn);
         }
 
+        const eyeOpenSvg = `<svg class="pwd-eye-open" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>`;
+        const eyeSlashSvg = `<svg class="pwd-eye-slash hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" /></svg>`;
+        const pwdFieldHtml = (id, label, mb = 12) => `
+            <div style="margin-bottom: ${mb}px;">
+                <label class="form-label" for="${id}" style="margin-bottom: 4px; display: block;">${label}</label>
+                <div class="password-toggle-wrapper">
+                    <input type="password" id="${id}" class="form-control" style="width: 100%;">
+                    <button type="button" class="password-toggle-btn pwd-modal-toggle" data-target="${id}" aria-label="Show or hide ${label.toLowerCase()}" title="Show or hide password">
+                        ${eyeOpenSvg}${eyeSlashSvg}
+                    </button>
+                </div>
+            </div>
+        `;
+
         const modalHtml = `
-        <div id="resetPasswordModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; padding: 1rem;">
-            <div style="background: white; border-radius: 8px; padding: 24px; width: 400px; max-width: 100%; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
-                <h2 style="font-size: 1.25rem; font-weight: bold; margin-bottom: 8px; color: black;">Reset Password</h2>
+        <div id="resetPasswordModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 1000; align-items: center; justify-content: center; padding: 1rem;">
+            <div class="card" style="background: var(--bg-surface); border: 1px solid var(--border-main); border-radius: var(--radius-lg); padding: 24px; width: 400px; max-width: 100%; box-shadow: 0 10px 25px rgba(0,0,0,0.35);">
+                <h2 class="text-primary" style="font-size: 1.25rem; font-weight: bold; margin-bottom: 8px;">Reset Password</h2>
                 <p id="forceResetNotice" style="display: none; color: #92400e; background: #fef3c7; border: 1px solid #fde68a; padding: 8px; border-radius: 4px; margin-bottom: 12px; font-size: 0.8rem;">Temporary password detected. Please set your new personal password to continue.</p>
                 <div id="resetPwdError" style="display: none; color: #dc2626; background: #fef2f2; border: 1px solid #fecaca; padding: 8px; border-radius: 4px; margin-bottom: 12px; font-size: 0.875rem;"></div>
                 <div id="resetPwdSuccess" style="display: none; color: #16a34a; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 8px; border-radius: 4px; margin-bottom: 12px; font-size: 0.875rem;"></div>
-                <div style="margin-bottom: 12px;">
-                    <label class="form-label" style="margin-bottom: 4px; display: block;">Current Password</label>
-                    <input type="password" id="resetCurrentPwd" class="form-control" style="width: 100%;">
-                </div>
-                <div style="margin-bottom: 12px;">
-                    <label class="form-label" style="margin-bottom: 4px; display: block;">New Password</label>
-                    <input type="password" id="resetNewPwd" class="form-control" style="width: 100%;">
-                </div>
-                <div style="margin-bottom: 16px;">
-                    <label class="form-label" style="margin-bottom: 4px; display: block;">Confirm New Password</label>
-                    <input type="password" id="resetConfirmPwd" class="form-control" style="width: 100%;">
-                </div>
+                ${pwdFieldHtml('resetCurrentPwd', 'Current Password')}
+                ${pwdFieldHtml('resetNewPwd', 'New Password')}
+                ${pwdFieldHtml('resetConfirmPwd', 'Confirm New Password', 16)}
                 <div style="display: flex; justify-content: flex-end; gap: 8px;">
-                    <button id="cancelResetPwdBtn" onclick="closeResetPasswordModal()" style="padding: 6px 12px; border: 1px solid #ccc; border-radius: 4px; background: white; cursor: pointer;">Cancel</button>
-                    <button onclick="submitResetPassword()" class="btn btn-primary" style="padding: 6px 12px;">Save</button>
+                    <button type="button" id="cancelResetPwdBtn" onclick="closeResetPasswordModal()" class="btn btn-secondary btn-sm">Cancel</button>
+                    <button type="button" onclick="submitResetPassword()" class="btn btn-primary btn-sm">Save</button>
                 </div>
             </div>
         </div>
         `;
         document.body.insertAdjacentHTML('beforeend', modalHtml);
+
+        document.querySelectorAll('.pwd-modal-toggle').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const input = document.getElementById(btn.dataset.target);
+                if (!input) return;
+                const show = input.type === 'password';
+                input.type = show ? 'text' : 'password';
+                const openIcon = btn.querySelector('.pwd-eye-open');
+                const slashIcon = btn.querySelector('.pwd-eye-slash');
+                if (openIcon) openIcon.classList.toggle('hidden', show);
+                if (slashIcon) slashIcon.classList.toggle('hidden', !show);
+                btn.setAttribute('title', show ? 'Hide password' : 'Show password');
+            });
+        });
 
         if (localStorage.getItem('mustChangePassword') === '1') {
             openResetPasswordModal(true);
@@ -316,9 +335,20 @@ function openResetPasswordModal(isForced = false) {
     const modal = document.getElementById('resetPasswordModal');
     if (modal) {
         modal.style.display = 'flex';
-        document.getElementById('resetCurrentPwd').value = '';
-        document.getElementById('resetNewPwd').value = '';
-        document.getElementById('resetConfirmPwd').value = '';
+        ['resetCurrentPwd', 'resetNewPwd', 'resetConfirmPwd'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.value = '';
+                el.type = 'password';
+            }
+        });
+        modal.querySelectorAll('.pwd-modal-toggle').forEach(btn => {
+            const openIcon = btn.querySelector('.pwd-eye-open');
+            const slashIcon = btn.querySelector('.pwd-eye-slash');
+            if (openIcon) openIcon.classList.remove('hidden');
+            if (slashIcon) slashIcon.classList.add('hidden');
+            btn.setAttribute('title', 'Show password');
+        });
         document.getElementById('resetPwdError').style.display = 'none';
         document.getElementById('resetPwdSuccess').style.display = 'none';
         const notice = document.getElementById('forceResetNotice');
