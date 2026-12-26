@@ -2,6 +2,7 @@ const crypto = require('crypto');
 const bcrypt = require('bcrypt');
 const db = require('../config/db');
 const { logAuditEvent } = require('../utils/auditLogger');
+const { invalidateUserTokenVersion } = require('../utils/tokenVersionCache');
 
 function generateTempPassword() {
     const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
@@ -145,6 +146,12 @@ exports.importStudents = async (req, res) => {
                      SET name = ?, email = ?, roll_number = ?, department = ?, academic_year = ?, class = ?, semester = ?
                      WHERE user_id = ?`,
                     [stu.name, stu.email, stu.roll_number, dept, academicYear, stu.class, stu.semester, existing.user_id]
+                );
+                await connection.execute(
+                    `DELETE e FROM Enrollments e
+                     JOIN Subjects s ON e.subject_id = s.subject_id
+                     WHERE e.student_id = ? AND (IFNULL(s.academic_year, -1) <> ? OR COALESCE(s.department, 'IT') <> ?)`,
+                    [existing.user_id, academicYear, dept]
                 );
                 studentId = existing.user_id;
                 updatedCount++;
@@ -402,6 +409,18 @@ exports.importFacultySubjects = async (req, res) => {
             );
         }
 
+        const touchedIdsArray = [...touchedSubjectIds];
+        if (touchedIdsArray.length > 0) {
+            const touchedPlaceholders = touchedIdsArray.map(() => '?').join(',');
+            await connection.execute(
+                `DELETE e FROM Enrollments e
+                 JOIN Users u ON e.student_id = u.user_id
+                 WHERE e.subject_id IN (${touchedPlaceholders})
+                   AND (u.role <> 'student' OR IFNULL(u.academic_year, -1) <> ? OR COALESCE(u.department, 'IT') <> ?)`,
+                [...touchedIdsArray, academicYear, dept]
+            );
+        }
+
         const [yearStudents] = await connection.execute(
             "SELECT user_id FROM Users WHERE role = 'student' AND department = ? AND academic_year = ?",
             [dept, academicYear]
@@ -538,5 +557,829 @@ exports.removeFacultyFromSubject = async (req, res) => {
     } catch (err) {
         console.error('Error unassigning faculty:', err);
         res.status(500).json({ message: 'Server error unassigning faculty' });
+    }
+};
+
+function validateOptionalPhone(value, label) {
+    if (!value) return null;
+    if (!/^[\d+\-\s]{7,20}$/.test(value)) {
+        return `Invalid ${label} "${value}". Use 7-20 digits, spaces, + or -.`;
+    }
+    return null;
+}
+
+async function enrollStudentInYearSubjects(connection, studentId, dept, academicYear) {
+    const [yearSubjects] = await connection.execute(
+        'SELECT subject_id FROM Subjects WHERE department = ? AND academic_year = ?',
+        [dept, academicYear]
+    );
+    if (yearSubjects.length === 0) return 0;
+    const values = yearSubjects.map(s => [studentId, s.subject_id]);
+    await connection.query('INSERT IGNORE INTO Enrollments (student_id, subject_id) VALUES ?', [values]);
+    return yearSubjects.length;
+}
+
+async function upsertStudentProfileFields(connection, studentId, profile) {
+    const { phone, parent_name, parent_phone, address, blood_group } = profile;
+    if (!phone && !parent_name && !parent_phone && !address && !blood_group) return;
+    await connection.execute(
+        `INSERT INTO Student_Profiles (student_id, phone, parent_name, parent_phone, address, blood_group)
+         VALUES (?, ?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE
+            phone = VALUES(phone),
+            parent_name = VALUES(parent_name),
+            parent_phone = VALUES(parent_phone),
+            address = VALUES(address),
+            blood_group = VALUES(blood_group)`,
+        [
+            studentId,
+            phone || null,
+            parent_name || null,
+            parent_phone || null,
+            address || null,
+            blood_group || null
+        ]
+    );
+}
+
+/**
+ * POST /api/hod/faculty
+ * Manually creates a faculty member in the HOD's department.
+ */
+exports.createManualFaculty = async (req, res) => {
+    const dept = req.user.department || 'IT';
+    const name = String(req.body.name || '').trim();
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const customPassword = typeof req.body.password === 'string' ? req.body.password.trim() : '';
+
+    if (!name || !email) {
+        return res.status(400).json({ message: 'Faculty name and email are required.' });
+    }
+    if (name.length > 255 || email.length > 255 || !isValidEmail(email)) {
+        return res.status(400).json({ message: 'Please provide a valid faculty name and email address.' });
+    }
+    if (customPassword && (customPassword.length < 8 || customPassword.length > 128)) {
+        return res.status(400).json({ message: 'Optional initial password must be 8 to 128 characters.' });
+    }
+
+    try {
+        const [existing] = await db.execute(
+            'SELECT user_id, role, department FROM Users WHERE email = ? LIMIT 1',
+            [email]
+        );
+        if (existing.length > 0) {
+            return res.status(409).json({
+                message: `Email "${email}" is already registered (${existing[0].role}, ${existing[0].department || 'IT'}).`
+            });
+        }
+
+        const tempPassword = customPassword || generateTempPassword();
+        const hash = await bcrypt.hash(tempPassword, 10);
+        const [ins] = await db.execute(
+            `INSERT INTO Users (name, email, password_hash, role, department, academic_year, must_change_password, token_version)
+             VALUES (?, ?, ?, 'faculty', ?, NULL, 1, 1)`,
+            [name, email, hash, dept]
+        );
+
+        logAuditEvent('HOD_CREATE_FACULTY', req, { facultyId: ins.insertId, department: dept });
+        res.status(201).json({
+            message: `Faculty member "${name}" added successfully.`,
+            faculty: { user_id: ins.insertId, name, email, department: dept },
+            temp_password: tempPassword
+        });
+    } catch (err) {
+        console.error('Error creating manual faculty:', err);
+        res.status(500).json({ message: 'Server error creating faculty member' });
+    }
+};
+
+/**
+ * POST /api/hod/subjects
+ * Manually creates a subject for a target year (1-4) in HOD's department,
+ * optionally assigns a faculty member, and auto-enrolls existing year students.
+ */
+exports.createManualSubject = async (req, res) => {
+    const dept = req.user.department || 'IT';
+    const courseCode = String(req.body.course_code || '').trim().toUpperCase();
+    const subjectName = String(req.body.subject_name || '').trim();
+    const academicYear = parseStrictYear(req.body.academic_year);
+    const semester = String(req.body.semester || (academicYear ? `${academicYear * 2 - 1}th Sem` : '')).trim().slice(0, 20);
+    const facultyId = req.body.faculty_id ? Number(req.body.faculty_id) : null;
+
+    if (!courseCode || !subjectName || !academicYear) {
+        return res.status(400).json({ message: 'Course code, subject name, and valid academic year (1-4) are required.' });
+    }
+    if (courseCode.length > 50 || subjectName.length > 255) {
+        return res.status(400).json({ message: 'Course code or subject name is too long.' });
+    }
+    if (facultyId !== null && (!Number.isInteger(facultyId) || facultyId <= 0)) {
+        return res.status(400).json({ message: 'Invalid faculty_id provided.' });
+    }
+
+    const connection = await db.getConnection();
+    await connection.beginTransaction();
+
+    try {
+        const [dup] = await connection.execute(
+            'SELECT subject_id, department FROM Subjects WHERE course_code = ? LIMIT 1',
+            [courseCode]
+        );
+        if (dup.length > 0) {
+            await connection.rollback();
+            return res.status(409).json({
+                message: `Course code "${courseCode}" already exists (${dup[0].department || 'IT'}).`
+            });
+        }
+
+        if (facultyId !== null) {
+            const [facRows] = await connection.execute(
+                "SELECT user_id, department FROM Users WHERE user_id = ? AND role = 'faculty' LIMIT 1",
+                [facultyId]
+            );
+            if (facRows.length === 0) {
+                await connection.rollback();
+                return res.status(404).json({ message: 'Selected faculty member not found.' });
+            }
+            if ((facRows[0].department || 'IT') !== dept) {
+                await connection.rollback();
+                return res.status(403).json({ message: 'Forbidden: Faculty belongs to another department.' });
+            }
+        }
+
+        const [insSub] = await connection.execute(
+            `INSERT INTO Subjects (course_code, subject_name, faculty_id, department, academic_year, semester)
+             VALUES (?, ?, ?, ?, ?, ?)`,
+            [courseCode, subjectName, facultyId, dept, academicYear, semester || null]
+        );
+        const subjectId = insSub.insertId;
+
+        if (facultyId !== null) {
+            await connection.execute(
+                'INSERT IGNORE INTO faculty_subjects (faculty_id, subject_id) VALUES (?, ?)',
+                [facultyId, subjectId]
+            );
+        }
+
+        const [yearStudents] = await connection.execute(
+            "SELECT user_id FROM Users WHERE role = 'student' AND department = ? AND academic_year = ?",
+            [dept, academicYear]
+        );
+        if (yearStudents.length > 0) {
+            const enrollValues = yearStudents.map(s => [s.user_id, subjectId]);
+            await connection.query(
+                'INSERT IGNORE INTO Enrollments (student_id, subject_id) VALUES ?',
+                [enrollValues]
+            );
+        }
+
+        await connection.commit();
+        logAuditEvent('HOD_CREATE_SUBJECT', req, { subjectId, courseCode, academicYear, facultyId });
+
+        res.status(201).json({
+            message: `Subject "${courseCode} - ${subjectName}" added to Year ${academicYear} (${yearStudents.length} students auto-enrolled).`,
+            subject: {
+                subject_id: subjectId,
+                course_code: courseCode,
+                subject_name: subjectName,
+                academic_year: academicYear,
+                semester: semester || null,
+                faculty_id: facultyId
+            },
+            enrolledStudentsCount: yearStudents.length
+        });
+    } catch (err) {
+        await connection.rollback();
+        console.error('Error creating manual subject:', err);
+        res.status(500).json({ message: 'Server error creating subject' });
+    } finally {
+        connection.release();
+    }
+};
+
+/**
+ * GET /api/hod/students
+ * Lists students in HOD's department (optionally filtered by academic_year & search).
+ */
+exports.getDepartmentStudents = async (req, res) => {
+    const dept = req.user.department || 'IT';
+    const yearFilter = req.query.year ? parseStrictYear(req.query.year) : null;
+    if (req.query.year && !yearFilter) {
+        return res.status(400).json({ message: 'Valid academic year (1 to 4) is required.' });
+    }
+    const search = typeof req.query.search === 'string' ? req.query.search.trim() : '';
+
+    try {
+        let query = `
+            SELECT
+                u.user_id, u.name, u.email, u.roll_number, u.department,
+                u.class, u.semester, u.academic_year,
+                sp.phone, sp.parent_name, sp.parent_phone, sp.address, sp.blood_group
+            FROM Users u
+            LEFT JOIN Student_Profiles sp ON u.user_id = sp.student_id
+            WHERE u.role = 'student' AND COALESCE(u.department, 'IT') = ?
+        `;
+        const params = [dept];
+        if (yearFilter) {
+            query += ' AND u.academic_year = ?';
+            params.push(yearFilter);
+        }
+        if (search) {
+            const like = `%${search}%`;
+            query += ' AND (u.roll_number LIKE ? OR u.name LIKE ? OR u.email LIKE ?)';
+            params.push(like, like, like);
+        }
+        query += ' ORDER BY u.academic_year ASC, u.roll_number ASC, u.name ASC';
+
+        const [rows] = await db.execute(query, params);
+        res.json(rows);
+    } catch (err) {
+        console.error('Error fetching department students:', err);
+        res.status(500).json({ message: 'Server error fetching students' });
+    }
+};
+
+/**
+ * POST /api/hod/students
+ * Manually creates a student in HOD's department for a selected year and auto-enrolls them.
+ */
+exports.createManualStudent = async (req, res) => {
+    const dept = req.user.department || 'IT';
+    const roll = String(req.body.roll_number || '').trim();
+    const name = String(req.body.name || '').trim();
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const academicYear = parseStrictYear(req.body.academic_year);
+    const cls = String(req.body.class || (academicYear ? `Year ${academicYear}` : '')).trim().slice(0, 50);
+    const sem = String(req.body.semester || (academicYear ? `${academicYear * 2 - 1}th Sem` : '')).trim().slice(0, 50);
+    const phone = String(req.body.phone || '').trim().slice(0, 20);
+    const parentName = String(req.body.parent_name || '').trim().slice(0, 255);
+    const parentPhone = String(req.body.parent_phone || '').trim().slice(0, 20);
+    const address = String(req.body.address || '').trim().slice(0, 500);
+    const bloodGroup = String(req.body.blood_group || '').trim().slice(0, 10);
+
+    if (!roll || !name || !email || !academicYear) {
+        return res.status(400).json({ message: 'Roll number, name, email, and academic year (1-4) are required.' });
+    }
+    if (roll.length > 50 || name.length > 255 || email.length > 255 || !isValidEmail(email)) {
+        return res.status(400).json({ message: 'Invalid roll number, name, or email address.' });
+    }
+    const phoneErr = validateOptionalPhone(phone, 'student phone') || validateOptionalPhone(parentPhone, 'parent phone');
+    if (phoneErr) return res.status(400).json({ message: phoneErr });
+
+    const connection = await db.getConnection();
+    await connection.beginTransaction();
+
+    try {
+        const [dup] = await connection.execute(
+            'SELECT user_id, roll_number, email FROM Users WHERE roll_number = ? OR email = ? LIMIT 1',
+            [roll, email]
+        );
+        if (dup.length > 0) {
+            await connection.rollback();
+            return res.status(409).json({
+                message: 'A user with this roll number or email already exists.'
+            });
+        }
+
+        const tempPwd = generateTempPassword();
+        const hash = await bcrypt.hash(tempPwd, 10);
+        const [ins] = await connection.execute(
+            `INSERT INTO Users (name, email, password_hash, role, roll_number, department, class, semester, academic_year, must_change_password, token_version)
+             VALUES (?, ?, ?, 'student', ?, ?, ?, ?, ?, 1, 1)`,
+            [name, email, hash, roll, dept, cls, sem, academicYear]
+        );
+        const studentId = ins.insertId;
+
+        await upsertStudentProfileFields(connection, studentId, {
+            phone,
+            parent_name: parentName,
+            parent_phone: parentPhone,
+            address,
+            blood_group: bloodGroup
+        });
+
+        const enrolledCount = await enrollStudentInYearSubjects(connection, studentId, dept, academicYear);
+        await connection.commit();
+
+        logAuditEvent('HOD_CREATE_STUDENT', req, { studentId, department: dept, academicYear });
+        res.status(201).json({
+            message: `Student "${name}" added to Year ${academicYear} (${enrolledCount} subjects enrolled).`,
+            student: {
+                user_id: studentId,
+                name,
+                email,
+                roll_number: roll,
+                department: dept,
+                class: cls,
+                semester: sem,
+                academic_year: academicYear
+            },
+            temp_password: tempPwd
+        });
+    } catch (err) {
+        await connection.rollback();
+        console.error('Error creating manual student:', err);
+        res.status(500).json({ message: 'Server error creating student' });
+    } finally {
+        connection.release();
+    }
+};
+
+/**
+ * PUT /api/hod/students/:student_id
+ * Manually edits an existing student's academic and contact details in HOD's department.
+ */
+exports.updateManualStudent = async (req, res) => {
+    const dept = req.user.department || 'IT';
+    const studentId = Number(req.params.student_id);
+    if (!Number.isInteger(studentId) || studentId <= 0) {
+        return res.status(400).json({ message: 'Valid student_id is required.' });
+    }
+
+    const roll = String(req.body.roll_number || '').trim();
+    const name = String(req.body.name || '').trim();
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const academicYear = parseStrictYear(req.body.academic_year);
+    const cls = String(req.body.class || (academicYear ? `Year ${academicYear}` : '')).trim().slice(0, 50);
+    const sem = String(req.body.semester || (academicYear ? `${academicYear * 2 - 1}th Sem` : '')).trim().slice(0, 50);
+    const phone = String(req.body.phone || '').trim().slice(0, 20);
+    const parentName = String(req.body.parent_name || '').trim().slice(0, 255);
+    const parentPhone = String(req.body.parent_phone || '').trim().slice(0, 20);
+    const address = String(req.body.address || '').trim().slice(0, 500);
+    const bloodGroup = String(req.body.blood_group || '').trim().slice(0, 10);
+
+    if (!roll || !name || !email || !academicYear) {
+        return res.status(400).json({ message: 'Roll number, name, email, and academic year (1-4) are required.' });
+    }
+    if (roll.length > 50 || name.length > 255 || email.length > 255 || !isValidEmail(email)) {
+        return res.status(400).json({ message: 'Invalid roll number, name, or email address.' });
+    }
+    const phoneErr = validateOptionalPhone(phone, 'student phone') || validateOptionalPhone(parentPhone, 'parent phone');
+    if (phoneErr) return res.status(400).json({ message: phoneErr });
+
+    const connection = await db.getConnection();
+    await connection.beginTransaction();
+
+    try {
+        const [existingRows] = await connection.execute(
+            'SELECT user_id, role, department, academic_year FROM Users WHERE user_id = ? LIMIT 1',
+            [studentId]
+        );
+        if (existingRows.length === 0) {
+            await connection.rollback();
+            return res.status(404).json({ message: 'Student not found.' });
+        }
+        const existing = existingRows[0];
+        if (existing.role !== 'student') {
+            await connection.rollback();
+            return res.status(400).json({ message: 'Only student accounts can be edited here.' });
+        }
+        if ((existing.department || 'IT') !== dept) {
+            await connection.rollback();
+            return res.status(403).json({ message: 'Forbidden: Student belongs to another department.' });
+        }
+
+        const [conflicts] = await connection.execute(
+            'SELECT user_id, roll_number, email FROM Users WHERE (roll_number = ? OR email = ?) AND user_id != ? LIMIT 1',
+            [roll, email, studentId]
+        );
+        if (conflicts.length > 0) {
+            await connection.rollback();
+            return res.status(409).json({
+                message: 'Another account already uses this roll number or email address.'
+            });
+        }
+
+        await connection.execute(
+            `UPDATE Users
+             SET name = ?, email = ?, roll_number = ?, academic_year = ?, class = ?, semester = ?
+             WHERE user_id = ?`,
+            [name, email, roll, academicYear, cls, sem, studentId]
+        );
+
+        await upsertStudentProfileFields(connection, studentId, {
+            phone,
+            parent_name: parentName,
+            parent_phone: parentPhone,
+            address,
+            blood_group: bloodGroup
+        });
+
+        let enrolledCount = 0;
+        if (Number(existing.academic_year) !== academicYear) {
+            await connection.execute(
+                `DELETE e FROM Enrollments e
+                 JOIN Subjects s ON e.subject_id = s.subject_id
+                 WHERE e.student_id = ? AND (IFNULL(s.academic_year, -1) <> ? OR COALESCE(s.department, 'IT') <> ?)`,
+                [studentId, academicYear, dept]
+            );
+            enrolledCount = await enrollStudentInYearSubjects(connection, studentId, dept, academicYear);
+        }
+
+        await connection.commit();
+        logAuditEvent('HOD_UPDATE_STUDENT', req, { studentId, department: dept, academicYear });
+
+        res.json({
+            message: `Student "${name}" updated successfully.${enrolledCount > 0 ? ` Auto-enrolled into ${enrolledCount} Year ${academicYear} subject(s).` : ''}`,
+            student: {
+                user_id: studentId,
+                name,
+                email,
+                roll_number: roll,
+                department: dept,
+                class: cls,
+                semester: sem,
+                academic_year: academicYear,
+                phone: phone || null,
+                parent_name: parentName || null,
+                parent_phone: parentPhone || null,
+                address: address || null,
+                blood_group: bloodGroup || null
+            }
+        });
+    } catch (err) {
+        await connection.rollback();
+        console.error('Error updating manual student:', err);
+        res.status(500).json({ message: 'Server error updating student' });
+    } finally {
+        connection.release();
+    }
+};
+
+/**
+ * DELETE /api/hod/students/:student_id
+ * Moves a student and all related academic records into Deleted_Students_Bin before deleting from Users.
+ */
+exports.deleteManualStudent = async (req, res) => {
+    const dept = req.user.department || 'IT';
+    const studentId = Number(req.params.student_id);
+    if (!Number.isInteger(studentId) || studentId <= 0) {
+        return res.status(400).json({ message: 'Valid student_id is required.' });
+    }
+
+    const connection = await db.getConnection();
+    await connection.beginTransaction();
+
+    try {
+        const [rows] = await connection.execute(
+            'SELECT * FROM Users WHERE user_id = ? LIMIT 1 FOR UPDATE',
+            [studentId]
+        );
+        if (rows.length === 0) {
+            await connection.rollback();
+            return res.status(404).json({ message: 'Student not found.' });
+        }
+        const target = rows[0];
+        if (target.role !== 'student') {
+            await connection.rollback();
+            return res.status(400).json({ message: 'Only student accounts can be moved to Recycle Bin.' });
+        }
+        if ((target.department || 'IT') !== dept) {
+            await connection.rollback();
+            return res.status(403).json({ message: 'Forbidden: Student belongs to another department.' });
+        }
+
+        const [profiles] = await connection.execute('SELECT * FROM Student_Profiles WHERE student_id = ?', [studentId]);
+        const [enrollments] = await connection.execute('SELECT subject_id FROM Enrollments WHERE student_id = ?', [studentId]);
+        const [attendance] = await connection.execute(
+            "SELECT subject_id, DATE_FORMAT(date, '%Y-%m-%d') as date, status FROM Attendance_Records WHERE student_id = ?",
+            [studentId]
+        );
+        const [marks] = await connection.execute('SELECT subject_id, ct1, ct2, ta FROM Marks WHERE student_id = ?', [studentId]);
+        const [submissions] = await connection.execute(
+            "SELECT assignment_id, status, DATE_FORMAT(submission_date, '%Y-%m-%d %H:%i:%s') as submission_date, remarks FROM Assignment_Submissions WHERE student_id = ?",
+            [studentId]
+        );
+
+        const snapshot = {
+            user: {
+                user_id: target.user_id,
+                name: target.name,
+                email: target.email,
+                password_hash: target.password_hash,
+                role: target.role,
+                roll_number: target.roll_number || null,
+                department: target.department || dept,
+                class: target.class || null,
+                semester: target.semester || null,
+                academic_year: target.academic_year || null,
+                must_change_password: Number(target.must_change_password || 0),
+                token_version: Number(target.token_version || 1) + 1
+            },
+            profile: profiles[0] ? {
+                phone: profiles[0].phone || null,
+                parent_name: profiles[0].parent_name || null,
+                parent_phone: profiles[0].parent_phone || null,
+                address: profiles[0].address || null,
+                date_of_birth: profiles[0].date_of_birth ? String(profiles[0].date_of_birth).slice(0, 10) : null,
+                blood_group: profiles[0].blood_group || null
+            } : null,
+            enrollments: enrollments.map(e => Number(e.subject_id)),
+            attendance,
+            marks,
+            submissions
+        };
+
+        const [binIns] = await connection.execute(
+            `INSERT INTO Deleted_Students_Bin
+                (original_student_id, name, email, roll_number, department, academic_year, snapshot_json, deleted_by)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+            [
+                target.user_id,
+                target.name,
+                target.email,
+                target.roll_number || null,
+                dept,
+                target.academic_year || null,
+                JSON.stringify(snapshot),
+                req.user.user_id
+            ]
+        );
+
+        await connection.execute("DELETE FROM Users WHERE user_id = ? AND role = 'student'", [studentId]);
+        await connection.commit();
+
+        invalidateUserTokenVersion(studentId);
+        logAuditEvent('HOD_MOVE_STUDENT_TO_BIN', req, {
+            binId: binIns.insertId,
+            studentId,
+            rollNumber: target.roll_number || null,
+            department: dept
+        });
+
+        res.json({
+            bin_id: binIns.insertId,
+            message: `Student "${target.name}" (${target.roll_number || 'N/A'}) moved to Recycle Bin.`
+        });
+    } catch (err) {
+        await connection.rollback();
+        console.error('Error moving student to bin:', err);
+        res.status(500).json({ message: 'Server error moving student to Recycle Bin' });
+    } finally {
+        connection.release();
+    }
+};
+
+/**
+ * GET /api/hod/students/bin
+ * Lists binned students and record counts for HOD's department.
+ */
+exports.getStudentBin = async (req, res) => {
+    const dept = req.user.department || 'IT';
+    try {
+        const [rows] = await db.execute(
+            `SELECT
+                b.bin_id,
+                b.original_student_id,
+                b.name,
+                b.email,
+                b.roll_number,
+                b.department,
+                b.academic_year,
+                b.snapshot_json,
+                DATE_FORMAT(b.deleted_at, '%Y-%m-%d %H:%i') as deleted_at,
+                u.name as deleted_by_name
+             FROM Deleted_Students_Bin b
+             LEFT JOIN Users u ON b.deleted_by = u.user_id
+             WHERE b.department = ?
+             ORDER BY b.deleted_at DESC, b.bin_id DESC`,
+            [dept]
+        );
+
+        const list = rows.map(r => {
+            let counts = { enrollments: 0, attendance: 0, marks: 0, submissions: 0 };
+            try {
+                const snap = JSON.parse(r.snapshot_json || '{}');
+                counts = {
+                    enrollments: Array.isArray(snap.enrollments) ? snap.enrollments.length : 0,
+                    attendance: Array.isArray(snap.attendance) ? snap.attendance.length : 0,
+                    marks: Array.isArray(snap.marks) ? snap.marks.length : 0,
+                    submissions: Array.isArray(snap.submissions) ? snap.submissions.length : 0
+                };
+            } catch (e) {}
+
+            return {
+                bin_id: r.bin_id,
+                original_student_id: r.original_student_id,
+                name: r.name,
+                email: r.email,
+                roll_number: r.roll_number,
+                department: r.department,
+                academic_year: r.academic_year,
+                deleted_at: r.deleted_at,
+                deleted_by_name: r.deleted_by_name || 'HOD',
+                counts
+            };
+        });
+
+        res.json(list);
+    } catch (err) {
+        console.error('Error loading student recycle bin:', err);
+        res.status(500).json({ message: 'Server error loading Recycle Bin' });
+    }
+};
+
+/**
+ * POST /api/hod/students/bin/:bin_id/restore
+ * Restores a binned student and all related enrollments, attendance, marks, profile, and assignment submissions.
+ */
+exports.restoreStudentFromBin = async (req, res) => {
+    const dept = req.user.department || 'IT';
+    const binId = Number(req.params.bin_id);
+    if (!Number.isInteger(binId) || binId <= 0) {
+        return res.status(400).json({ message: 'Valid bin_id is required.' });
+    }
+
+    const connection = await db.getConnection();
+    await connection.beginTransaction();
+
+    try {
+        const [binRows] = await connection.execute(
+            'SELECT * FROM Deleted_Students_Bin WHERE bin_id = ? LIMIT 1 FOR UPDATE',
+            [binId]
+        );
+        if (binRows.length === 0) {
+            await connection.rollback();
+            return res.status(404).json({ message: 'Recycle Bin entry not found.' });
+        }
+        const entry = binRows[0];
+        if ((entry.department || 'IT') !== dept) {
+            await connection.rollback();
+            return res.status(403).json({ message: 'Forbidden: Entry belongs to another department.' });
+        }
+
+        const snap = JSON.parse(entry.snapshot_json);
+        const u = snap.user;
+
+        const [conflicts] = await connection.execute(
+            'SELECT user_id, roll_number, email FROM Users WHERE email = ? OR (roll_number IS NOT NULL AND roll_number = ?) LIMIT 1',
+            [u.email, u.roll_number]
+        );
+        if (conflicts.length > 0) {
+            await connection.rollback();
+            return res.status(409).json({
+                message: `Cannot restore: another active account already uses email "${u.email}" or roll "${u.roll_number}".`
+            });
+        }
+
+        const [idTaken] = await connection.execute('SELECT user_id FROM Users WHERE user_id = ? LIMIT 1', [u.user_id]);
+        let restoredStudentId;
+        if (idTaken.length === 0) {
+            await connection.execute(
+                `INSERT INTO Users
+                    (user_id, name, email, password_hash, role, roll_number, department, class, semester, academic_year, must_change_password, token_version)
+                 VALUES (?, ?, ?, ?, 'student', ?, ?, ?, ?, ?, ?, ?)`,
+                [
+                    u.user_id,
+                    u.name,
+                    u.email,
+                    u.password_hash,
+                    u.roll_number || null,
+                    u.department || dept,
+                    u.class || null,
+                    u.semester || null,
+                    u.academic_year || null,
+                    Number(u.must_change_password || 0),
+                    Number(u.token_version || 1)
+                ]
+            );
+            restoredStudentId = u.user_id;
+        } else {
+            const [ins] = await connection.execute(
+                `INSERT INTO Users
+                    (name, email, password_hash, role, roll_number, department, class, semester, academic_year, must_change_password, token_version)
+                 VALUES (?, ?, ?, 'student', ?, ?, ?, ?, ?, ?, ?)`,
+                [
+                    u.name,
+                    u.email,
+                    u.password_hash,
+                    u.roll_number || null,
+                    u.department || dept,
+                    u.class || null,
+                    u.semester || null,
+                    u.academic_year || null,
+                    Number(u.must_change_password || 0),
+                    Number(u.token_version || 1)
+                ]
+            );
+            restoredStudentId = ins.insertId;
+        }
+
+        if (snap.profile) {
+            await connection.execute(
+                `INSERT IGNORE INTO Student_Profiles (student_id, phone, parent_name, parent_phone, address, date_of_birth, blood_group)
+                 VALUES (?, ?, ?, ?, ?, ?, ?)`,
+                [
+                    restoredStudentId,
+                    snap.profile.phone || null,
+                    snap.profile.parent_name || null,
+                    snap.profile.parent_phone || null,
+                    snap.profile.address || null,
+                    snap.profile.date_of_birth || null,
+                    snap.profile.blood_group || null
+                ]
+            );
+        }
+
+        const restoredYear = u.academic_year ? Number(u.academic_year) : null;
+        const restoredDept = u.department || dept;
+        const [validSubjectsRows] = restoredYear
+            ? await connection.query(
+                "SELECT subject_id FROM Subjects WHERE COALESCE(department, 'IT') = ? AND academic_year = ?",
+                [restoredDept, restoredYear]
+            )
+            : await connection.query(
+                "SELECT subject_id FROM Subjects WHERE COALESCE(department, 'IT') = ?",
+                [restoredDept]
+            );
+        const validSubjectIds = new Set(validSubjectsRows.map(s => Number(s.subject_id)));
+
+        const enrValues = (snap.enrollments || [])
+            .map(Number)
+            .filter(sid => validSubjectIds.has(sid))
+            .map(sid => [restoredStudentId, sid]);
+        if (enrValues.length > 0) {
+            await connection.query('INSERT IGNORE INTO Enrollments (student_id, subject_id) VALUES ?', [enrValues]);
+        }
+
+        const attValues = (snap.attendance || [])
+            .filter(a => validSubjectIds.has(Number(a.subject_id)) && a.date && a.status)
+            .map(a => [restoredStudentId, Number(a.subject_id), a.date, a.status]);
+        if (attValues.length > 0) {
+            await connection.query('INSERT IGNORE INTO Attendance_Records (student_id, subject_id, date, status) VALUES ?', [attValues]);
+        }
+
+        const marksValues = (snap.marks || [])
+            .filter(m => validSubjectIds.has(Number(m.subject_id)))
+            .map(m => [restoredStudentId, Number(m.subject_id), m.ct1, m.ct2, m.ta]);
+        if (marksValues.length > 0) {
+            await connection.query('INSERT IGNORE INTO Marks (student_id, subject_id, ct1, ct2, ta) VALUES ?', [marksValues]);
+        }
+
+        const [validAsgnRows] = await connection.query('SELECT assignment_id FROM Assignments');
+        const validAsgnIds = new Set(validAsgnRows.map(a => Number(a.assignment_id)));
+
+        const subValues = (snap.submissions || [])
+            .filter(s => validAsgnIds.has(Number(s.assignment_id)))
+            .map(s => [Number(s.assignment_id), restoredStudentId, s.status || 'Pending', s.submission_date || null, s.remarks || null]);
+        if (subValues.length > 0) {
+            await connection.query(
+                'INSERT IGNORE INTO Assignment_Submissions (assignment_id, student_id, status, submission_date, remarks) VALUES ?',
+                [subValues]
+            );
+        }
+
+        await connection.execute('DELETE FROM Deleted_Students_Bin WHERE bin_id = ?', [binId]);
+        await connection.commit();
+
+        invalidateUserTokenVersion(restoredStudentId);
+        logAuditEvent('HOD_RESTORE_STUDENT_FROM_BIN', req, {
+            binId,
+            restoredStudentId,
+            rollNumber: u.roll_number || null,
+            restoredCounts: {
+                enrollments: enrValues.length,
+                attendance: attValues.length,
+                marks: marksValues.length,
+                submissions: subValues.length
+            }
+        });
+
+        res.json({
+            message: `Student "${u.name}" (${u.roll_number || 'N/A'}) and all related data restored (${attValues.length} attendance, ${marksValues.length} marks, ${subValues.length} assignment records).`,
+            student_id: restoredStudentId
+        });
+    } catch (err) {
+        await connection.rollback();
+        console.error('Error restoring student from bin:', err);
+        res.status(500).json({ message: 'Server error restoring student from Recycle Bin' });
+    } finally {
+        connection.release();
+    }
+};
+
+/**
+ * DELETE /api/hod/students/bin/:bin_id
+ * Permanently deletes a student snapshot from Recycle Bin.
+ */
+exports.purgeStudentFromBin = async (req, res) => {
+    const dept = req.user.department || 'IT';
+    const binId = Number(req.params.bin_id);
+    if (!Number.isInteger(binId) || binId <= 0) {
+        return res.status(400).json({ message: 'Valid bin_id is required.' });
+    }
+
+    try {
+        const [del] = await db.execute(
+            'DELETE FROM Deleted_Students_Bin WHERE bin_id = ? AND department = ?',
+            [binId, dept]
+        );
+        if (del.affectedRows === 0) {
+            return res.status(404).json({ message: 'Recycle Bin entry not found.' });
+        }
+        logAuditEvent('HOD_PURGE_STUDENT_FROM_BIN', req, { binId, department: dept });
+        res.json({ message: 'Student permanently deleted from Recycle Bin.' });
+    } catch (err) {
+        console.error('Error purging student from bin:', err);
+        res.status(500).json({ message: 'Server error permanently deleting student' });
     }
 };

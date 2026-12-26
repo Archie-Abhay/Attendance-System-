@@ -7,13 +7,17 @@ exports.getDashboard = async (req, res) => {
     const student_id = req.user.user_id;
 
     try {
-        // 1. Overall attendance percentage & count
+        // 1. Overall attendance percentage & count (strictly scoped to student's current year & department)
         const [overall] = await db.execute(`
             SELECT 
                 COUNT(*) as total_classes,
-                SUM(CASE WHEN status = 'Present' THEN 1 ELSE 0 END) as attended_classes
-            FROM Attendance_Records
-            WHERE student_id = ?
+                SUM(CASE WHEN a.status = 'Present' THEN 1 ELSE 0 END) as attended_classes
+            FROM Attendance_Records a
+            JOIN Subjects s ON a.subject_id = s.subject_id
+            JOIN Users stu ON a.student_id = stu.user_id
+            WHERE a.student_id = ?
+              AND stu.academic_year = s.academic_year
+              AND COALESCE(stu.department, 'IT') = COALESCE(s.department, 'IT')
         `, [student_id]);
 
         // 2. Subject-wise breakdown
@@ -27,23 +31,30 @@ exports.getDashboard = async (req, res) => {
                 SUM(CASE WHEN a.status = 'Present' THEN 1 ELSE 0 END) as attended_classes
             FROM Subjects s
             JOIN Enrollments e ON s.subject_id = e.subject_id
+            JOIN Users stu ON e.student_id = stu.user_id
             LEFT JOIN Users f ON s.faculty_id = f.user_id
             LEFT JOIN Attendance_Records a ON e.student_id = a.student_id AND e.subject_id = a.subject_id
             WHERE e.student_id = ?
+              AND stu.academic_year = s.academic_year
+              AND COALESCE(stu.department, 'IT') = COALESCE(s.department, 'IT')
             GROUP BY s.subject_id, s.subject_name, s.course_code, f.name
         `, [student_id]);
 
         // 3. Monthly attendance history breakdown
         const [monthlyHistory] = await db.execute(`
             SELECT 
-                DATE_FORMAT(date, '%Y-%m') as month_key,
-                DATE_FORMAT(date, '%M %Y') as month_name,
+                DATE_FORMAT(a.date, '%Y-%m') as month_key,
+                DATE_FORMAT(a.date, '%M %Y') as month_name,
                 COUNT(*) as total_classes,
-                SUM(CASE WHEN status = 'Present' THEN 1 ELSE 0 END) as attended_classes,
-                ROUND((SUM(CASE WHEN status = 'Present' THEN 1 ELSE 0 END) / COUNT(*)) * 100, 1) as percentage
-            FROM Attendance_Records
-            WHERE student_id = ?
-            GROUP BY DATE_FORMAT(date, '%Y-%m'), DATE_FORMAT(date, '%M %Y')
+                SUM(CASE WHEN a.status = 'Present' THEN 1 ELSE 0 END) as attended_classes,
+                ROUND((SUM(CASE WHEN a.status = 'Present' THEN 1 ELSE 0 END) / COUNT(*)) * 100, 1) as percentage
+            FROM Attendance_Records a
+            JOIN Subjects s ON a.subject_id = s.subject_id
+            JOIN Users stu ON a.student_id = stu.user_id
+            WHERE a.student_id = ?
+              AND stu.academic_year = s.academic_year
+              AND COALESCE(stu.department, 'IT') = COALESCE(s.department, 'IT')
+            GROUP BY DATE_FORMAT(a.date, '%Y-%m'), DATE_FORMAT(a.date, '%M %Y')
             ORDER BY month_key DESC
         `, [student_id]);
 
@@ -52,7 +63,10 @@ exports.getDashboard = async (req, res) => {
             SELECT s.subject_name, s.course_code, a.date, a.status
             FROM Attendance_Records a
             JOIN Subjects s ON a.subject_id = s.subject_id
+            JOIN Users stu ON a.student_id = stu.user_id
             WHERE a.student_id = ?
+              AND stu.academic_year = s.academic_year
+              AND COALESCE(stu.department, 'IT') = COALESCE(s.department, 'IT')
             ORDER BY a.date DESC, s.subject_name ASC
             LIMIT 30
         `, [student_id]);
@@ -80,7 +94,7 @@ exports.getStudentRegister = async (req, res) => {
     const student_id = req.user.user_id;
 
     try {
-        // Fetch subjects student is enrolled in
+        // Fetch subjects student is enrolled in (current year & department only)
         const [subjects] = await db.execute(`
             SELECT 
                 s.subject_id,
@@ -89,12 +103,15 @@ exports.getStudentRegister = async (req, res) => {
                 f.name as faculty_name
             FROM Subjects s
             JOIN Enrollments e ON s.subject_id = e.subject_id
+            JOIN Users stu ON e.student_id = stu.user_id
             LEFT JOIN Users f ON s.faculty_id = f.user_id
             WHERE e.student_id = ?
+              AND stu.academic_year = s.academic_year
+              AND COALESCE(stu.department, 'IT') = COALESCE(s.department, 'IT')
             ORDER BY s.course_code ASC
         `, [student_id]);
 
-        // Fetch all attendance records for this student
+        // Fetch all attendance records for this student in current year & department
         const [records] = await db.execute(`
             SELECT 
                 a.record_id,
@@ -105,7 +122,10 @@ exports.getStudentRegister = async (req, res) => {
                 s.subject_name
             FROM Attendance_Records a
             JOIN Subjects s ON a.subject_id = s.subject_id
+            JOIN Users stu ON a.student_id = stu.user_id
             WHERE a.student_id = ?
+              AND stu.academic_year = s.academic_year
+              AND COALESCE(stu.department, 'IT') = COALESCE(s.department, 'IT')
             ORDER BY a.date ASC
         `, [student_id]);
 
@@ -196,9 +216,12 @@ exports.getMarks = async (req, res) => {
                 m.ta
             FROM Subjects s
             JOIN Enrollments e ON s.subject_id = e.subject_id
+            JOIN Users stu ON e.student_id = stu.user_id
             LEFT JOIN Users f ON s.faculty_id = f.user_id
             LEFT JOIN Marks m ON s.subject_id = m.subject_id AND m.student_id = ?
             WHERE e.student_id = ?
+              AND stu.academic_year = s.academic_year
+              AND COALESCE(stu.department, 'IT') = COALESCE(s.department, 'IT')
             ORDER BY s.course_code ASC
         `, [student_id, student_id]);
 

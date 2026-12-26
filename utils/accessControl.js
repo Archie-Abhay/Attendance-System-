@@ -6,17 +6,18 @@ const db = require('../config/db');
  */
 async function verifySubjectAccess(user, subjectId) {
     const [subjects] = await db.execute(
-        'SELECT subject_id, faculty_id, department FROM Subjects WHERE subject_id = ?',
+        'SELECT subject_id, faculty_id, department, academic_year FROM Subjects WHERE subject_id = ?',
         [subjectId]
     );
     if (subjects.length === 0) {
         return { allowed: false, status: 404, message: 'Subject not found' };
     }
 
+    if ((subjects[0].department || 'IT') !== (user.department || 'IT')) {
+        return { allowed: false, status: 403, message: 'Forbidden: Subject belongs to another department' };
+    }
+
     if (user.role === 'hod') {
-        if ((subjects[0].department || 'IT') !== (user.department || 'IT')) {
-            return { allowed: false, status: 403, message: 'Forbidden: Subject belongs to another department' };
-        }
         return { allowed: true };
     }
 
@@ -84,7 +85,15 @@ async function areStudentsEnrolled(subjectId, studentIds) {
 
     const placeholders = uniqueIds.map(() => '?').join(',');
     const [rows] = await db.query(
-        `SELECT COUNT(*) AS cnt FROM Enrollments WHERE subject_id = ? AND student_id IN (${placeholders})`,
+        `SELECT COUNT(*) AS cnt
+         FROM Enrollments e
+         JOIN Users u ON e.student_id = u.user_id
+         JOIN Subjects s ON e.subject_id = s.subject_id
+         WHERE e.subject_id = ?
+           AND e.student_id IN (${placeholders})
+           AND u.role = 'student'
+           AND u.academic_year = s.academic_year
+           AND COALESCE(u.department, 'IT') = COALESCE(s.department, 'IT')`,
         [subjectId, ...uniqueIds]
     );
     return Number(rows[0].cnt) === uniqueIds.length;

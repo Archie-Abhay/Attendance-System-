@@ -49,9 +49,13 @@ exports.login = async (req, res) => {
             return res.status(401).json({ message: 'Invalid email or password' });
         }
 
-        if (user.role === 'student' && academic_year !== undefined && academic_year !== null && academic_year !== '') {
+        if (user.role === 'student') {
             const reqYear = Number(academic_year);
-            if (Number.isInteger(reqYear) && reqYear >= 1 && reqYear <= 4 && user.academic_year && reqYear !== Number(user.academic_year)) {
+            if (!Number.isInteger(reqYear) || reqYear < 1 || reqYear > 4) {
+                logAuditEvent('LOGIN_FAILED', req, { targetUserId: user.user_id, role: user.role, reason: 'missing_year' });
+                return res.status(400).json({ message: 'Please select your academic year (1st to 4th Year).' });
+            }
+            if (user.academic_year && reqYear !== Number(user.academic_year)) {
                 logAuditEvent('LOGIN_FAILED', req, { targetUserId: user.user_id, role: user.role, reason: 'year_mismatch' });
                 return res.status(403).json({
                     message: `You belong to Year ${user.academic_year}. Please select Year ${user.academic_year} to sign in.`

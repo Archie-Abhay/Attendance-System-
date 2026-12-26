@@ -188,6 +188,29 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             if (prevVal && filtered.some(c => String(c.subject_id) === String(prevVal))) {
                 sel.value = prevVal;
+            } else if (prevVal) {
+                if (id === 'classSelect') {
+                    currentStudents = [];
+                    const attArea = document.getElementById('attendanceArea');
+                    if (attArea) attArea.classList.add('hidden');
+                } else if (id === 'regClassSelect' || id === 'defClassSelect') {
+                    registerData = null;
+                    const regArea = document.getElementById('registerArea');
+                    if (regArea) regArea.classList.add('hidden');
+                    const defBody = document.getElementById('facDefaulterTableBody');
+                    if (defBody) {
+                        defBody.innerHTML = '<tr><td colspan="6" class="text-center p-6 text-muted">Select a subject and click Load / Refresh Defaulters to view attendance below the criteria.</td></tr>';
+                    }
+                    const badgeEl = document.getElementById('facDefaulterCountBadge');
+                    if (badgeEl) badgeEl.textContent = '0 defaulters';
+                    const sideBadgeEl = document.getElementById('facSidebarDefaulterBadge');
+                    if (sideBadgeEl) sideBadgeEl.textContent = '0';
+                } else if (id === 'marksClassSelect') {
+                    currentMarksStudents = [];
+                    currentMarksSubjectId = null;
+                    const mArea = document.getElementById('marksArea');
+                    if (mArea) mArea.classList.add('hidden');
+                }
             }
         });
     }

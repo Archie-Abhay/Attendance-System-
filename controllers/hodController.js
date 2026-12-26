@@ -41,7 +41,11 @@ exports.getAnalytics = async (req, res) => {
                 SUM(CASE WHEN a.status = 'Present' THEN 1 ELSE 0 END) as present_records
             FROM Attendance_Records a
             JOIN Subjects s ON a.subject_id = s.subject_id
+            JOIN Users u ON a.student_id = u.user_id
             WHERE s.department = ?${subYearClause}
+              AND u.role = 'student'
+              AND u.academic_year = s.academic_year
+              AND COALESCE(u.department, 'IT') = COALESCE(s.department, 'IT')
         `, [dept, ...subYearParams]);
 
         const totalRecords = overall[0].total_records || 0;
@@ -68,7 +72,7 @@ exports.getAnalytics = async (req, res) => {
             JOIN Enrollments e ON u.user_id = e.student_id
             JOIN Subjects s ON e.subject_id = s.subject_id
             JOIN Attendance_Records a ON u.user_id = a.student_id AND s.subject_id = a.subject_id
-            WHERE u.role = 'student' AND u.department = ? AND s.department = ?${subYearClause}
+            WHERE u.role = 'student' AND u.department = ? AND s.department = ? AND u.academic_year = s.academic_year${subYearClause}
             GROUP BY u.user_id, u.name, u.roll_number, u.department, u.class, u.semester, u.academic_year, s.subject_id, s.subject_name, s.academic_year
             HAVING ROUND((SUM(CASE WHEN a.status = 'Present' THEN 1 ELSE 0 END) / COUNT(a.record_id)) * 100, 1) < ?
             ORDER BY percentage ASC, u.name ASC
@@ -270,10 +274,15 @@ exports.getReports = async (req, res) => {
                 u.name, 
                 u.roll_number, 
                 u.department, 
-                u.class
+                u.class,
+                u.academic_year
             FROM Users u 
             JOIN Enrollments e ON u.user_id = e.student_id 
+            JOIN Subjects s ON e.subject_id = s.subject_id
             WHERE e.subject_id = ?
+              AND u.role = 'student'
+              AND u.academic_year = s.academic_year
+              AND COALESCE(u.department, 'IT') = COALESCE(s.department, 'IT')
         `;
         let studentParams = [subject_id];
 
@@ -533,7 +542,7 @@ exports.getParentAlertContext = async (req, res) => {
 
     try {
         const [students] = await db.execute(
-            `SELECT u.user_id, u.name, u.roll_number, u.department, sp.parent_name, sp.parent_phone
+            `SELECT u.user_id, u.name, u.roll_number, u.department, u.academic_year, sp.parent_name, sp.parent_phone
              FROM Users u
              LEFT JOIN Student_Profiles sp ON u.user_id = sp.student_id
              WHERE u.user_id = ? AND u.role = 'student'`,
@@ -554,7 +563,7 @@ exports.getParentAlertContext = async (req, res) => {
 
         if (subjectId && Number.isInteger(subjectId) && subjectId > 0) {
             const [subs] = await db.execute(
-                'SELECT subject_name, department FROM Subjects WHERE subject_id = ?',
+                'SELECT subject_name, department, academic_year FROM Subjects WHERE subject_id = ?',
                 [subjectId]
             );
             if (subs.length === 0) {
@@ -562,6 +571,9 @@ exports.getParentAlertContext = async (req, res) => {
             }
             if ((subs[0].department || 'IT') !== dept) {
                 return res.status(403).json({ message: 'Forbidden: Subject belongs to another department' });
+            }
+            if (subs[0].academic_year && stu.academic_year && Number(subs[0].academic_year) !== Number(stu.academic_year)) {
+                return res.status(403).json({ message: 'Forbidden: Subject belongs to another academic year' });
             }
             subjectName = subs[0].subject_name;
 

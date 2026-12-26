@@ -48,7 +48,14 @@ exports.createAssignment = async (req, res) => {
             assignment_id = result.insertId;
 
             [enrolledStudents] = await connection.execute(`
-                SELECT student_id FROM Enrollments WHERE subject_id = ?
+                SELECT e.student_id
+                FROM Enrollments e
+                JOIN Users u ON e.student_id = u.user_id
+                JOIN Subjects s ON e.subject_id = s.subject_id
+                WHERE e.subject_id = ?
+                  AND u.role = 'student'
+                  AND u.academic_year = s.academic_year
+                  AND COALESCE(u.department, 'IT') = COALESCE(s.department, 'IT')
             `, [subject_id]);
 
             if (enrolledStudents.length > 0) {
@@ -111,19 +118,29 @@ exports.getFacultyAssignments = async (req, res) => {
                 s.subject_name,
                 s.academic_year,
                 f.name as faculty_name,
-                COUNT(sub.submission_id) as total_students,
-                SUM(CASE WHEN sub.status IN ('Submitted', 'Late') THEN 1 ELSE 0 END) as submitted_count,
-                SUM(CASE WHEN sub.status = 'Pending' THEN 1 ELSE 0 END) as pending_count
+                COUNT(sub_valid.submission_id) as total_students,
+                SUM(CASE WHEN sub_valid.status IN ('Submitted', 'Late') THEN 1 ELSE 0 END) as submitted_count,
+                SUM(CASE WHEN sub_valid.status = 'Pending' THEN 1 ELSE 0 END) as pending_count
             FROM Assignments a
             JOIN Subjects s ON a.subject_id = s.subject_id
             LEFT JOIN Users f ON a.faculty_id = f.user_id
-            LEFT JOIN Assignment_Submissions sub ON a.assignment_id = sub.assignment_id
+            LEFT JOIN (
+                SELECT sub.assignment_id, sub.submission_id, sub.status, sub.student_id, u.academic_year, u.department
+                FROM Assignment_Submissions sub
+                JOIN Users u ON sub.student_id = u.user_id
+                WHERE u.role = 'student'
+            ) sub_valid ON a.assignment_id = sub_valid.assignment_id
+                AND sub_valid.academic_year = s.academic_year
+                AND COALESCE(sub_valid.department, 'IT') = COALESCE(s.department, 'IT')
         `;
 
         const params = [];
-        if (!is_hod) {
-            query += ' WHERE a.faculty_id = ?';
-            params.push(faculty_id);
+        if (is_hod) {
+            query += " WHERE COALESCE(s.department, 'IT') = ?";
+            params.push(req.user.department || 'IT');
+        } else {
+            query += " WHERE a.faculty_id = ? AND COALESCE(s.department, 'IT') = ?";
+            params.push(faculty_id, req.user.department || 'IT');
         }
 
         query += ` GROUP BY 
@@ -178,12 +195,18 @@ exports.getAssignmentStudents = async (req, res) => {
                 u.roll_number,
                 u.department,
                 u.class,
+                u.academic_year,
                 COALESCE(sub.status, 'Pending') as submission_status,
                 DATE_FORMAT(sub.submission_date, '%Y-%m-%d %H:%i') as submission_date,
                 sub.remarks
             FROM Users u
             JOIN Assignment_Submissions sub ON u.user_id = sub.student_id
+            JOIN Assignments a ON sub.assignment_id = a.assignment_id
+            JOIN Subjects s ON a.subject_id = s.subject_id
             WHERE sub.assignment_id = ?
+              AND u.role = 'student'
+              AND u.academic_year = s.academic_year
+              AND COALESCE(u.department, 'IT') = COALESCE(s.department, 'IT')
             ORDER BY u.roll_number ASC, u.name ASC
         `, [assignment_id]);
 
@@ -258,7 +281,14 @@ exports.markAllSubmitted = async (req, res) => {
         }
 
         const [enrolled] = await db.execute(
-            'SELECT student_id FROM Enrollments WHERE subject_id = ?',
+            `SELECT e.student_id
+             FROM Enrollments e
+             JOIN Users u ON e.student_id = u.user_id
+             JOIN Subjects s ON e.subject_id = s.subject_id
+             WHERE e.subject_id = ?
+               AND u.role = 'student'
+               AND u.academic_year = s.academic_year
+               AND COALESCE(u.department, 'IT') = COALESCE(s.department, 'IT')`,
             [access.assignment.subject_id]
         );
 
@@ -312,8 +342,11 @@ exports.getStudentAssignments = async (req, res) => {
             JOIN Subjects s ON a.subject_id = s.subject_id
             LEFT JOIN Users f ON a.faculty_id = f.user_id
             JOIN Enrollments e ON s.subject_id = e.subject_id AND e.student_id = ?
+            JOIN Users stu ON e.student_id = stu.user_id
             LEFT JOIN Assignment_Submissions sub ON a.assignment_id = sub.assignment_id AND sub.student_id = ?
             WHERE a.status = 'active'
+              AND stu.academic_year = s.academic_year
+              AND COALESCE(stu.department, 'IT') = COALESCE(s.department, 'IT')
             ORDER BY a.due_date ASC
         `, [student_id, student_id]);
 

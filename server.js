@@ -192,7 +192,16 @@ app.post('/api/faculty/assignments/:assignment_id/mark-all', verifyToken, isFacu
 // HOD Routes (HOD or Admin)
 app.get('/api/hod/analytics', verifyToken, isHOD, hodController.getAnalytics);
 app.get('/api/hod/subjects', verifyToken, isHOD, hodController.getSubjects);
+app.post('/api/hod/subjects', verifyToken, isHOD, hodImportController.createManualSubject);
 app.get('/api/hod/faculty', verifyToken, isHOD, hodController.getDepartmentFaculty);
+app.post('/api/hod/faculty', verifyToken, isHOD, hodImportController.createManualFaculty);
+app.get('/api/hod/students', verifyToken, isHOD, hodImportController.getDepartmentStudents);
+app.get('/api/hod/students/bin', verifyToken, isHOD, hodImportController.getStudentBin);
+app.post('/api/hod/students/bin/:bin_id/restore', verifyToken, isHOD, hodImportController.restoreStudentFromBin);
+app.delete('/api/hod/students/bin/:bin_id', verifyToken, isHOD, hodImportController.purgeStudentFromBin);
+app.post('/api/hod/students', verifyToken, isHOD, hodImportController.createManualStudent);
+app.put('/api/hod/students/:student_id', verifyToken, isHOD, hodImportController.updateManualStudent);
+app.delete('/api/hod/students/:student_id', verifyToken, isHOD, hodImportController.deleteManualStudent);
 app.get('/api/hod/reports', verifyToken, isHOD, hodController.getReports);
 app.post('/api/hod/users/reset-password', verifyToken, isHOD, hodController.resetUserPassword);
 app.get('/api/hod/password-reset-requests', verifyToken, isHOD, hodController.getPasswordResetRequests);

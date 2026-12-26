@@ -15,6 +15,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     let parsedStudentsBatch = [];
     let parsedFacultyBatch = [];
     let cachedDepartmentFaculty = [];
+    let cachedSetupStudents = [];
 
     // Navigation Tab Switching & History Router
     const tabAnalyticsBtn = document.getElementById('tabAnalyticsBtn');
@@ -893,11 +894,229 @@ document.addEventListener('DOMContentLoaded', async () => {
         XLSX.writeFile(wb, filename);
     }
 
+    function populateManualSubjectFacultyDropdown() {
+        const sel = document.getElementById('manualSubFacultySelect');
+        if (!sel) return;
+        const prev = sel.value;
+        sel.innerHTML = '<option value="">Unassigned (assign later)</option>';
+        (cachedDepartmentFaculty || []).forEach(f => {
+            const opt = document.createElement('option');
+            opt.value = String(f.user_id);
+            opt.textContent = `${f.name} (${f.email})`;
+            sel.appendChild(opt);
+        });
+        if (prev && Array.from(sel.options).some(o => o.value === prev)) {
+            sel.value = prev;
+        }
+    }
+
+    async function loadSetupStudents() {
+        const yearSel = document.getElementById('setupYearSelect');
+        const targetYear = yearSel ? yearSel.value : '3';
+        const stuYearLbl = document.getElementById('setupStudentsYearLabel');
+        if (stuYearLbl) stuYearLbl.textContent = targetYear;
+        const tbody = document.getElementById('setupStudentsTableBody');
+        if (tbody) tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-xs text-muted">Loading year students...</td></tr>';
+
+        try {
+            const res = await fetchWithAuth(`/api/hod/students?year=${encodeURIComponent(targetYear)}`);
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.message || `HTTP ${res.status}`);
+            cachedSetupStudents = Array.isArray(data) ? data : [];
+            const cntEl = document.getElementById('setupStudentsCountBadge');
+            if (cntEl) cntEl.textContent = String(cachedSetupStudents.length);
+            renderSetupStudentsTable();
+        } catch (err) {
+            console.error('Error loading setup students:', err);
+            cachedSetupStudents = [];
+            const cntEl = document.getElementById('setupStudentsCountBadge');
+            if (cntEl) cntEl.textContent = '0';
+            if (tbody) tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-xs text-secondary">Unable to load students: ${escapeHtml(err.message)}</td></tr>`;
+        }
+    }
+
+    function renderSetupStudentsTable() {
+        const tbody = document.getElementById('setupStudentsTableBody');
+        if (!tbody) return;
+        const searchInp = document.getElementById('setupStudentSearchInput');
+        const q = searchInp ? searchInp.value.trim().toLowerCase() : '';
+
+        const filtered = (cachedSetupStudents || []).filter(s => {
+            if (!q) return true;
+            return String(s.roll_number || '').toLowerCase().includes(q)
+                || String(s.name || '').toLowerCase().includes(q)
+                || String(s.email || '').toLowerCase().includes(q);
+        });
+
+        tbody.innerHTML = '';
+        if (filtered.length === 0) {
+            if (q && cachedSetupStudents.length > 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-xs text-muted">No students match "${escapeHtml(q)}". <button type="button" id="clearSetupStudentSearchBtn" class="btn btn-secondary btn-sm" style="margin-left:8px;">Clear search</button></td></tr>`;
+                const clearBtn = document.getElementById('clearSetupStudentSearchBtn');
+                if (clearBtn && searchInp) {
+                    clearBtn.addEventListener('click', () => {
+                        searchInp.value = '';
+                        renderSetupStudentsTable();
+                    });
+                }
+            } else {
+                tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-xs text-muted">No students found in this year yet.</td></tr>';
+            }
+            return;
+        }
+
+        filtered.forEach(s => {
+            const tr = document.createElement('tr');
+            const contactText = [s.phone ? `Stu: ${s.phone}` : '', s.parent_name ? `${s.parent_name}${s.parent_phone ? ' (' + s.parent_phone + ')' : ''}` : '']
+                .filter(Boolean).join(' | ') || '-';
+            tr.innerHTML = `
+                <td class="font-mono text-xs font-semibold text-primary">${escapeHtml(s.roll_number || 'N/A')}</td>
+                <td class="text-sm font-medium text-primary">${escapeHtml(s.name)}</td>
+                <td class="text-xs font-mono text-secondary">${escapeHtml(s.email)}</td>
+                <td class="text-xs text-secondary">${escapeHtml(s.class || '-')} / ${escapeHtml(s.semester || '-')}</td>
+                <td class="text-xs text-secondary">${escapeHtml(contactText)}</td>
+                <td class="text-center">
+                    <div style="display:inline-flex; gap:0.35rem; align-items:center; justify-content:center;">
+                        <button type="button" class="btn btn-secondary btn-sm edit-setup-student-btn">Edit</button>
+                        <button type="button" class="btn btn-secondary btn-sm remove-setup-student-btn" style="color: #f43f5e; border-color: rgba(244, 63, 94, 0.45);">Remove</button>
+                    </div>
+                </td>
+            `;
+            tr.querySelector('.edit-setup-student-btn').addEventListener('click', () => openHodStudentModal(s));
+            const removeBtn = tr.querySelector('.remove-setup-student-btn');
+            if (removeBtn) {
+                removeBtn.addEventListener('click', async () => {
+                    const label = `${s.name}${s.roll_number ? ' (' + s.roll_number + ')' : ''}`;
+                    if (!confirm(`Move student ${label} to Recycle Bin?\n\nYou can restore this student along with all attendance, marks, and assignment records anytime from the Recycle Bin.`)) {
+                        return;
+                    }
+                    removeBtn.disabled = true;
+                    removeBtn.textContent = 'Moving...';
+                    try {
+                        const res = await fetchWithAuth(`/api/hod/students/${Number(s.user_id)}`, { method: 'DELETE' });
+                        const data = await res.json();
+                        if (!res.ok) throw new Error(data.message || 'Failed to remove student');
+                        await Promise.all([loadSetupStudents(), loadStudentBin()]);
+                        loadAnalytics(selectedAnalyticsYear);
+                    } catch (err) {
+                        alert(err.message);
+                        removeBtn.disabled = false;
+                        removeBtn.textContent = 'Remove';
+                    }
+                });
+            }
+            tbody.appendChild(tr);
+        });
+    }
+
+    async function loadStudentBin() {
+        const tbody = document.getElementById('setupStudentBinTableBody');
+        const badge = document.getElementById('setupBinCountBadge');
+        try {
+            const res = await fetchWithAuth('/api/hod/students/bin');
+            const rows = await res.json();
+            if (!res.ok) throw new Error(rows.message || 'Failed to load Recycle Bin');
+            const list = Array.isArray(rows) ? rows : [];
+            if (badge) badge.textContent = String(list.length);
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            if (list.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-xs text-muted">Recycle bin is empty.</td></tr>';
+                return;
+            }
+            list.forEach(item => {
+                const c = item.counts || {};
+                const summary = `Att: ${c.attendance || 0} | Marks: ${c.marks || 0} | Asgn: ${c.submissions || 0}`;
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="font-mono text-xs font-semibold text-primary">${escapeHtml(item.roll_number || 'N/A')}</td>
+                    <td>
+                        <div class="text-sm font-medium text-primary">${escapeHtml(item.name)}</div>
+                        <div class="text-xs font-mono text-muted">${escapeHtml(item.email)}</div>
+                    </td>
+                    <td class="text-xs text-secondary">${item.academic_year ? `Year ${escapeHtml(item.academic_year)}` : '-'}</td>
+                    <td class="text-xs font-mono text-secondary">${escapeHtml(summary)}</td>
+                    <td class="text-xs font-mono text-muted">${escapeHtml(item.deleted_at || '-')}</td>
+                    <td class="text-center">
+                        <div style="display:inline-flex; gap:0.35rem; align-items:center; justify-content:center;">
+                            <button type="button" class="btn btn-primary btn-sm restore-bin-student-btn">Restore</button>
+                            <button type="button" class="btn btn-secondary btn-sm purge-bin-student-btn" style="color:#f43f5e; border-color:rgba(244,63,94,0.45);">Delete</button>
+                        </div>
+                    </td>
+                `;
+
+                const restoreBtn = tr.querySelector('.restore-bin-student-btn');
+                restoreBtn.addEventListener('click', async () => {
+                    const statusEl = document.getElementById('setupBinStatus');
+                    restoreBtn.disabled = true;
+                    restoreBtn.textContent = 'Restoring...';
+                    try {
+                        const rRes = await fetchWithAuth(`/api/hod/students/bin/${Number(item.bin_id)}/restore`, { method: 'POST' });
+                        const rData = await rRes.json();
+                        if (!rRes.ok) throw new Error(rData.message || 'Restore failed');
+                        if (statusEl) {
+                            statusEl.textContent = rData.message;
+                            statusEl.classList.remove('hidden');
+                        }
+                        await Promise.all([loadStudentBin(), loadSetupStudents()]);
+                        loadAnalytics(selectedAnalyticsYear);
+                    } catch (err) {
+                        alert(err.message);
+                        restoreBtn.disabled = false;
+                        restoreBtn.textContent = 'Restore';
+                    }
+                });
+
+                const purgeBtn = tr.querySelector('.purge-bin-student-btn');
+                purgeBtn.addEventListener('click', async () => {
+                    if (!confirm(`Permanently delete ${item.name} from Recycle Bin? This CANNOT be undone.`)) return;
+                    purgeBtn.disabled = true;
+                    try {
+                        const pRes = await fetchWithAuth(`/api/hod/students/bin/${Number(item.bin_id)}`, { method: 'DELETE' });
+                        const pData = await pRes.json();
+                        if (!pRes.ok) throw new Error(pData.message || 'Delete failed');
+                        await loadStudentBin();
+                    } catch (err) {
+                        alert(err.message);
+                        purgeBtn.disabled = false;
+                    }
+                });
+
+                tbody.appendChild(tr);
+            });
+        } catch (err) {
+            console.error('Recycle bin error:', err);
+            if (tbody) tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-xs text-secondary">Error loading Recycle Bin: ${escapeHtml(err.message)}</td></tr>`;
+        }
+    }
+
+    const setupBinCard = document.getElementById('setupStudentBinCard');
+    const toggleStudentBinBtn = document.getElementById('toggleStudentBinBtn');
+    const refreshStudentBinBtn = document.getElementById('refreshStudentBinBtn');
+    const closeStudentBinBtn = document.getElementById('closeStudentBinBtn');
+    if (toggleStudentBinBtn && setupBinCard) {
+        toggleStudentBinBtn.addEventListener('click', () => {
+            const isHidden = setupBinCard.classList.toggle('hidden');
+            if (!isHidden) {
+                loadStudentBin();
+                setupBinCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        });
+    }
+    if (refreshStudentBinBtn) refreshStudentBinBtn.addEventListener('click', loadStudentBin);
+    if (closeStudentBinBtn && setupBinCard) {
+        closeStudentBinBtn.addEventListener('click', () => setupBinCard.classList.add('hidden'));
+    }
+
     async function loadSetupSection() {
         const yearSel = document.getElementById('setupYearSelect');
         const targetYear = yearSel ? yearSel.value : '3';
         const yearLbl = document.getElementById('setupSubjectsYearLabel');
         if (yearLbl) yearLbl.textContent = targetYear;
+        const subYearLbl = document.getElementById('manualSubYearLabel');
+        if (subYearLbl) subYearLbl.textContent = targetYear;
+        const stuYearLbl = document.getElementById('setupStudentsYearLabel');
+        if (stuYearLbl) stuYearLbl.textContent = targetYear;
 
         const tbody = document.getElementById('setupSubjectsTableBody');
         if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-xs text-muted">Loading year subjects...</td></tr>';
@@ -909,7 +1128,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             ]);
             cachedDepartmentFaculty = facRes.ok ? await facRes.json() : [];
             const subjects = subRes.ok ? await subRes.json() : [];
+            populateManualSubjectFacultyDropdown();
             renderSetupSubjectsTable(subjects);
+            await Promise.all([loadSetupStudents(), loadStudentBin()]);
         } catch (err) {
             console.error('Error loading setup section:', err);
             if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-xs text-secondary">Failed to load year setup data.</td></tr>';
@@ -1209,6 +1430,214 @@ document.addEventListener('DOMContentLoaded', async () => {
             } catch (err) {
                 if (statusEl) statusEl.textContent = 'Error: ' + err.message;
                 importFacultyBtn.disabled = false;
+            }
+        });
+    }
+
+    // Manual Add Faculty Handler
+    const manualAddFacultyForm = document.getElementById('manualAddFacultyForm');
+    if (manualAddFacultyForm) {
+        manualAddFacultyForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('manualFacName').value.trim();
+            const email = document.getElementById('manualFacEmail').value.trim();
+            const password = document.getElementById('manualFacPassword').value.trim();
+            const statusEl = document.getElementById('manualFacStatus');
+            const credBox = document.getElementById('manualFacCredBox');
+            const submitBtn = document.getElementById('manualAddFacBtn');
+
+            if (credBox) { credBox.classList.add('hidden'); credBox.textContent = ''; }
+            if (statusEl) statusEl.textContent = 'Adding faculty...';
+            submitBtn.disabled = true;
+
+            try {
+                const payload = { name, email };
+                if (password) payload.password = password;
+                const res = await fetchWithAuth('/api/hod/faculty', {
+                    method: 'POST',
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.message || 'Failed to add faculty');
+
+                if (statusEl) statusEl.textContent = data.message;
+                if (credBox && data.faculty && data.temp_password) {
+                    credBox.textContent = `Account Ready -> Email: ${data.faculty.email} | Temporary Password: ${data.temp_password}`;
+                    credBox.classList.remove('hidden');
+                }
+                manualAddFacultyForm.reset();
+                await loadSetupSection();
+                loadAnalytics(selectedAnalyticsYear);
+            } catch (err) {
+                if (statusEl) statusEl.textContent = 'Error: ' + err.message;
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+    }
+
+    // Manual Add Subject Handler
+    const manualAddSubjectForm = document.getElementById('manualAddSubjectForm');
+    if (manualAddSubjectForm) {
+        manualAddSubjectForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const yr = Number(setupYearSelect ? setupYearSelect.value : 3);
+            const course_code = document.getElementById('manualSubCode').value.trim();
+            const subject_name = document.getElementById('manualSubName').value.trim();
+            const semester = document.getElementById('manualSubSemester').value.trim();
+            const faculty_id = document.getElementById('manualSubFacultySelect').value;
+            const statusEl = document.getElementById('manualSubStatus');
+            const submitBtn = document.getElementById('manualAddSubBtn');
+
+            if (statusEl) statusEl.textContent = 'Adding subject...';
+            submitBtn.disabled = true;
+
+            try {
+                const payload = { course_code, subject_name, academic_year: yr };
+                if (semester) payload.semester = semester;
+                if (faculty_id) payload.faculty_id = Number(faculty_id);
+
+                const res = await fetchWithAuth('/api/hod/subjects', {
+                    method: 'POST',
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.message || 'Failed to add subject');
+
+                if (statusEl) statusEl.textContent = data.message;
+                manualAddSubjectForm.reset();
+                await loadSetupSection();
+                loadSubjects(selectedAnalyticsYear);
+                loadAnalytics(selectedAnalyticsYear);
+            } catch (err) {
+                if (statusEl) statusEl.textContent = 'Error: ' + err.message;
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+    }
+
+    // Year Students Search & Modal (Add / Edit Student)
+    const setupStudentSearchInput = document.getElementById('setupStudentSearchInput');
+    if (setupStudentSearchInput) {
+        setupStudentSearchInput.addEventListener('input', renderSetupStudentsTable);
+    }
+    const refreshSetupStudentsBtn = document.getElementById('refreshSetupStudentsBtn');
+    if (refreshSetupStudentsBtn) {
+        refreshSetupStudentsBtn.addEventListener('click', loadSetupStudents);
+    }
+
+    const hodStudentModal = document.getElementById('hodStudentModal');
+    const hodStudentForm = document.getElementById('hodStudentForm');
+    function openHodStudentModal(student = null) {
+        if (!hodStudentModal || !hodStudentForm) return;
+        const isEdit = Boolean(student && student.user_id);
+        const curYear = setupYearSelect ? setupYearSelect.value : '3';
+
+        document.getElementById('stuModalUserId').value = isEdit ? String(student.user_id) : '';
+        document.getElementById('stuModalTitle').textContent = isEdit ? `Edit student: ${student.name}` : 'Add student manually';
+        document.getElementById('stuModalSubtitle').textContent = isEdit
+            ? 'Update academic identity, year, or contact details'
+            : `Create a new student account in Year ${curYear} and auto-enroll`;
+        document.getElementById('stuModalName').value = isEdit ? (student.name || '') : '';
+        document.getElementById('stuModalRoll').value = isEdit ? (student.roll_number || '') : '';
+        document.getElementById('stuModalEmail').value = isEdit ? (student.email || '') : '';
+        document.getElementById('stuModalYear').value = isEdit && student.academic_year ? String(student.academic_year) : String(curYear);
+        document.getElementById('stuModalClass').value = isEdit ? (student.class || '') : `IT-${curYear}`;
+        document.getElementById('stuModalSemester').value = isEdit ? (student.semester || '') : `${Number(curYear) * 2 - 1}th Sem`;
+        document.getElementById('stuModalPhone').value = isEdit ? (student.phone || '') : '';
+        document.getElementById('stuModalBloodGroup').value = isEdit ? (student.blood_group || '') : '';
+        document.getElementById('stuModalParentName').value = isEdit ? (student.parent_name || '') : '';
+        document.getElementById('stuModalParentPhone').value = isEdit ? (student.parent_phone || '') : '';
+        document.getElementById('stuModalAddress').value = isEdit ? (student.address || '') : '';
+
+        const statusEl = document.getElementById('stuModalStatus');
+        const credBox = document.getElementById('stuModalCredBox');
+        if (statusEl) { statusEl.classList.add('hidden'); statusEl.textContent = ''; }
+        if (credBox) { credBox.classList.add('hidden'); credBox.textContent = ''; }
+
+        hodStudentModal.classList.remove('hidden');
+        hodStudentModal.style.display = 'flex';
+    }
+
+    function closeHodStudentModal() {
+        if (!hodStudentModal) return;
+        hodStudentModal.classList.add('hidden');
+        hodStudentModal.style.display = 'none';
+    }
+
+    const openAddStudentModalBtn = document.getElementById('openAddStudentModalBtn');
+    if (openAddStudentModalBtn) openAddStudentModalBtn.addEventListener('click', () => openHodStudentModal(null));
+    const closeStuModalBtn = document.getElementById('closeStuModalBtn');
+    if (closeStuModalBtn) closeStuModalBtn.addEventListener('click', closeHodStudentModal);
+    const cancelStuModalBtn = document.getElementById('cancelStuModalBtn');
+    if (cancelStuModalBtn) cancelStuModalBtn.addEventListener('click', closeHodStudentModal);
+    if (hodStudentModal) {
+        hodStudentModal.addEventListener('click', (e) => {
+            if (e.target === hodStudentModal) closeHodStudentModal();
+        });
+    }
+
+    if (hodStudentForm) {
+        hodStudentForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const userId = document.getElementById('stuModalUserId').value.trim();
+            const isEdit = Boolean(userId);
+            const saveBtn = document.getElementById('saveStuModalBtn');
+            const statusEl = document.getElementById('stuModalStatus');
+            const credBox = document.getElementById('stuModalCredBox');
+
+            const payload = {
+                name: document.getElementById('stuModalName').value.trim(),
+                roll_number: document.getElementById('stuModalRoll').value.trim(),
+                email: document.getElementById('stuModalEmail').value.trim(),
+                academic_year: Number(document.getElementById('stuModalYear').value),
+                class: document.getElementById('stuModalClass').value.trim(),
+                semester: document.getElementById('stuModalSemester').value.trim(),
+                phone: document.getElementById('stuModalPhone').value.trim(),
+                blood_group: document.getElementById('stuModalBloodGroup').value,
+                parent_name: document.getElementById('stuModalParentName').value.trim(),
+                parent_phone: document.getElementById('stuModalParentPhone').value.trim(),
+                address: document.getElementById('stuModalAddress').value.trim()
+            };
+
+            if (statusEl) statusEl.classList.add('hidden');
+            if (credBox) credBox.classList.add('hidden');
+            saveBtn.disabled = true;
+            saveBtn.textContent = 'Saving...';
+
+            try {
+                const url = isEdit ? `/api/hod/students/${encodeURIComponent(userId)}` : '/api/hod/students';
+                const res = await fetchWithAuth(url, {
+                    method: isEdit ? 'PUT' : 'POST',
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.message || 'Failed to save student');
+
+                if (statusEl) {
+                    statusEl.textContent = data.message;
+                    statusEl.className = 'text-xs text-primary font-semibold';
+                    statusEl.classList.remove('hidden');
+                }
+                if (!isEdit && data.temp_password && credBox) {
+                    credBox.textContent = `New Student Login -> ID: ${payload.roll_number} (${payload.email}) | Temporary Password: ${data.temp_password}`;
+                    credBox.classList.remove('hidden');
+                }
+                await loadSetupStudents();
+                loadAnalytics(selectedAnalyticsYear);
+                if (isEdit) {
+                    setTimeout(closeHodStudentModal, 900);
+                }
+            } catch (err) {
+                if (statusEl) {
+                    statusEl.textContent = 'Error: ' + err.message;
+                    statusEl.className = 'text-xs text-secondary font-semibold';
+                    statusEl.classList.remove('hidden');
+                }
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.textContent = 'Save student';
             }
         });
     }

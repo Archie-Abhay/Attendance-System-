@@ -6,27 +6,30 @@ const { isValidIsoDate, parseDateRangeQuery } = require('../utils/dateUtils');
 exports.getClasses = async (req, res) => {
     const faculty_id = req.user.user_id;
     const is_hod = req.user.role === 'hod';
+    const dept = req.user.department || 'IT';
 
     try {
         let subjects;
         if (is_hod) {
-            // HOD gets to see/manage all subjects
+            // HOD gets to see/manage all subjects in their department
             [subjects] = await db.execute(`
                 SELECT s.*, u.name as faculty_name 
                 FROM Subjects s 
                 LEFT JOIN Users u ON s.faculty_id = u.user_id
-                ORDER BY s.course_code ASC
-            `);
+                WHERE COALESCE(s.department, 'IT') = ?
+                ORDER BY s.academic_year ASC, s.course_code ASC
+            `, [dept]);
         } else {
-            // Faculty gets subjects where faculty_id = user_id OR listed in faculty_subjects junction
+            // Faculty gets subjects in their department where faculty_id = user_id OR listed in faculty_subjects junction
             [subjects] = await db.execute(`
                 SELECT DISTINCT s.*, u.name as faculty_name
                 FROM Subjects s
                 LEFT JOIN Users u ON s.faculty_id = u.user_id
                 LEFT JOIN faculty_subjects fs ON s.subject_id = fs.subject_id
-                WHERE s.faculty_id = ? OR fs.faculty_id = ?
-                ORDER BY s.course_code ASC
-            `, [faculty_id, faculty_id]);
+                WHERE (s.faculty_id = ? OR fs.faculty_id = ?)
+                  AND COALESCE(s.department, 'IT') = ?
+                ORDER BY s.academic_year ASC, s.course_code ASC
+            `, [faculty_id, faculty_id, dept]);
         }
         res.json(subjects);
     } catch (error) {
@@ -55,20 +58,29 @@ exports.getStudentsForClass = async (req, res) => {
                     u.roll_number, 
                     u.department, 
                     u.class,
+                    u.academic_year,
                     a.status as attendance_status
                 FROM Users u 
                 JOIN Enrollments e ON u.user_id = e.student_id 
+                JOIN Subjects s ON e.subject_id = s.subject_id
                 LEFT JOIN Attendance_Records a ON u.user_id = a.student_id AND a.subject_id = ? AND a.date = ?
                 WHERE e.subject_id = ?
+                  AND u.role = 'student'
+                  AND u.academic_year = s.academic_year
+                  AND COALESCE(u.department, 'IT') = COALESCE(s.department, 'IT')
                 ORDER BY u.roll_number ASC, u.name ASC
             `;
             params = [subject_id, date, subject_id];
         } else {
             query = `
-                SELECT u.user_id, u.name, u.roll_number, u.department, u.class
+                SELECT u.user_id, u.name, u.roll_number, u.department, u.class, u.academic_year
                 FROM Users u 
                 JOIN Enrollments e ON u.user_id = e.student_id 
+                JOIN Subjects s ON e.subject_id = s.subject_id
                 WHERE e.subject_id = ?
+                  AND u.role = 'student'
+                  AND u.academic_year = s.academic_year
+                  AND COALESCE(u.department, 'IT') = COALESCE(s.department, 'IT')
                 ORDER BY u.roll_number ASC, u.name ASC
             `;
             params = [subject_id];
@@ -184,10 +196,15 @@ exports.getClassRegister = async (req, res) => {
                 u.name, 
                 u.roll_number, 
                 u.department, 
-                u.class
+                u.class,
+                u.academic_year
             FROM Users u 
             JOIN Enrollments e ON u.user_id = e.student_id 
+            JOIN Subjects s ON e.subject_id = s.subject_id
             WHERE e.subject_id = ?
+              AND u.role = 'student'
+              AND u.academic_year = s.academic_year
+              AND COALESCE(u.department, 'IT') = COALESCE(s.department, 'IT')
             ORDER BY u.roll_number ASC, u.name ASC
         `, [subject_id]);
 
@@ -288,13 +305,18 @@ exports.getClassMarks = async (req, res) => {
                 u.roll_number,
                 u.department,
                 u.class,
+                u.academic_year,
                 m.ct1,
                 m.ct2,
                 m.ta
             FROM Users u
             JOIN Enrollments e ON u.user_id = e.student_id
+            JOIN Subjects s ON e.subject_id = s.subject_id
             LEFT JOIN Marks m ON u.user_id = m.student_id AND m.subject_id = ?
             WHERE e.subject_id = ?
+              AND u.role = 'student'
+              AND u.academic_year = s.academic_year
+              AND COALESCE(u.department, 'IT') = COALESCE(s.department, 'IT')
             ORDER BY u.roll_number ASC, u.name ASC
         `, [subject_id, subject_id]);
 

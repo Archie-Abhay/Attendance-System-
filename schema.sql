@@ -148,3 +148,19 @@ CREATE TABLE IF NOT EXISTS Password_Reset_Requests (
     INDEX idx_pwd_req_dept_status (department, status, requested_at),
     INDEX idx_pwd_req_user_status (user_id, status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 11. Student Recycle Bin Table (Soft-archive snapshots for accidental deletion recovery)
+CREATE TABLE IF NOT EXISTS Deleted_Students_Bin (
+    bin_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    original_student_id BIGINT NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL,
+    roll_number VARCHAR(50) DEFAULT NULL,
+    department VARCHAR(50) NOT NULL DEFAULT 'IT',
+    academic_year TINYINT DEFAULT NULL,
+    snapshot_json LONGTEXT NOT NULL,
+    deleted_by BIGINT NULL DEFAULT NULL,
+    deleted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (deleted_by) REFERENCES Users(user_id) ON DELETE SET NULL,
+    INDEX idx_bin_dept_deleted (department, deleted_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

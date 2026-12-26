@@ -93,6 +93,19 @@ async function ensureSchemaMigrations() {
         for (const [tbl, name, cols] of indexes) {
             await ensureIndex(tbl, name, cols);
         }
+
+        // Enforce strict year/department integrity in Enrollments
+        const [cleanupRes] = await db.query(
+            `DELETE e FROM Enrollments e
+             JOIN Users u ON e.student_id = u.user_id
+             JOIN Subjects s ON e.subject_id = s.subject_id
+             WHERE u.role <> 'student'
+                OR IFNULL(u.academic_year, -1) <> IFNULL(s.academic_year, -2)
+                OR COALESCE(u.department, 'IT') <> COALESCE(s.department, 'IT')`
+        );
+        if (cleanupRes && cleanupRes.affectedRows > 0) {
+            console.log(`[Migrate] Removed ${cleanupRes.affectedRows} cross-year/cross-department enrollment row(s)`);
+        }
         return true;
     } catch (migErr) {
         console.warn('[Migrate] Schema upgrade notice:', migErr.message);
